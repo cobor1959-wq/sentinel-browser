@@ -189,6 +189,13 @@ tauri-plugin-global-shortcut.workspace = true
 rfd = { version = "=0.18.0", default-features = false, features = ["common-controls-v6"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+sentinel-agent-protocol.workspace = true
+sentinel-audit-log.workspace = true
+sentinel-model-gateway.workspace = true
+sentinel-permission-broker.workspace = true
+sentinel-research-agent.workspace = true
+zephium-credentials.workspace = true
+ring.workspace = true
 zephium-work-composition = { workspace = true, optional = true }
 zephium-webext-macos = { path = "../crates/zephium-webext-macos", version = "=0.1.0" }
 zephium-blocker = { workspace = true, features = ["webkit", "runtime", "runtime-exact"] }

@@ -3923,5 +3923,22 @@
   "mini_open_in_main_hint": "Sposta questa pagina in Zephium come scheda",
   "mini_choose_space": "Scegli uno spazio",
   "command_mini_open_in_main": "Apri la mini finestra in Zephium",
-  "command_mini_keep_on_top": "Mantieni la mini finestra in primo piano"
+  "command_mini_keep_on_top": "Mantieni la mini finestra in primo piano",
+  "assist_menu_sentinel": "Sentinel research agent",
+  "sentinel_title": "Sentinel research agent",
+  "sentinel_intro": "Reads the page in front through Sentinel's permission broker and summarises it with a model on this Mac. Nothing leaves your computer.",
+  "sentinel_local_only": "Local Only is on",
+  "sentinel_goal_label": "What should it look for?",
+  "sentinel_goal_placeholder": "Summarise this page.",
+  "sentinel_model_label": "Local model (Ollama)",
+  "sentinel_model_save": "Use model",
+  "sentinel_start": "Summarise this page",
+  "sentinel_cancel": "Cancel",
+  "sentinel_running": "Working…",
+  "sentinel_cancelled": "Cancelled.",
+  "sentinel_failed": "It could not finish ({code}).",
+  "sentinel_no_tab": "Open a page first.",
+  "sentinel_unavailable": "The research agent is not available on this device.",
+  "sentinel_start_refused": "It could not start. Another task may still be running.",
+  "sentinel_answer": "Answer"
 }

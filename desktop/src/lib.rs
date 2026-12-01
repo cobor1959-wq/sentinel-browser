@@ -108,6 +108,8 @@ mod notes;
 mod onboarding_host;
 mod overlay;
 mod page_assist;
+#[cfg_attr(not(target_os = "macos"), path = "sentinel_unavailable.rs")]
+mod sentinel;
 mod page_source;
 #[cfg(target_os = "macos")]
 mod panel;
@@ -2028,6 +2030,10 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             page_assist::page_assist_detach,
             page_assist::page_assist_close,
             page_assist::page_styles,
+            sentinel::sentinel_status,
+            sentinel::sentinel_research_start,
+            sentinel::sentinel_research_cancel,
+            sentinel::sentinel_set_model,
             page_assist::page_style_toggle,
             page_assist::page_style_remove,
             page_assist::page_styles_all,
@@ -7139,6 +7145,9 @@ fn handle_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
     if matches!(&event, tauri::RunEvent::Exit) {
         linux_global_shortcuts::shutdown(app);
     }
+    if matches!(&event, tauri::RunEvent::Exit) {
+        sentinel::shutdown();
+    }
     #[cfg(target_os = "macos")]
     if matches!(&event, tauri::RunEvent::Exit) {
         updates::finish_on_exit(app);
@@ -8058,6 +8067,7 @@ fn finish_browser_setup(
     }
     #[cfg(feature = "work-product")]
     page_assist::install(app, engine.clone(), store.clone());
+    sentinel::install(engine.clone(), store.clone(), &data_dir);
     mini::install(
         app,
         engine.clone(),

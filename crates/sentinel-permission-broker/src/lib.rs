@@ -21,6 +21,7 @@
 //! data class floor and the agent kind come from the host's [`TaskSpec`].
 
 mod policy;
+#[cfg(unix)]
 pub mod runtime;
 mod tokens;
 
@@ -236,6 +237,11 @@ impl<P: PageSource, M: ModelPort> Broker<P, M> {
             },
         );
         Ok(id)
+    }
+
+    /// The model port, so the host can change model settings.
+    pub fn models(&self) -> &M {
+        &self.models
     }
 
     pub fn policy(&self, agent: &AgentId) -> Option<Policy> {

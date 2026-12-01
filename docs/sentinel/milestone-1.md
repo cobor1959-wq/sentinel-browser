@@ -84,3 +84,21 @@ UI) stay release-blocking but are outside this slice.
 - A model call that is already sent when the audit log fails cannot be
   recalled; the result is withheld and the agent stopped.
 - Ollama has no authentication (T13): any local process can call it.
+
+## Desktop wiring (step 1 of the Mac work)
+
+`desktop/src/sentinel.rs` (macOS only; other targets get
+`sentinel_unavailable.rs`) starts the broker, gateway and audit log with the
+browser. The audit log lives in the app data folder under `sentinel-audit/`,
+its checkpoint key in the login Keychain (`sentinel-audit-checkpoint`).
+
+- Chrome-only commands: `sentinel_status`, `sentinel_research_start`,
+  `sentinel_research_cancel`, `sentinel_set_model`.
+- UI: the AI panel's menu has "Sentinel research agent", with the model
+  field, a goal field, Summarise, Cancel, and the answer shown as plain text
+  (no Markdown or HTML at all, which is stricter than T17 asks).
+- Local Only, Ollama only. Cloud providers and their Keychain keys come later.
+- Interim, and recorded in every task's audit record: the agent runs on a
+  thread inside the app (`in-process-not-isolated`) until the VM helper
+  (item 1) lands, and page text comes from Zephium's page reader on the
+  user's own tab until item 2 lands.

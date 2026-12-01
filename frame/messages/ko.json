@@ -3923,5 +3923,22 @@
   "mini_open_in_main_hint": "이 페이지를 Zephium의 탭으로 옮기기",
   "mini_choose_space": "스페이스 선택",
   "command_mini_open_in_main": "미니 창을 Zephium에서 열기",
-  "command_mini_keep_on_top": "미니 창을 항상 위에 표시"
+  "command_mini_keep_on_top": "미니 창을 항상 위에 표시",
+  "assist_menu_sentinel": "Sentinel research agent",
+  "sentinel_title": "Sentinel research agent",
+  "sentinel_intro": "Reads the page in front through Sentinel's permission broker and summarises it with a model on this Mac. Nothing leaves your computer.",
+  "sentinel_local_only": "Local Only is on",
+  "sentinel_goal_label": "What should it look for?",
+  "sentinel_goal_placeholder": "Summarise this page.",
+  "sentinel_model_label": "Local model (Ollama)",
+  "sentinel_model_save": "Use model",
+  "sentinel_start": "Summarise this page",
+  "sentinel_cancel": "Cancel",
+  "sentinel_running": "Working…",
+  "sentinel_cancelled": "Cancelled.",
+  "sentinel_failed": "It could not finish ({code}).",
+  "sentinel_no_tab": "Open a page first.",
+  "sentinel_unavailable": "The research agent is not available on this device.",
+  "sentinel_start_refused": "It could not start. Another task may still be running.",
+  "sentinel_answer": "Answer"
 }

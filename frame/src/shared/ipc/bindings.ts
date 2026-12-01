@@ -150,6 +150,14 @@ export const commands = {
 	pageAssistClose: (space: string) => __TAURI_INVOKE<boolean>("page_assist_close", { space }),
 	/**  The page styles of the site in `tab`. */
 	pageStyles: (tab: string) => __TAURI_INVOKE<PageStylesV1>("page_styles", { tab }),
+	/**  The Sentinel panel's state. */
+	sentinelStatus: () => __TAURI_INVOKE<SentinelStatusV1>("sentinel_status"),
+	/**  Starts the research agent on one tab. One task at a time. */
+	sentinelResearchStart: (tab: string, goal: string) => __TAURI_INVOKE<boolean>("sentinel_research_start", { tab, goal }),
+	/**  Stops the running task at once: its passes are revoked and the agent ends. */
+	sentinelResearchCancel: () => __TAURI_INVOKE<boolean>("sentinel_research_cancel"),
+	/**  Chooses the local Ollama model for the next task. */
+	sentinelSetModel: (model: string) => __TAURI_INVOKE<boolean>("sentinel_set_model", { model }),
 	/**  Turns one of the site's styles on or off. */
 	pageStyleToggle: (tab: string, style: string, enabled: boolean) => __TAURI_INVOKE<PageStylesV1>("page_style_toggle", { tab, style, enabled }),
 	/**  Deletes one of the site's styles. */
@@ -3143,6 +3151,30 @@ export type SearchShortcut_Serialize = {
 	domain: string,
 	suggestions?: SearchEngine | null,
 	enabled: boolean,
+};
+
+/**
+ *  What the Sentinel panel shows.
+ */
+export type SentinelStatusV1 = {
+	version: number,
+	/**  Whether the agent can run at all on this device. */
+	available: boolean,
+	/**  The local Ollama model agents use. */
+	model: string,
+	/**  Always true in this build: no cloud provider is configured. */
+	localOnly: boolean,
+	task: SentinelTaskV1 | null,
+};
+
+export type SentinelTaskV1 = {
+	id: string,
+	/**  `running`, `completed`, `cancelled` or `failed`. */
+	state: string,
+	/**  The agent's answer. Untrusted text: render as plain text only. */
+	summary: string | null,
+	/**  Why a task failed, as a short code. */
+	code: string | null,
 };
 
 export type ShutSiteView = {
