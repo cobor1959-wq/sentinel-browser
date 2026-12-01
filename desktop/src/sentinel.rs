@@ -77,14 +77,18 @@ pub(crate) fn install(
     data_dir: &std::path::Path,
 ) {
     let Some(key) = checkpoint_key() else {
-        diagnostic!("sentinel: audit key unavailable; research agent disabled");
+        write_diagnostic(format_args!(
+            "sentinel: audit key unavailable; research agent disabled"
+        ));
         return;
     };
     let audit_dir = data_dir.join("sentinel-audit");
     let audit = match AuditLog::open(&audit_dir, &key) {
         Ok(log) => Arc::new(log),
         Err(_) => {
-            diagnostic!("sentinel: audit log unavailable; research agent disabled");
+            write_diagnostic(format_args!(
+                "sentinel: audit log unavailable; research agent disabled"
+            ));
             return;
         }
     };
@@ -94,7 +98,9 @@ pub(crate) fn install(
         .filter(|m| valid_model(m))
         .unwrap_or_else(|| DEFAULT_MODEL.to_owned());
     let Some(gateway) = gateway_for(&model) else {
-        diagnostic!("sentinel: model gateway unavailable; research agent disabled");
+        write_diagnostic(format_args!(
+            "sentinel: model gateway unavailable; research agent disabled"
+        ));
         return;
     };
     let runtime_dir = std::env::temp_dir().join(format!("sentinel-{}", std::process::id()));
