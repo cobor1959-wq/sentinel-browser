@@ -1,0 +1,21 @@
+[package]
+name = "sentinel-permission-broker"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The only path from a sandboxed agent to anything sensitive: policy, capability tokens, execution and audit (ADR-003, ADR-004)."
+
+[dependencies]
+ring.workspace = true
+sentinel-agent-protocol.workspace = true
+sentinel-audit-log.workspace = true
+sentinel-model-gateway.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "io-util", "time", "sync", "rt"] }
+
+[dev-dependencies]
+sentinel-research-agent.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+serde_json.workspace = true

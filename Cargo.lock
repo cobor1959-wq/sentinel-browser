@@ -4861,6 +4861,63 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"
 
 [[package]]
+name = "sentinel-agent-protocol"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "sentinel-audit-log"
+version = "0.1.0"
+dependencies = [
+ "ring",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "sentinel-model-gateway"
+version = "0.1.0"
+dependencies = [
+ "reqwest",
+ "sentinel-agent-protocol",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "url",
+ "zephium-public-fetch",
+]
+
+[[package]]
+name = "sentinel-permission-broker"
+version = "0.1.0"
+dependencies = [
+ "ring",
+ "sentinel-agent-protocol",
+ "sentinel-audit-log",
+ "sentinel-model-gateway",
+ "sentinel-research-agent",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+]
+
+[[package]]
+name = "sentinel-research-agent"
+version = "0.1.0"
+dependencies = [
+ "sentinel-agent-protocol",
+ "thiserror 2.0.18",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
