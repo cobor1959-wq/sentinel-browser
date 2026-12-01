@@ -6,7 +6,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-html5ever = "=0.39.0"
+html5ever = "=0.40.1"
 encoding_rs = "=0.8.44"
 psl = "=2.1.220"
 thiserror.workspace = true
