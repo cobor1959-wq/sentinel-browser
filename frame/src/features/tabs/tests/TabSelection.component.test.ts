@@ -104,7 +104,7 @@ async function list(
         onSelect: props.onSelect,
       });
   const row = (id: string) =>
-    screen.container.querySelector<HTMLElement>(`[data-zephium-tab-id="${id}"]`)!;
+    screen.container.querySelector<HTMLElement>(`[data-sentinel-tab-id="${id}"]`)!;
   const button = (id: string) => row(id).querySelector<HTMLButtonElement>(".tab-open")!;
   const click = (id: string, modifiers: MouseEventInit = {}) => {
     button(id).dispatchEvent(new MouseEvent("click", { bubbles: true, ...modifiers }));
@@ -112,7 +112,7 @@ async function list(
   };
   const selected = () =>
     [...screen.container.querySelectorAll<HTMLElement>('[data-multi-selected="true"]')].map(
-      (element) => element.dataset.zephiumTabId,
+      (element) => element.dataset.sentinelTabId,
     );
   const publish = (overrides: Partial<ItemsState>) => {
     const changed = overrides.tabs?.map((tab) => ({

@@ -41,8 +41,8 @@ fn unavailable() -> SentinelStatusV1 {
 }
 
 pub(crate) fn install(
-    _engine: std::sync::Arc<zephium_engine::WebviewEngine>,
-    _store: std::sync::Arc<zephium_store::SqliteStore>,
+    _engine: std::sync::Arc<sentinel_engine::WebviewEngine>,
+    _store: std::sync::Arc<sentinel_store::SqliteStore>,
     _data_dir: &std::path::Path,
 ) {
 }

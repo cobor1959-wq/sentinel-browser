@@ -1,0 +1,16 @@
+[package]
+name = "sentinel-import"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+sentinel-core.workspace = true
+rusqlite.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+url.workspace = true
+plist = { version = "1.10", default-features = false }
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scenario bench for Work: live lead runs through the signed probe, one table.
 
-CARGO_TARGET_DIR defaults to /private/tmp/zephium-engine-target; WORK_BENCH_OUT
+CARGO_TARGET_DIR defaults to /private/tmp/sentinel-engine-target; WORK_BENCH_OUT
 can override its work-bench evidence folder. Exit 0 from run means operational
 completion (and applicable fixture checks), never semantic task correctness.
 
@@ -24,13 +24,13 @@ import time
 from datetime import datetime
 
 REPO = os.path.realpath(os.path.join(os.path.dirname(__file__), ".."))
-TARGET = os.path.abspath(os.path.join(REPO, os.environ.get("CARGO_TARGET_DIR", "/private/tmp/zephium-engine-target")))
+TARGET = os.path.abspath(os.path.join(REPO, os.environ.get("CARGO_TARGET_DIR", "/private/tmp/sentinel-engine-target")))
 PROBE = os.path.join(TARGET, "debug/macos-terra-agentic-probe")
 OUT = os.path.abspath(os.path.join(REPO, os.environ.get("WORK_BENCH_OUT", os.path.join(TARGET, "work-bench"))))
 SCHEMA = 2
-SETUP_ENV = ("ZEPHIUM_PROBE_PAGE_MODEL", "ZEPHIUM_PROBE_SEARCH_ENGINE",
-             "ZEPHIUM_PROBE_WORK_MEMORY", "ZEPHIUM_PROBE_WORK_MEMORY_CLEAR",
-             "ZEPHIUM_PROBE_PROFILE", "ZEPHIUM_PROBE_SEEDED_PROFILE")
+SETUP_ENV = ("SENTINEL_PROBE_PAGE_MODEL", "SENTINEL_PROBE_SEARCH_ENGINE",
+             "SENTINEL_PROBE_WORK_MEMORY", "SENTINEL_PROBE_WORK_MEMORY_CLEAR",
+             "SENTINEL_PROBE_PROFILE", "SENTINEL_PROBE_SEEDED_PROFILE")
 IDENTIFIER = "app.sentinel.work-integration.probe"
 
 # name -> (probe arguments, run by default, what it does)
@@ -101,7 +101,7 @@ def prepare_probe(directory):
 
 def build():
     env = dict(os.environ, CARGO_TARGET_DIR=TARGET)
-    if sh("cargo", "build", "-p", "zephium-terra-macos-probe", "--features", "durable-runtime", env=env).returncode:
+    if sh("cargo", "build", "-p", "sentinel-terra-macos-probe", "--features", "durable-runtime", env=env).returncode:
         die("probe build failed")
     print(f"Built {PROBE}; run will sign and retain a private copy.")
 
@@ -214,7 +214,7 @@ def run_one(name, logs, probe, probe_hash):
         row["fixture_verified"] = False if row["fixture_verified"] is not None else None
     row["args"] = SCENARIOS[name][0]
     source = "work_site.rs" if name == "day" else "acceptance.rs"
-    row["scenario_source"] = file_id(os.path.join(REPO, "crates/zephium-terra-macos-probe/src", source))
+    row["scenario_source"] = file_id(os.path.join(REPO, "crates/sentinel-terra-macos-probe/src", source))
     row["log"] = log_path
     return row
 

@@ -8,16 +8,16 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use sentinel_app::Handle;
+use sentinel_ipc::{BlockerProtection, BlockerStatusView};
 use tauri::{Manager, WebviewWindow};
-use zephium_app::Handle;
-use zephium_ipc::{BlockerProtection, BlockerStatusView};
 
 use crate::webext::WebExtensions;
 use crate::{authorize, CallerPolicy};
 use redact::Redactor;
 
-const LOG: &str = "zephium.log";
-const OLDER_LOG: &str = "zephium.1.log";
+const LOG: &str = "sentinel.log";
+const OLDER_LOG: &str = "sentinel.1.log";
 const CRASH: &str = "last-crash.txt";
 const LOG_LINES: usize = 300;
 /// A GitHub issue holds 65,536 characters in all, so the log leaves room for
@@ -140,7 +140,7 @@ fn local_facts(app: &tauri::AppHandle) -> Vec<(&'static str, String)> {
     let features: Vec<String> = FEATURES
         .iter()
         .map(|(label, feature)| {
-            let on = zephium_core::preferences::feature_enabled(stored, feature);
+            let on = sentinel_core::preferences::feature_enabled(stored, feature);
             format!("{label} {}", if on { "on" } else { "off" })
         })
         .collect();
@@ -182,7 +182,7 @@ fn redactor(app: &tauri::AppHandle) -> Redactor {
         .find_map(|name| std::env::var(name).ok())
         .filter(|user| !user.is_empty());
     let mut redactor = Redactor::new(homes, user);
-    if let Some(revision) = option_env!("ZEPHIUM_BUILD_REVISION") {
+    if let Some(revision) = option_env!("SENTINEL_BUILD_REVISION") {
         redactor.keep(revision);
         redactor.keep(revision.split('+').next().unwrap_or(revision));
     }
@@ -191,7 +191,7 @@ fn redactor(app: &tauri::AppHandle) -> Redactor {
 
 fn app_line(app: &tauri::AppHandle) -> String {
     let version = app.package_info().version.to_string();
-    let revision = option_env!("ZEPHIUM_BUILD_REVISION").unwrap_or("unknown");
+    let revision = option_env!("SENTINEL_BUILD_REVISION").unwrap_or("unknown");
     format!("Sentinel {version}, {}", build_label(revision))
 }
 
@@ -266,7 +266,7 @@ fn engine() -> String {
 
 #[cfg(target_os = "windows")]
 fn engine() -> String {
-    use zephium_core::webview2::WebView2Version;
+    use sentinel_core::webview2::WebView2Version;
     match tauri::webview_version() {
         Ok(reported) => match reported.parse::<WebView2Version>() {
             Ok(version) => {
@@ -558,7 +558,7 @@ mod tests {
         let log = [
             "ts_ms=1792627200000 session=1792627200000-4242 startup: WebView2 runtime selected at launch: 156.0.4314.42",
             "ts_ms=1792627200100 session=1792627200000-4242 updates: error sending request for url (https://updates.example.org/v1/latest.json?token=abc123)",
-            "ts_ms=1792627200200 session=1792627200000-4242 store: cannot open /Users/jane/Library/Application Support/app.sentinel/zephium.db for jane@example.com",
+            "ts_ms=1792627200200 session=1792627200000-4242 store: cannot open /Users/jane/Library/Application Support/app.sentinel/sentinel.db for jane@example.com",
             "ts_ms=1792627200300 session=1792627200000-4242 work: phase=lead title=\"My bank statement\" query=cats and dogs content=redacted",
             "ts_ms=1792627200400 session=1792627200000-4242 account: Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl",
             "ts_ms=1792627200500 session=1792627200000-4242 extensions: could not update abcdefghijklmnopabcdefghijklmnop: HTTP 500 from update.googleapis.com",
@@ -578,7 +578,7 @@ mod tests {
         assert!(text.contains("\nApp: Sentinel 1.0.3, build 882c92d8f1a2\n"));
         assert!(text.contains("\nLog, last 7 lines"));
         assert!(text.contains("WebView2 runtime selected at launch: 156.0.4314.42"));
-        assert!(text.contains("zephium.db for <email>"));
+        assert!(text.contains("sentinel.db for <email>"));
         for private in [
             "updates.example.org",
             "abc123",

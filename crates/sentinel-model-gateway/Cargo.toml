@@ -14,7 +14,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["time"] }
 url.workspace = true
-zephium-public-fetch = { path = "../zephium-public-fetch" }
+sentinel-public-fetch = { path = "../sentinel-public-fetch" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt", "macros"] }

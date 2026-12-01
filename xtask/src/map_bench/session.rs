@@ -1,17 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-use url::Url;
-use zephium_core::search::SearchEngine;
-use zephium_map::session::{
+use sentinel_core::search::SearchEngine;
+use sentinel_map::session::{
     EndOutcome, Expect, Failure, FetchResult as SessionFetch, HeldSite, Id, Phase, Sections, Stats,
     MAX_CONCURRENT, MAX_HOST_CONCURRENT, MAX_MEMO_BYTES,
 };
-use zephium_map::{query::Confidence, site::EntryId};
-use zephium_map::{
+use sentinel_map::{query::Confidence, site::EntryId};
+use sentinel_map::{
     read_query, Config, Doc, DocLimits, Effect, FirstLayer, Input, MapEvent, Place, QueryKind,
     Session, SiteKey, Source,
 };
-use zephium_public_fetch::{PublicBody, ReadRefusal, StatusRefusal};
+use sentinel_public_fetch::{PublicBody, ReadRefusal, StatusRefusal};
+use url::Url;
 
 use super::corpus::{CorpusQuery, Group, Kind};
 use super::engine::{
@@ -89,7 +89,7 @@ pub(super) fn open(
     held: HeldSite,
     slot: u8,
     id: &str,
-) -> Result<Capture, zephium_map::session::OpenRefusal> {
+) -> Result<Capture, sentinel_map::session::OpenRefusal> {
     let config = Config {
         session_id: io.session_id(),
         now: io.now(),
@@ -675,7 +675,7 @@ fn flatten_place(outcome: &mut Outcome, index: usize, place: Place) {
     let primary = place
         .sections
         .iter()
-        .filter(|e| e.tier == zephium_map::Tier::Primary)
+        .filter(|e| e.tier == sentinel_map::Tier::Primary)
         .count();
     put("primary", primary as u64);
     put(
@@ -683,7 +683,7 @@ fn flatten_place(outcome: &mut Outcome, index: usize, place: Place) {
         place
             .sections
             .iter()
-            .filter(|e| e.tier == zephium_map::Tier::Secondary)
+            .filter(|e| e.tier == sentinel_map::Tier::Secondary)
             .count() as u64,
     );
     put("sections", place.sections.len() as u64);
@@ -732,14 +732,14 @@ fn flatten_place(outcome: &mut Outcome, index: usize, place: Place) {
                     .iter()
                     .map(|&source| source_tag(source).into())
                     .chain(std::iter::once(
-                        match if section.tier == zephium_map::Tier::Action {
+                        match if section.tier == sentinel_map::Tier::Action {
                             section.tier
                         } else {
                             entry.tier
                         } {
-                            zephium_map::Tier::Primary => "primary",
-                            zephium_map::Tier::Secondary => "secondary",
-                            zephium_map::Tier::Action => "action",
+                            sentinel_map::Tier::Primary => "primary",
+                            sentinel_map::Tier::Secondary => "secondary",
+                            sentinel_map::Tier::Action => "action",
                         }
                         .into(),
                     ))
@@ -758,13 +758,13 @@ fn flatten_place(outcome: &mut Outcome, index: usize, place: Place) {
 }
 
 pub(super) fn listed_page(query: &CorpusQuery, url: &Url) -> bool {
-    let Ok(actual) = zephium_map::PageKey::from_url(url) else {
+    let Ok(actual) = sentinel_map::PageKey::from_url(url) else {
         return false;
     };
     query
         .pages
         .iter()
-        .any(|page| zephium_map::PageKey::from_url(page).is_ok_and(|key| key == actual))
+        .any(|page| sentinel_map::PageKey::from_url(page).is_ok_and(|key| key == actual))
 }
 
 #[cfg(test)]
@@ -891,7 +891,7 @@ mod tests {
         let mut driver = Driver::new(&query);
         let mut io = EffectsOnly::default();
         let site =
-            zephium_map::PlaceKey::from_url(&Url::parse("https://example.com").unwrap()).unwrap();
+            sentinel_map::PlaceKey::from_url(&Url::parse("https://example.com").unwrap()).unwrap();
         let memo = |len| Effect::RememberSite {
             id: ID,
             memo: vec![0; len],

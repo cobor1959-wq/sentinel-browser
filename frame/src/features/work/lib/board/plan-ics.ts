@@ -59,7 +59,7 @@ export function planIcs(
     if (!end) return;
     events.push(
       "BEGIN:VEVENT",
-      `UID:${plan.id}-${index}@zephium.work`,
+      `UID:${plan.id}-${index}@sentinel.work`,
       `DTSTAMP:${dtstamp}`,
       `DTSTART;VALUE=DATE:${step.date.replaceAll("-", "")}`,
       `DTEND;VALUE=DATE:${end}`,

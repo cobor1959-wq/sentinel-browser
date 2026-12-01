@@ -399,7 +399,7 @@ test("Settings → Account signed out, waiting for a code, and signed in", async
     billing: false,
     offers: [],
     custom_server: true,
-    server: "https://zephium.example.org",
+    server: "https://sentinel.example.org",
     update_required: true,
     unsettled: [history.requests[3]!],
   });

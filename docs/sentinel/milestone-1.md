@@ -77,7 +77,7 @@ UI) stay release-blocking but are outside this slice.
 
 ## Known limits
 
-- The Linux build of `zephium-public-fetch` warns about an unused function
+- The Linux build of `sentinel-public-fetch` warns about an unused function
   (Linux is not a supported Zephium target), so workspace-wide
   `clippy -D warnings` fails on Linux before reaching these crates. The new
   crates are clippy-clean.

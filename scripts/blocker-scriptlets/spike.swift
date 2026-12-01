@@ -81,7 +81,7 @@ final class Probe: KeyedDelegate, WKScriptMessageHandler, WKNavigationDelegate {
                 let path = request.split(separator: " ").dropFirst().first.map(String.init) ?? "/"
                 let port = listener.port!.rawValue
                 // The first page script reports what the content script left before any page code.
-                let report = "<script>webkit.messageHandlers.probe.postMessage(location.hostname + ' ' + (window.top === window ? 'top' : 'frame') + ' runs=' + (window.__zephium || 0))</script>"
+                let report = "<script>webkit.messageHandlers.probe.postMessage(location.hostname + ' ' + (window.top === window ? 'top' : 'frame') + ' runs=' + (window.__sentinel || 0))</script>"
                 let body = path == "/frame"
                     ? "<!doctype html><html><head>\(report)</head><body></body></html>"
                     : "<!doctype html><html><head>\(report)</head><body><iframe src=\"http://127.0.0.1:\(port)/frame\"></iframe></body></html>"
@@ -166,7 +166,7 @@ final class Probe: KeyedDelegate, WKScriptMessageHandler, WKNavigationDelegate {
         visit(privateTab, privateProbe, "localhost", expect: ["localhost top runs=1", "127.0.0.1 frame runs=1"], "private data store")
         let started = Date()
         try! controller.unload(loaded)
-        try! "window.__zephium = 100;\n".write(to: directory.appendingPathComponent("program.js"), atomically: true, encoding: .utf8)
+        try! "window.__sentinel = 100;\n".write(to: directory.appendingPathComponent("program.js"), atomically: true, encoding: .utf8)
         loaded = context(load())
         try! controller.load(loaded)
         print(String(format: "context reload: %.0f ms", Date().timeIntervalSince(started) * 1000))

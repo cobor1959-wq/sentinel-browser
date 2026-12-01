@@ -1,6 +1,6 @@
-# Contributing to Zephium
+# Contributing to Sentinel
 
-Zephium is a native Rust browser with a Tauri + Svelte interface. Windows and
+Sentinel is a native Rust browser with a Tauri + Svelte interface. Windows and
 macOS are supported with equal priority. Linux is not supported; Linux CI
 runners handle platform-neutral checks, not browser builds.
 
@@ -22,10 +22,10 @@ Their versions are pinned in [ci.yml](.github/workflows/ci.yml).
 | Host | Native prerequisites |
 | --- | --- |
 | Windows | Windows 10/11, MSVC C++ Build Tools with the Desktop development with C++ workload and Windows SDK, and the Evergreen WebView2 runtime. Use a normal user session for native storage qualification. |
-| macOS | Xcode Command Line Tools and a supported macOS/Safari combination. Published macOS releases currently target Apple Silicon. Startup checks both the OS and the installed system WebKit; see [macOS admission policy](crates/zephium-core/src/macos.rs). |
+| macOS | Xcode Command Line Tools and a supported macOS/Safari combination. Published macOS releases currently target Apple Silicon. Startup checks both the OS and the installed system WebKit; see [macOS admission policy](crates/sentinel-core/src/macos.rs). |
 
 Keep supported systems and engines updated. The
-[WebView2 admission policy](crates/zephium-core/src/webview2.rs) distinguishes
+[WebView2 admission policy](crates/sentinel-core/src/webview2.rs) distinguishes
 unsupported runtimes from update recommendations. Do not override these checks
 to make a development build start.
 
@@ -46,7 +46,7 @@ pnpm build
 ```
 
 `dev` launches a development browser using `desktop/tauri.dev.conf.json`
-(`app.zephium.dev`). `build` packages the browser; it is not a frontend check.
+(`app.sentinel.dev`). `build` packages the browser; it is not a frontend check.
 Signing and publication belong to the maintainer's
 [release procedure](.github/RELEASE.md). The macOS Cargo runner can sign selected
 native development executables; inspect [the runner](scripts/dev-sign-run.sh)
@@ -58,7 +58,7 @@ For interface assets without launching the native browser:
 pnpm --dir frame run build
 ```
 
-Do not test against an installed Zephium application or its personal profile.
+Do not test against an installed Sentinel application or its personal profile.
 Native tests must identify their own checkout, executable and isolated data.
 Do not change system settings, sign into accounts or trigger password prompts
 as part of routine automated checks.
@@ -101,7 +101,7 @@ pnpm --dir frame exec playwright install webkit
 For a local Windows component run, install `chromium` instead of `webkit`, then
 run `pnpm --dir frame run test:component`. The
 [Vitest configuration](frame/vitest.config.ts) selects WebKit on macOS and
-Chromium on Windows; `ZEPHIUM_COMPONENT_BROWSER` can override the choice.
+Chromium on Windows; `SENTINEL_COMPONENT_BROWSER` can override the choice.
 Hosted component CI currently covers macOS WebKit only and runs for the
 `full-ui-tests` label, manual invocation and releases. Neither browser engine
 in this suite substitutes for native WKWebView/WebView2 qualification.
@@ -163,7 +163,7 @@ These steps open native test views, so require an appropriate isolated test host
 Windows uses this test selection, followed by the standalone logging tests:
 
 ```powershell
-cargo nextest run --workspace --exclude zephium-desktop --locked --profile ci --retries 2 --no-fail-fast -E 'not (test(/^platform::windows::native_storage::work::tests::/) or (package(zephium-store) and test(/^(hub::agent_work|actor::tests::work_journal_|hub::work_document::runtime_store::tests::approved_deadline_)/)))'
+cargo nextest run --workspace --exclude sentinel-desktop --locked --profile ci --retries 2 --no-fail-fast -E 'not (test(/^platform::windows::native_storage::work::tests::/) or (package(sentinel-store) and test(/^(hub::agent_work|actor::tests::work_journal_|hub::work_document::runtime_store::tests::approved_deadline_)/)))'
 cargo test --locked --manifest-path desktop/windows-log-tests/Cargo.toml
 ```
 

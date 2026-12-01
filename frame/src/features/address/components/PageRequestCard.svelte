@@ -138,7 +138,7 @@
   }
 </script>
 
-<div class="page-request" role="alertdialog" aria-label={title} data-zephium-page-request>
+<div class="page-request" role="alertdialog" aria-label={title} data-sentinel-page-request>
   <div class="head">
     <Icon
       icon={auth ? LockIcon : app ? LinkSquare02Icon : download ? Download01Icon : Alert02Icon}

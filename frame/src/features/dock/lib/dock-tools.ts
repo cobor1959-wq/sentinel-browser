@@ -19,7 +19,7 @@ const PRESENTATION: Record<ToolKind, { icon: IconSvgElement; label: () => string
   notes: { icon: Note01Icon, label: m.panel_notes },
   tasks: { icon: CheckListIcon, label: m.panel_tasks },
   time: { icon: HourglassIcon, label: m.panel_time },
-  ai: { icon: BubbleChatIcon, label: m.panel_ask_zephium },
+  ai: { icon: BubbleChatIcon, label: m.panel_ask_sentinel },
   history: { icon: HistoryIcon, label: m.menu_history },
   downloads: { icon: Download01Icon, label: m.menu_downloads },
   bookmarks: { icon: Bookmark02Icon, label: m.tool_bookmarks },

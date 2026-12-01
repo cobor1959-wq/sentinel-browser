@@ -10,7 +10,7 @@ import {
   withShortcut,
 } from "../search-shortcuts";
 
-const base = new URL("../../../../../crates/zephium-core/src/search/", import.meta.url);
+const base = new URL("../../../../../crates/sentinel-core/src/search/", import.meta.url);
 const defaults = JSON.parse(
   readFileSync(new URL("shortcuts.json", base), "utf8"),
 ) as SearchShortcut[];

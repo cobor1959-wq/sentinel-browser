@@ -50,14 +50,14 @@ async function peek(panel = "") {
   await sidebar.init();
   await render(SidebarHost, { panel });
   const aside = document.querySelector<HTMLElement>(".browser-sidebar")!;
-  window.dispatchEvent(new CustomEvent("zephium:sidebar-edge", { detail: { near: true } }));
+  window.dispatchEvent(new CustomEvent("sentinel:sidebar-edge", { detail: { near: true } }));
   await expect.poll(() => aside.dataset.peek).toBe("true");
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   return aside;
 }
 
 async function leave(aside: HTMLElement) {
-  window.dispatchEvent(new CustomEvent("zephium:sidebar-edge", { detail: { near: false } }));
+  window.dispatchEvent(new CustomEvent("sentinel:sidebar-edge", { detail: { near: false } }));
   aside.dispatchEvent(new PointerEvent("pointerleave"));
   await vi.advanceTimersByTimeAsync(1000);
 }
@@ -73,13 +73,13 @@ test("a live Essential without a panel does not hold the card open", async () =>
 test("the card stays while native has the pointer over it, and goes when it leaves", async () => {
   const aside = await peek();
   window.dispatchEvent(
-    new CustomEvent("zephium:sidebar-edge", { detail: { near: false, over: true } }),
+    new CustomEvent("sentinel:sidebar-edge", { detail: { near: false, over: true } }),
   );
   aside.dispatchEvent(new PointerEvent("pointerleave"));
   await vi.advanceTimersByTimeAsync(1000);
   expect(aside.dataset.peek).toBe("true");
   window.dispatchEvent(
-    new CustomEvent("zephium:sidebar-edge", { detail: { near: false, over: false } }),
+    new CustomEvent("sentinel:sidebar-edge", { detail: { near: false, over: false } }),
   );
   await vi.advanceTimersByTimeAsync(1000);
   expect(aside.dataset.peek).toBeUndefined();
@@ -237,7 +237,7 @@ describe(IS_WINDOWS ? "Windows" : "macOS", () => {
       const aside = await peek();
       await expect.poll(() => native.mock.calls.some(([raised]) => raised)).toBe(true);
       if (["pin", "visible"].includes(interruption)) {
-        window.dispatchEvent(new CustomEvent("zephium:sidebar-edge", { detail: { near: false } }));
+        window.dispatchEvent(new CustomEvent("sentinel:sidebar-edge", { detail: { near: false } }));
         aside.dispatchEvent(new PointerEvent("pointerleave"));
         await vi.advanceTimersByTimeAsync(520);
         // The card is closing, but macOS has not lowered its native chrome yet.
@@ -267,7 +267,7 @@ describe(IS_WINDOWS ? "Windows" : "macOS", () => {
       frames.push(callback);
       return frames.length;
     });
-    window.dispatchEvent(new CustomEvent("zephium:sidebar-edge", { detail: { near: true } }));
+    window.dispatchEvent(new CustomEvent("sentinel:sidebar-edge", { detail: { near: true } }));
     await Promise.resolve();
     await cleanup();
     const raisesBeforeFrames = native.mock.calls.filter(([raised]) => raised).length;

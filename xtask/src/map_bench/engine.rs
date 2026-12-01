@@ -2,9 +2,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::time::Duration;
 
+use sentinel_public_fetch::{Expect, PublicBody, ReadRefusal, StatusClass, StatusRefusal};
 use serde::{Deserialize, Serialize};
 use url::Url;
-use zephium_public_fetch::{Expect, PublicBody, ReadRefusal, StatusClass, StatusRefusal};
 
 use super::corpus::{CorpusQuery, Group, Kind};
 use super::{Result, MAX_URL_BYTES};
@@ -79,9 +79,9 @@ pub(super) struct FetchRequest {
 impl FetchRequest {
     pub(super) fn valid(&self) -> bool {
         self.url.as_str().len() <= MAX_URL_BYTES
-            && (1..=zephium_public_fetch::MAX_DECODED_BYTES).contains(&self.max_bytes)
+            && (1..=sentinel_public_fetch::MAX_DECODED_BYTES).contains(&self.max_bytes)
             && !self.timeout.is_zero()
-            && self.timeout <= zephium_public_fetch::MAX_READ_DURATION
+            && self.timeout <= sentinel_public_fetch::MAX_READ_DURATION
     }
 }
 

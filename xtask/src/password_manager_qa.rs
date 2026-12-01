@@ -370,7 +370,7 @@ fn handle(stream: &mut TcpStream, state: &mut State) -> Result<(), String> {
                     "rp": { "id": "localhost", "name": "Sentinel Password Manager QA" },
                     "user": {
                         "id": URL_SAFE_NO_PAD.encode(state.user_id),
-                        "name": "zephium-password-manager-qa",
+                        "name": "sentinel-password-manager-qa",
                         "displayName": "Sentinel synthetic passkey QA"
                     },
                     "pubKeyCredParams": [{ "type": "public-key", "alg": -7 }],

@@ -1,6 +1,6 @@
 # Extension scope
 
-Extension installation and management are part of ordinary Zephium builds on
+Extension installation and management are part of ordinary Sentinel builds on
 Windows and macOS. Linux is not supported. Installing an extension does not
 establish that every feature works on both native engines.
 
@@ -22,4 +22,4 @@ implementation ownership and the distinction between extensions and userscript
 probes, and the [user guide](extensions-user-guide.md) for management behavior.
 Native changes require separate Windows and macOS validation; the
 [Windows QA guide](windows-extension-qa.md) and
-[Windows lab](../crates/zephium-webext-windows/README.md) describe specialized checks.
+[Windows lab](../crates/sentinel-webext-windows/README.md) describe specialized checks.

@@ -45,7 +45,7 @@
   <div class="stage">
     <img
       class="mark"
-      src="/zephium-icon@2x.png"
+      src="/sentinel-icon@2x.png"
       width="64"
       height="64"
       alt="Sentinel"

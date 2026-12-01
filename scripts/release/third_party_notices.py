@@ -107,7 +107,7 @@ def rust_packages() -> dict[tuple[str, str], dict]:
         by_id = {package["id"]: package for package in metadata["packages"]}
         nodes = {node["id"]: node for node in metadata["resolve"]["nodes"]}
         members = set(metadata["workspace_members"])
-        root = next(id for id in members if by_id[id]["name"] == "zephium-desktop")
+        root = next(id for id in members if by_id[id]["name"] == "sentinel-desktop")
         # Only normal dependencies end up in the shipped binary.
         stack, seen = [root], {root}
         while stack:

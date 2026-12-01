@@ -87,9 +87,9 @@ describe("update notices", () => {
       selectNotices(
         facts({
           advisories: [
-            { kind: "review_overdue", update_target: "zephium" },
+            { kind: "review_overdue", update_target: "sentinel" },
             { kind: "unreviewed_runtime", update_target: "operating_system" },
-            { kind: "update_recommended", update_target: "zephium" },
+            { kind: "update_recommended", update_target: "sentinel" },
           ],
         }),
       ).card,

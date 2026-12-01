@@ -4,7 +4,7 @@
 //! address that was shown, so a page that moved on is not sent elsewhere.
 
 use super::*;
-use zephium_core::ports::engine::{HistoryEntries, HistoryEntry};
+use sentinel_core::ports::engine::{HistoryEntries, HistoryEntry};
 
 pub(crate) const ID_PREFIX: &str = "historymenu.";
 const MENU_ENTRIES: usize = 20;
@@ -103,7 +103,7 @@ pub(crate) async fn history_menu_popup(
     let shell = app.state::<Handle>().inner().clone();
     if !shell.dispatch(Command::HistoryList {
         id: item,
-        done: zephium_app::HistoryListCompletion::new(move |list| {
+        done: sentinel_app::HistoryListCompletion::new(move |list| {
             let _ = send.send(list);
         }),
     }) {
@@ -152,7 +152,7 @@ pub(crate) async fn history_menu_popup(
 }
 
 /// A row was chosen. Only a row of the menu just shown counts, once.
-pub(crate) fn execute(app: &tauri::AppHandle, step: &str) -> zephium_ipc::OperationAdmission {
+pub(crate) fn execute(app: &tauri::AppHandle, step: &str) -> sentinel_ipc::OperationAdmission {
     let chosen = step.parse::<i32>().ok();
     let Some(shell) = app.try_state::<Handle>() else {
         return rejected_operation();

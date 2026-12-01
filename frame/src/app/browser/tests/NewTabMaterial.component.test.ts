@@ -23,7 +23,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     captionReplay: async () => {
       caption.replay();
       window.dispatchEvent(
-        new CustomEvent("zephium:caption", {
+        new CustomEvent("sentinel:caption", {
           detail: { shown: caption.shown, height: 32, duration: 0 },
         }),
       );
@@ -68,7 +68,7 @@ test("New Tab replays a caption revealed before mount and follows later changes"
   expect(screen.container.querySelector(".newtab")).toBeNull();
   caption.shown = true;
   window.dispatchEvent(
-    new CustomEvent("zephium:caption", { detail: { shown: true, height: 32, duration: 220 } }),
+    new CustomEvent("sentinel:caption", { detail: { shown: true, height: 32, duration: 220 } }),
   );
   emitNativeEvent("itemsChanged", {
     ...items,
@@ -80,7 +80,7 @@ test("New Tab replays a caption revealed before mount and follows later changes"
   expect(caption.replay).toHaveBeenCalledTimes(1);
   expect(control().style.transitionDuration).toBe("0ms");
   window.dispatchEvent(
-    new CustomEvent("zephium:caption", { detail: { shown: false, height: 32, duration: 220 } }),
+    new CustomEvent("sentinel:caption", { detail: { shown: false, height: 32, duration: 220 } }),
   );
   await expect.poll(() => control().style.translate).toMatch(/^0(?:px)?(?: 0(?:px)?)?$/u);
   expect(control().style.transitionDuration).toBe("220ms");

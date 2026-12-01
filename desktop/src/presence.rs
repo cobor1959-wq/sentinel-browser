@@ -5,8 +5,8 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
+use sentinel_app::{Command, Handle};
 use tauri::Manager;
-use zephium_app::{Command, Handle};
 
 const ASLEEP: u8 = 1;
 const DISPLAY_OFF: u8 = 2;

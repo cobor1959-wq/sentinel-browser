@@ -1,0 +1,14 @@
+[package]
+name = "sentinel-agent-provider-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+default = []
+provider-transport = ["sentinel-agentic/provider-transport"]
+probe-harness = ["provider-transport", "sentinel-agentic/probe-harness"]
+
+[dependencies]
+sentinel-agentic.workspace = true

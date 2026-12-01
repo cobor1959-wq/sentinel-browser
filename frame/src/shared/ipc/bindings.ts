@@ -97,7 +97,7 @@ export const commands = {
 	/**  Ollama and LM Studio on their default ports, for one-click setup. */
 	workLocalServers: () => __TAURI_INVOKE<WorkLocalServerV1[]>("work_local_servers"),
 	voiceStatus: () => __TAURI_INVOKE<VoiceStatusV1>("voice_status"),
-	voiceChooseEngine: (engine: "on_device" | "zephium" | "open_ai" | "groq" | null) => __TAURI_INVOKE<VoiceStatusV1>("voice_choose_engine", { engine }),
+	voiceChooseEngine: (engine: "on_device" | "sentinel" | "open_ai" | "groq" | null) => __TAURI_INVOKE<VoiceStatusV1>("voice_choose_engine", { engine }),
 	voiceChooseLanguage: (language: string | null) => __TAURI_INVOKE<VoiceStatusV1>("voice_choose_language", { language }),
 	/**
 	 *  Opens the microphone and starts a take. On first use this waits while
@@ -337,7 +337,7 @@ export const commands = {
 	webExtensionPrepare: (tabId: string) => typedError<WebExtensionReview, string>(__TAURI_INVOKE("web_extension_prepare", { tabId })),
 	/**
 	 *  What the install button on the Web Store listing in `tab_id` shows. A
-	 *  click on it arrives as `zephium:web-extension-store-click`.
+	 *  click on it arrives as `sentinel:web-extension-store-click`.
 	 */
 	webExtensionStoreButton: (tabId: string, extensionId: string, state: WebExtensionStoreButtonState, label: string) => __TAURI_INVOKE<boolean>("web_extension_store_button", { tabId, extensionId, state, label }),
 	webExtensionConfirm: (id: string, reviewId: string) => typedError<null, string>(__TAURI_INVOKE("web_extension_confirm", { id, reviewId })),
@@ -681,7 +681,7 @@ export const commands = {
 	focusControl: (control: FocusControl) => __TAURI_INVOKE<OperationAdmission>("focus_control", { control }),
 	/**
 	 *  Finds `query` in the page in front, stepping forward or back when it
-	 *  repeats; no query ends the search. Results arrive as `zephium:find`.
+	 *  repeats; no query ends the search. Results arrive as `sentinel:find`.
 	 */
 	pageFind: (query: string | null, forward: boolean) => __TAURI_INVOKE<boolean>("page_find", { query, forward }),
 	importSources: () => __TAURI_INVOKE<ImportSourceView[]>("import_sources"),
@@ -758,16 +758,16 @@ export const events = {
 	webExtensionStoreClicked: makeEvent<WebExtensionStoreClicked>("web-extension-store-clicked"),
 	workChanged: makeEvent<WorkChanged>("work-changed"),
 	workEnvironmentChanged: makeEvent<WorkEnvironmentChanged>("work-environment-changed"),
-	zephiumAccountChanged: makeEvent<AccountChanged>("zephium:account-changed"),
-	zephiumImportProgress: makeEvent<ImportJobView>("zephium:import-progress"),
-	zephiumKeymapChanged: makeEvent<KeymapChanged>("zephium:keymap-changed"),
-	zephiumPageAssistChanged: makeEvent<PageAssistChanged>("zephium:page-assist-changed"),
-	zephiumSwipe: makeEvent<SwipeScroll>("zephium:swipe"),
-	zephiumVoiceChanged: makeEvent<VoiceChanged>("zephium:voice-changed"),
-	zephiumVoiceLevels: makeEvent<VoiceLevels>("zephium:voice-levels"),
-	zephiumWorkDecisionPreferenceChanged: makeEvent<WorkDecisionPreferenceChanged>("zephium:work-decision-preference-changed"),
-	zephiumWorkHumanChanged: makeEvent<WorkHumanChanged>("zephium:work-human-changed"),
-	zephiumWorkModelsChanged: makeEvent<WorkModelsChanged>("zephium:work-models-changed"),
+	sentinelAccountChanged: makeEvent<AccountChanged>("sentinel:account-changed"),
+	sentinelImportProgress: makeEvent<ImportJobView>("sentinel:import-progress"),
+	sentinelKeymapChanged: makeEvent<KeymapChanged>("sentinel:keymap-changed"),
+	sentinelPageAssistChanged: makeEvent<PageAssistChanged>("sentinel:page-assist-changed"),
+	sentinelSwipe: makeEvent<SwipeScroll>("sentinel:swipe"),
+	sentinelVoiceChanged: makeEvent<VoiceChanged>("sentinel:voice-changed"),
+	sentinelVoiceLevels: makeEvent<VoiceLevels>("sentinel:voice-levels"),
+	sentinelWorkDecisionPreferenceChanged: makeEvent<WorkDecisionPreferenceChanged>("sentinel:work-decision-preference-changed"),
+	sentinelWorkHumanChanged: makeEvent<WorkHumanChanged>("sentinel:work-human-changed"),
+	sentinelWorkModelsChanged: makeEvent<WorkModelsChanged>("sentinel:work-models-changed"),
 };
 
 /* Types */
@@ -1015,7 +1015,7 @@ export type AccountV1 = {
 	email: string | null,
 	name: string | null,
 	/**
-	 *  The account picture's revision, served by `zephium-media` at
+	 *  The account picture's revision, served by `sentinel-media` at
 	 *  `account-avatar/<revision>`; null shows initials. Never the service's
 	 *  address for it.
 	 */
@@ -2199,7 +2199,7 @@ export type PageAssistBringV1 = {
 	kind: PageAssistBringKindV1,
 	/**
 	 *  Such as "Set up status.zephium.app", "zephium-browser/Sentinel" or
-	 *  "~/Dev/zephium-infra".
+	 *  "~/Dev/sentinel-infra".
 	 */
 	label: string,
 	/**
@@ -2214,7 +2214,7 @@ export type PageAssistBringV1 = {
 /**  One change to an assistant conversation. */
 export type PageAssistChanged = PageAssistChangedV1;
 
-/**  Payload of `zephium:page-assist-changed`. */
+/**  Payload of `sentinel:page-assist-changed`. */
 export type PageAssistChangedV1 = {
 	space: string,
 	conversation: string,
@@ -3060,7 +3060,7 @@ export type RuntimeSecurityAdvisoryKind = "review_overdue" | "update_recommended
  *  Fixed destination of the recommended maintenance action. No page or
  *  network response can select this value.
  */
-export type RuntimeSecurityUpdateTarget = "zephium" | "operating_system" | "browser_runtime";
+export type RuntimeSecurityUpdateTarget = "sentinel" | "operating_system" | "browser_runtime";
 
 /**
  *  Process-local browser-runtime status. Once `restart_required` becomes true
@@ -3651,7 +3651,7 @@ export type VoiceChanged = {
 	fault: VoiceFaultV1 | null,
 };
 
-export type VoiceEngineV1 = "on_device" | "zephium" | "open_ai" | "groq";
+export type VoiceEngineV1 = "on_device" | "sentinel" | "open_ai" | "groq";
 
 /**  Why a take could not start or produce words. Closed; no system text. */
 export type VoiceFaultV1 = "microphone_denied" | "recognition_denied" | "no_microphone" | "language_unavailable" |

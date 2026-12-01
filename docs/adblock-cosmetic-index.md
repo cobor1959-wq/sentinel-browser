@@ -11,7 +11,7 @@ one shared `Arc<str>`.
 
 On Windows, protection-on pages load as fast or faster than protection-off
 pages but never use less peak memory (Yahoo 349 → 365 MiB, GitHub 418 →
-451 MiB; see [historical Windows protection report](https://github.com/zephium-browser/Zephium/blob/86730cee0aabfd16c0d4d971742c59aaf8172fc9/docs/windows-protection-performance.md)).
+451 MiB; see [historical Windows protection report](https://github.com/zephium-browser/Sentinel/blob/86730cee0aabfd16c0d4d971742c59aaf8172fc9/docs/windows-protection-performance.md)).
 macOS has the same per-document cost. The product goal is that protection makes
 pages lighter, not just faster.
 
@@ -70,7 +70,7 @@ catches up on changes made while hidden.
 
 ## Qualification — 2026-10-04
 
-macOS 26.6.2, optimized release shell, isolated `app.zephium.cosmetics-qa`
+macOS 26.6.2, optimized release shell, isolated `app.sentinel.cosmetics-qa`
 identity launched with `open -n`; the user's normal profile was not used.
 Raw measurements, app hashes, source snapshots and the temporary native load
 logger are under `target/cosmetic-index-evidence/` in the qualification checkout.

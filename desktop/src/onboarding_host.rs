@@ -15,8 +15,8 @@ use std::borrow::Cow;
 
 use tauri::http::{header, HeaderValue, Method, Request, Response};
 
-pub(crate) const SCHEME: &str = "zephium-onboarding";
-pub(crate) const URL: &str = "http://zephium-onboarding.localhost/onboarding.html";
+pub(crate) const SCHEME: &str = "sentinel-onboarding";
+pub(crate) const URL: &str = "http://sentinel-onboarding.localhost/onboarding.html";
 const DOCUMENT: &str = "/onboarding.html";
 
 pub(crate) fn serve(
@@ -105,7 +105,7 @@ mod tests {
             DOCUMENT,
             "/assets/onboarding-BEEq6a-I.js",
             "/assets/ui-core.css",
-            "/zephium-icon.png",
+            "/sentinel-icon.png",
         ] {
             assert!(admitted(path), "{path}");
         }

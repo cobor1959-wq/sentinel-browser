@@ -29,16 +29,16 @@ test("every hosted refusal has its own message and one clear action", () => {
     ["audio_too_long", "Recordings can be up to 4 minutes.", "retry"],
   ];
   for (const [fault, message, remedy] of cases) {
-    const problem = voiceProblem(fault, "zephium");
+    const problem = voiceProblem(fault, "sentinel");
     expect(problem.message, fault).toContain(message);
     expect(problem.remedy, fault).toBe(remedy);
   }
-  const daily = voiceProblem("daily_limit", "zephium");
+  const daily = voiceProblem("daily_limit", "sentinel");
   expect(daily.message).toContain(`resets at ${dailyResetTime()}`);
   expect(daily.remedy).toBe("limit");
 });
 
 test("running out of Sentinel credit points at plans, and a key's credit at settings", () => {
-  expect(voiceProblem("out_of_credit", "zephium").remedy).toBe("plans");
+  expect(voiceProblem("out_of_credit", "sentinel").remedy).toBe("plans");
   expect(voiceProblem("out_of_credit", "open_ai").remedy).toBe("settings");
 });

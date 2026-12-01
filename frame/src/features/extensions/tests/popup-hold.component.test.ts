@@ -34,6 +34,6 @@ test("the popup closing by a click on the page lets the column go", () => {
   vi.useFakeTimers();
   holdWhilePopupOpen();
   window.dispatchEvent(new Event("blur"));
-  window.dispatchEvent(new CustomEvent("zephium:popover-closed"));
+  window.dispatchEvent(new CustomEvent("sentinel:popover-closed"));
   expect(attention.wanted()).toBe(false);
 });

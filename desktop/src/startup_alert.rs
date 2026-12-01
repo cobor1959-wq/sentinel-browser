@@ -5,7 +5,7 @@ use std::fmt;
 use std::path::Path;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use zephium_core::webview2::AdmissionError;
+use sentinel_core::webview2::AdmissionError;
 
 const TITLE: &str = "Sentinel couldn't start";
 const ISSUES_URL: &str = "https://github.com/zephium-browser/Sentinel/issues";
@@ -334,7 +334,7 @@ pub(crate) fn show_then(
 mod tests {
     use std::path::Path;
 
-    use zephium_core::webview2::{admit_runtime, assess_runtime};
+    use sentinel_core::webview2::{admit_runtime, assess_runtime};
 
     use super::{runtime_failure, StartupFailure, StartupProblem};
 
@@ -385,7 +385,7 @@ mod tests {
     }
 
     #[test]
-    fn lock_contention_explains_that_zephium_is_still_closing() {
+    fn lock_contention_explains_that_sentinel_is_still_closing() {
         #[cfg(target_os = "windows")]
         let error = "The process cannot access the file. (os error 32)";
         #[cfg(target_os = "macos")]

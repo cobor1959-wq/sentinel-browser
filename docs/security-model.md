@@ -1,12 +1,12 @@
-# Zephium security model
+# Sentinel security model
 
-Zephium renders hostile, attacker-controlled code by design. This document describes
+Sentinel renders hostile, attacker-controlled code by design. This document describes
 the guarantees implemented in the current tree, not planned product features. Clearly
 labelled product-disabled contracts define additional gates that must hold before their
 feature can be enabled; they are not current guarantees. If code and this document
 disagree, the code is the evidence and the mismatch is a release blocker.
 
-Zephium is a browser shell over OS WebViews. The application can harden its own
+Sentinel is a browser shell over OS WebViews. The application can harden its own
 boundaries, data lifecycle, and native API surface, but it cannot turn WKWebView,
 WebView2, or WebKitGTK into the same engine or promise controls that an engine does not
 expose. In particular, a multi-process WebView is not automatically equivalent to
@@ -24,7 +24,7 @@ Chromium's full site-isolation model.
    between launches. An XSS in either view is still a security event; CSP and ephemeral
    storage are defense in depth, not reasons to trust its input.
 3. **Tab WebViews (untrusted).** Raw Wry child WebViews render arbitrary web content.
-   They receive no Tauri command bridge, no Wry IPC handler, and no Zephium custom
+   They receive no Tauri command bridge, no Wry IPC handler, and no Sentinel custom
    protocol handler. The application injects fixed cosmetic CSS plus protected
    page-world bootstraps for discard-safety observation, bounded HTML extraction, and
    scripted-print denial. Those scripts expose no native bridge or application
@@ -126,7 +126,7 @@ Chromium's full site-isolation model.
    full submenu tree has identity, depth, count, and title-byte ceilings.
    Malformed or stale native inventory returns the unchanged default menu and
    poisons extension-controller integrity rather than presenting partial items.
-   The opt-in long-duration alarm classifier uses only a Zephium-owned fixture
+   The opt-in long-duration alarm classifier uses only a Sentinel-owned fixture
    and extension-local storage. It proves live `alarms.onAlarm` delivery, then
    verifies that current WebKit discards the next alarm when the exact context
    unloads/reloads before its deadline; this limitation is disclosed rather
@@ -181,11 +181,11 @@ currently no application-level encryption at rest.
 Any change that breaks one of these invariants must fail review and release:
 
 1. A raw tab WebView is built without privileged IPC or a content-reachable custom
-   protocol. Page script cannot invoke Zephium commands.
+   protocol. Page script cannot invoke Sentinel commands.
 2. `main` and `panel` are constructed at exact `about:blank`, receive all mandatory
    native hardening, and only then navigate to the bundled application origin. Debug
    builds additionally allow the exact local Vite origin. A bundled Windows first run
-   serves onboarding from its own custom-protocol host, `zephium-onboarding.localhost`,
+   serves onboarding from its own custom-protocol host, `sentinel-onboarding.localhost`,
    which only `main` may load, and only until handover. It serves that exact document and
    the bundle's non-page files, the same bytes `main` already reads from its app origin,
    and no other page. The browser that replaces it is then a cross-site navigation;
@@ -194,7 +194,7 @@ Any change that breaks one of these invariants must fail review and release:
    On Windows the same policy is installed on WebView2's separate subframe-navigation
    event, and the native launch of an OS-registered URI scheme is always cancelled.
    `main` and `panel` cancel it silently. Only a person's tab routes the request on,
-   to Zephium's own app-link card, which names the app and asks; nothing opens
+   to Sentinel's own app-link card, which names the app and asks; nothing opens
    without the person's answer.
 3. Application-requested tab navigation is checked in core and again before the native
    load; page-initiated navigation is checked by Wry's navigation handler. Only `http`,
@@ -262,7 +262,7 @@ Any change that breaks one of these invariants must fail review and release:
    canonical 32-by-32 RGBA raster for the current navigation epoch and origin; chrome
    paints that fixed raster without parsing a page-controlled image container.
 10. Linux is not a supported platform at launch: `run()` in `desktop/src/lib.rs` prints
-    that Zephium isn't available on Linux yet and exits with status 1 before any
+    that Sentinel isn't available on Linux yet and exits with status 1 before any
     runtime is touched. The Linux engine code stays in the tree and keeps the
     admission described here, but none of it is exercised by a shipped build. On
     Linux, browsing requires WebKitGTK 2.54.0 or newer. Older builds,
@@ -363,8 +363,8 @@ background or hidden request, is never saved, and private tabs save nothing. A s
 answer then applies without the event being raised, as in Edge, so it also covers that
 origin's background tabs. Agent and Work views use their own named WebView2 profiles
 (`agent-…`, `work-…`), so they never inherit a human tab's saved answers. Notifications
-a site is allowed to show use WebView2's default notification UI; Zephium does not yet
-handle `NotificationReceived`. On macOS, Zephium replaces Wry's
+a site is allowed to show use WebView2's default notification UI; Sentinel does not yet
+handle `NotificationReceived`. On macOS, Sentinel replaces Wry's
 permission callback with a browser-owned broker that is on by default (the
 `macos-page-permission-prompts` desktop feature). It uses WebKit's structured
 security origin for camera and microphone and, for geolocation, WKUIDelegate's
@@ -372,7 +372,7 @@ geolocation callback (public on macOS 27, the underscored spelling of the same
 selector before it; WebKit calls either only when the delegate responds to it). Agent,
 extension and privileged views do not install the broker and deny geolocation. The
 bundle declares location usage and the hardened-runtime location entitlement;
-CoreLocation still asks the person once for Zephium itself. The broker retains the
+CoreLocation still asks the person once for Sentinel itself. The broker retains the
 native completion on the main thread, and binds it to the
 exact profile, item, physical view generation and committed navigation. It admits only
 the focused resident tab, loads no catalog at startup, serializes one browser-owned
@@ -413,7 +413,7 @@ downloads remain denied (Linux code also denies them, but Linux does not start).
 are implemented but await native Windows qualification. Linux also cancels privileged file-picker requests. Stable WebView2 exposes no supported file-chooser interception event, so a
 raw Windows file input remains an engine-owned, user-selected native upload surface and
 privileged Windows views have no equivalent native denial hook. This is an explicit
-platform limitation, not a broker Zephium has implemented. Raw Windows views disable
+platform limitation, not a broker Sentinel has implemented. Raw Windows views disable
 browser accelerator keys and initially disable default context menus. Human views
 re-enable native menus only after installing a bounded command allowlist and a
 mandatory SaveAsUIShowing handler that cancels every Save As except the one the
@@ -422,7 +422,7 @@ flight, present only on views a person reads); privileged/agent views retain
 menu denial and cancel every Save As. Native edit/copy, link opening and download save actions remain;
 print, document Save As, sharing and unknown commands are removed. Built-in PDF
 Save, Save As, and Print controls remain hidden before the first load. WebView2 likewise exposes no event that can cancel page-initiated scripted
-printing. Zephium locks the page and `Window`-prototype print functions and wraps and
+printing. Sentinel locks the page and `Window`-prototype print functions and wraps and
 locks both `Document.prototype.execCommand` and the document's own `execCommand` before
 any page-owned script. The wrapper coerces a command exactly once, rejects
 normalized `print`, and delegates other commands using that same primitive. A trusted
@@ -433,9 +433,9 @@ future native broker remain stable-release gates.
 
 `HiddenPdfToolbarItems(PRINT)` hides WebView2's built-in PDF toolbar control; it does
 not document a denial of embedded PDF actions. A PDF `/Named /Print` or clickable print
-action can bypass the DOM guard through the PDF viewer. Until Zephium can disable or
+action can bypass the DOM guard through the PDF viewer. Until Sentinel can disable or
 broker the built-in viewer with a supported native API, packaged malicious-PDF testing
-and an explicit risk decision are separate Windows stable-release gates. Zephium does
+and an explicit risk decision are separate Windows stable-release gates. Sentinel does
 not claim that the current source tree denies this path.
 
 **Human native new tabs.** On macOS and Windows, native user-initiated links,
@@ -476,7 +476,7 @@ read. The engine retains one process-main-thread NSOpenPanel reservation, labels
 it with the canonical HTTP(S) origin supplied by WebKit for the initiating
 frame, and requires a live, presented, visible view in the key window before
 opening it. WebKit owns input user activation and the original input/frame
-association; Zephium does not infer authority from a recent generic click.
+association; Sentinel does not infer authority from a recent generic click.
 Single/multiple/directory modes come from native parameters. Selected NSURLs
 stay native and are returned only to the original WebKit completion, with at
 most 1024 selected entries and no filesystem paths in frontend IPC or storage.
@@ -694,7 +694,7 @@ failure. Failure leaves the shell uninitialized and unable to overwrite the reco
 state. Authoritative JSON first passes an allocation-free lexical preflight that bounds
 individual strings, scalar tokens, nesting, and total structural tokens. Schema-aware
 visitors then bound profile, space, item, and split-tree allocation while rejecting
-unknown fields. The decoded value must already equal its exact canonical form; Zephium
+unknown fields. The decoded value must already equal its exact canonical form; Sentinel
 never uses canonicalization to silently drop damaged rows. A malformed, oversized,
 noncanonical, or registry-mismatched snapshot preserves the source row, records a sticky
 recovery marker (and the exact corrupt bytes when they fit the outer snapshot bound),
@@ -702,7 +702,7 @@ and leaves the store read-only until an explicit recovery flow exists. Profile-f
 reconciliation or deletion is authorized only after an exact snapshot and its complete,
 canonical, non-duplicate profile registry agree.
 
-Incognito means no intentionally durable Zephium session, history, favicon record, or
+Incognito means no intentionally durable Sentinel session, history, favicon record, or
 privileged-UI website data. Each privileged WKWebView receives a newly created
 non-persistent store, and each privileged WebKitGTK view receives a newly created
 ephemeral context. Raw private tabs in the same profile share one retained
@@ -713,7 +713,7 @@ WebView uses the exact profile-owned store. The vendored Wry patch rejects a dur
 supplied context when incognito mode is requested.
 
 WebView2 requires a user-data directory even for an InPrivate controller. Each run uses
-a fresh, non-guessable generation below Zephium's dedicated
+a fresh, non-guessable generation below Sentinel's dedicated
 `web-content/private-runtime` root. Privileged `main` and `panel` controllers use
 separate UDFs in a fresh generation below `privileged-runtime`, so the less-capable
 panel does not share the main view's cookies, storage profile, or WebView2 session. For
@@ -730,7 +730,7 @@ below a volatile HKCU registry key. [Windows discards volatile registry data whe
 system shuts down](https://learn.microsoft.com/en-us/windows/win32/api/winreg/nf-winreg-regcreatekeyexw),
 so a correctly marked generation whose volatile key is absent has crossed a reboot
 boundary and may be reclaimed without inferring process death from filesystem access.
-Pre-provenance Zephium directories are first bounded, marked, and classified as
+Pre-provenance Sentinel directories are first bounded, marked, and classified as
 same-boot; they cannot be reclaimed until a later reboot. Malformed or unowned objects
 are never adopted or deleted. Successful exact cleanup removes its volatile subkey, so
 clean relaunches do not grow HKCU for the rest of the boot.
@@ -747,7 +747,7 @@ is gone only when its id names no process at all, or names one created at anothe
 time; a process that cannot be opened or queried for any other reason is never taken
 for gone, and keeps the generation. If every recorded process is gone, the data is
 deleted. A recorded process that still runs is an orphan of a dead run, because the
-exclusive root lease means no live Zephium instance owns anything in that root. If it
+exclusive root lease means no live Sentinel instance owns anything in that root. If it
 is an `msedgewebview2.exe`, every one of its direct child processes created after it
 is checked first: if the children cannot be listed, or one is not WebView2, cannot be
 opened to be ended, or does not itself name the browser as its parent, nothing is ended
@@ -779,7 +779,7 @@ reason. Privileged chrome receives the closed `cleanup_overdue` advisory, as it 
 when one of its own browsers starts uncovered by the record. It asks for a restart,
 names the manual step below for data a restart cannot clear, and carries no path or
 reason. Opaque data that remains after reboot requires the runtime directory to be
-moved aside manually while Zephium is closed.
+moved aside manually while Sentinel is closed.
 
 On macOS, a private window's ad blocker scriptlets also touch disk. WebKit loads a
 WebExtension only from files, so the program a private profile runs, with the sites
@@ -795,7 +795,7 @@ resource benchmarks. Consequently, "incognito never writes a byte to disk" is **
 guarantee on Windows or, for a private window's scriptlet program, on macOS. Crash,
 power loss, swap, filesystem snapshots, and engine defects remain relevant to private
 data on every OS. Windows does not provide the Unix directory fsync durability used by
-Zephium's deletion journal. The cross-restart completed tombstone prevents the
+Sentinel's deletion journal. The cross-restart completed tombstone prevents the
 application from forgetting cleanup authorization after a single acknowledged unlink,
 but packaged NTFS power-cut erasure testing remains a release gate rather than an
 asserted guarantee.
@@ -1134,10 +1134,10 @@ results are capped. These are denial-of-service controls, not proof that arbitra
 pages cannot exhaust an engine renderer.
 
 **Page-derived native networking and images.** Pages the person did not open are read by
-`zephium-public-fetch` with no cookies, credentials, referrer, or profile state. It admits
+`sentinel-public-fetch` with no cookies, credentials, referrer, or profile state. It admits
 named public HTTPS hosts on port 443, re-checks every redirect hop (at most three), and on a
 direct connection refuses a DNS answer holding any non-public address. Reads are capped at
-30 seconds, 8 MiB decoded, and 16 at once (4 per host). They follow Zephium's HTTP proxy or
+30 seconds, 8 MiB decoded, and 16 at once (4 per host). They follow Sentinel's HTTP proxy or
 the system HTTPS proxy as the web view reads it, ignoring bypass lists, and refuse SOCKS,
 PAC, and auto-discovery unless Windows proves it is off or found nothing. These reads and
 Work's public image and YouTube title fetches take their route from one shared source that
@@ -1225,7 +1225,7 @@ prepared. The feature, including HTTP/TLS transport, update worker, timers, and 
 cache, is absent from the desktop release-bundle dependency graph; an independent CI
 feature matrix prevents that retained implementation from rotting.
 Its redirect-free HTTPS boundary is shared through
-`zephium-update-transport`, which owns no trust root or package policy and
+`sentinel-update-transport`, which owns no trust root or package policy and
 exposes only untrusted streams. Both origins are exact HTTPS directories;
 credentials, redirects, compressed responses, queries, fragments, encoded
 paths, and cross-origin finals are refused, and diagnostics retain only the
@@ -1233,7 +1233,7 @@ origin. The ordinary desktop graph still links no network updater through that
 extraction.
 
 Curated acquired extensions reuse that network boundary without inheriting its
-TUF adapter. `zephium-extension-distribution` cannot be constructed until the
+TUF adapter. `sentinel-extension-distribution` cannot be constructed until the
 compiled product extension authority is valid. It authenticates the exact
 fixed-name catalog before any secondary request, requires a complete ordered
 runtime projection, and derives immutable CRX/legal object paths only from the
@@ -1308,7 +1308,7 @@ enable/disable and exact-generation retry controls; refresh is exposed only for 
 provenance. The DTO contains aggregate coverage and bounded public package
 revision/SHA-256 identities, never profile IDs, URLs, request decisions, filter text, or
 native/parser strings. Raw pages have no blocker command surface. Before claiming stable,
-continuously maintained blocker protection, Zephium still needs production TUF trust
+continuously maintained blocker protection, Sentinel still needs production TUF trust
 material, packaged hostile enforcement tests on every supported OS, legal approval,
 external review, and recorded resource/endurance budgets. Full capability and failure
 details are in `docs/adblock.md`.
@@ -1344,7 +1344,7 @@ safe.
 
 Same-Origin Policy, CORS, CSP enforcement, cookie semantics, certificate validation,
 HSTS, mixed-content behavior, renderer sandboxing, and process allocation are supplied
-by the installed native engine. Zephium does not reimplement them and must not disable
+by the installed native engine. Sentinel does not reimplement them and must not disable
 them. Its only certificate bypass is the per-profile exception for hosts on the person's
 own network described under Certificate errors.
 
@@ -1368,11 +1368,11 @@ by the source-configuration regression test.
 
 These inherited properties must not be overstated:
 
-- Zephium does **not** guarantee a renderer process per origin or Chromium-equivalent
+- Sentinel does **not** guarantee a renderer process per origin or Chromium-equivalent
   full site isolation. WebView2, WKWebView, and WebKitGTK have different process models,
   and their behavior can change with the installed runtime. Profile data partitioning
   is not proof of renderer/site isolation.
-- TLS errors fail with the engine's default evaluation. Zephium's error page names
+- TLS errors fail with the engine's default evaluation. Sentinel's error page names
   the problem where the engine can tell, and offers a way past only for a host on the
   person's own network. A top-level page asked for over plain `http` with a public
   DNS name on the default port is tried over `https` first and loads over `http`
@@ -1380,7 +1380,7 @@ These inherited properties must not be overstated:
   `preferredHTTPSNavigationPolicy` (automatic fallback) for every top-level
   navigation, elsewhere by the browser for the pages it opens itself (typed
   addresses, bookmarks, history, restored tabs), with a host that failed not tried
-  again until Zephium quits. On Windows a page's own links to `http` are not
+  again until Sentinel quits. On Windows a page's own links to `http` are not
   upgraded. There is no HTTPS-only mode, certificate pinning, or independently
   tested TLS policy yet.
 - Cookies, cache, service workers, storage quotas, and clearing semantics are chiefly
@@ -1390,12 +1390,12 @@ These inherited properties must not be overstated:
   journal-authorized profile database. Cookie inspection/editing and origin-selective
   clearing are not implemented, and the full-profile coordinator still requires the
   packaged native data-type/crash matrix described in the release gates.
-- Zephium has no first-party browsing telemetry client. On Windows, Microsoft
+- Sentinel has no first-party browsing telemetry client. On Windows, Microsoft
   Edge WebView2 still collects required diagnostic data regardless of the Windows
   optional diagnostic-data setting. Optional collection follows Windows Settings
   → Privacy (Windows 10) or Privacy & security (Windows 11) → Diagnostics & feedback,
   and organization policy.
-  Settings → Privacy links to that fixed system pane. Zephium configures custom
+  Settings → Privacy links to that fixed system pane. Sentinel configures custom
   crash reporting to prevent WebView2's automatic crash uploads; that does not
   disable required diagnostics. Microsoft Defender SmartScreen is on by default
   and can send website addresses and download information to Microsoft for reputation
@@ -1426,9 +1426,9 @@ These inherited properties must not be overstated:
   and every release remain fail-closed on an overdue review.
 - Runtime assessment is local and bounded. Startup reads only the native
   versions/provenance/capabilities it already needs and performs no vendor or
-  Zephium network request, timer, or background task. Vendor HTML and release
+  Sentinel network request, timer, or background task. Vendor HTML and release
   pages are human/build-review evidence, never client policy inputs. A future
-  remotely refreshed policy must arrive through Zephium-signed,
+  remotely refreshed policy must arrive through Sentinel-signed,
   rollback-resistant update metadata and may update advisories
   asynchronously; it must not delay first paint or weaken the embedded hard
   floor.
@@ -1480,7 +1480,7 @@ These inherited properties must not be overstated:
   changed environment/profile identity blocks new content views and prevents a
   clean shutdown claim.
 - WebView2 fixes extension enablement at environment creation. If a profile
-  already owns an extension-disabled browser-process generation, Zephium does
+  already owns an extension-disabled browser-process generation, Sentinel does
   not attempt to change it in place or enable all profiles preemptively. The
   current Windows adapter returns a retryable native pre-entry
   `RestartRequired` refusal. That reason is projected through typed management
@@ -1513,7 +1513,7 @@ These inherited properties must not be overstated:
   Privileged downloads remain denied; raw human views use the native download adapter. Both view classes replace Wry's
   broader default browser arguments with only the `msWebOOUI`/`msPdfOOUI` suppressions,
   so browser arguments do not disable SmartScreen. One preference is captured
-  before controller construction; changing it requires restarting Zephium.
+  before controller construction; changing it requires restarting Sentinel.
   Default ON keeps WebView2's own default without querying Settings8. Only explicit
   OFF requests `IsReputationCheckingRequired = false` and reads it back on raw,
   agent, extension-host, extension-popup and privileged controllers. Missing API
@@ -1576,7 +1576,7 @@ These inherited properties must not be overstated:
   exploited in the wild in Stable `152.0.4191.62` on September 2, then published
   Stable security updates through `156.0.4314.58` on October 30.
   Microsoft publishes no WebView2-specific per-CVE applicability matrix;
-  Zephium therefore treats the shared runtime release as a conservative floor
+  Sentinel therefore treats the shared runtime release as a conservative floor
   rather than claiming each listed CVE applies to WebView2. The October 2 review
   independently confirmed matching x86, x64, and ARM64 WebView2 packages in the
   Microsoft Update Catalog and raised both the floor and recommendation; the
@@ -1595,7 +1595,7 @@ These inherited properties must not be overstated:
 - Every retained raw WebView2 environment owns one deduplicated RAII
   `NewBrowserVersionAvailable` registration. The first callback sets a sticky,
   queryable backend `restart_required` state, emits one typed engine event, and is
-  replayed to reloaded privileged chrome through the typed `zephium:runtime-status`
+  replayed to reloaded privileged chrome through the typed `sentinel:runtime-status`
   event. It does **not** recycle raw profiles or claim that the newer runtime was
   adopted: Tauri's privileged environments still run the old generation, so the only
   valid transition is the ordinary ordered whole-application shutdown followed by a
@@ -1603,7 +1603,7 @@ These inherited properties must not be overstated:
 - A warm spare is admitted only while its profile still owns a real live
   controller. Closing the profile's final real view synchronously closes a
   matching spare as well, including typed cleanup-debt capture. WebView2 then
-  performs normal process-group shutdown; Zephium retains the Environment5
+  performs normal process-group shutdown; Sentinel retains the Environment5
   observer and exact process HANDLE until `BrowserProcessExited` and the
   signalled HANDLE agree on the same PID/generation, at which point the idle
   environment stops counting toward the eight-group ceiling. A new profile is
@@ -1652,7 +1652,7 @@ These inherited properties must not be overstated:
   rejection prove the absence of policy-injected browser arguments such as
   `--no-sandbox`: a native hostile-startup test must inspect the actual spawned
   browser/renderer command lines, tokens, job membership, and process mitigations before
-  Zephium claims sandbox attestation. The current stable WebView2 COM
+  Sentinel claims sandbox attestation. The current stable WebView2 COM
   surface has no supported file-chooser interception/cancellation event; do not replace
   this gate with DOM monkey-patching or experimental DevTools-protocol interception.
 
@@ -1671,7 +1671,7 @@ These inherited properties must not be overstated:
   after November 9, while runtime
   keeps starting and reports review age to privileged chrome.
 - Overlay configuration keeps Tao's allocated `TaoWindow` class and instance layout
-  intact. Zephium does not use `object_setClass` to turn that live object into an
+  intact. Sentinel does not use `object_setClass` to turn that live object into an
   unrelated `NSPanel`; true non-activating panel behavior remains deferred until an
   allocation-time Tao/Tauri constructor seam exists.
 - Privileged chrome layout no longer stores an unretained global native pointer. The
@@ -1681,7 +1681,7 @@ These inherited properties must not be overstated:
   releasing the retain. Chrome-coordinate state carries the same generation, so an old
   adapter cannot publish geometry for a replacement view.
 - Raw content has the pinned Wry native permission denial. For each privileged view,
-  Zephium verifies that the native website data store is non-persistent and immediately
+  Sentinel verifies that the native website data store is non-persistent and immediately
   replaces Wry's permissive delegate with a retained native UIDelegate that denies media
   capture, device motion, and file selection. Optional dialog/popup delegate methods are
   omitted to retain WebKit's cancel/no-dialog default. `Permissions-Policy` remains an
@@ -1695,7 +1695,7 @@ These inherited properties must not be overstated:
   delegate is attached; application navigation occurs afterwards. Attachment is still
   not atomic with native construction.
 - WKWebView does not expose Safari's complete browser UI or Safari-only Safe Browsing
-  behavior to Zephium.
+  behavior to Sentinel.
 - Arbitrary relying-party passkey registration and assertion require Apple's
   managed `com.apple.developer.web-browser.public-key-credential` entitlement.
   The credential boundary reads the current task's exact signed Boolean before
@@ -1735,7 +1735,7 @@ These inherited properties must not be overstated:
   file-chooser denial handlers must install successfully, and the native context is
   checked to be ephemeral, or startup aborts. The vendored Wry adapter separately
   cancels file-chooser requests from raw tabs as well; file upload remains disabled
-  until Zephium has an origin-labelled broker.
+  until Sentinel has an origin-labelled broker.
 - Persistent profiles have separate on-disk contexts. Private tabs in one profile share
   a single verified in-memory context, so their cookies/storage form one process-lifetime
   incognito session without sharing across profiles.
@@ -1820,12 +1820,12 @@ page does expose the restricted external-messaging
 raw page and a separate extension address the exact known extension context
 through message and port APIs, then has a delayed isolated content script read
 the target worker's delivery counter. Only exact zero passes; no timeout is
-interpreted as refusal. Zephium preserves any `externally_connectable`
+interpreted as refusal. Sentinel preserves any `externally_connectable`
 declaration as unmodeled authority and cannot classify it runnable.
 Extension execution must still settle through its isolated world without
 touching either forgery. This is real product-path boundary evidence, not a
 claim against a native WebKit sandbox escape.
-The production History API signal may originate only from Zephium's native
+The production History API signal may originate only from Sentinel's native
 committed-URL observer. The macOS host emits the constant, payload-free event
 only after the exact current main-frame epoch accepts a changed same-origin
 URL, and does so independently of extension presence. It evaluates the event
@@ -1877,7 +1877,7 @@ unavailable rather than being approximated.
 
 The macOS native extension compatibility broker is a narrow zone-1 service,
 not native-messaging authority for installed extensions. It accepts only the
-fixed internal identifier `app.zephium.extension-broker.v1`, a canonical
+fixed internal identifier `app.sentinel.extension-broker.v1`, a canonical
 versioned string request, and a loaded context belonging to the exact retained
 controller. Product authority must have admitted the distinct brokered
 compatibility profile, and the published runtime must consume an operation-
@@ -2005,7 +2005,7 @@ The following are roadmap items or disabled backends, not current security guara
   WebKit's C notification-provider SPI or its built-in notifications, which are an
   internal feature that is off by default and depend on Safari's push daemon and
   private entitlement; neither is a stable path, so `Notification` stays denied;
-- on Windows, Zephium-branded notifications that focus their tab when clicked;
+- on Windows, Sentinel-branded notifications that focus their tab when clicked;
 - Linux as a supported platform: the code stays in the tree, but the app refuses to
   start there;
 - native Windows release qualification of downloads/protection,
@@ -2015,7 +2015,7 @@ The following are roadmap items or disabled backends, not current security guara
   `docs/extension-release-scope.md`;
 - signed blocker-list publication or full filter-list semantics: the release seed is
   bundled and the official lists update over HTTPS from their publishers, but TUF
-  publication is unprovisioned, so no list update carries a Zephium signature, and
+  publication is unprovisioned, so no list update carries a Sentinel signature, and
   packaged enforcement/endurance proof is still a release gate;
 - an anti-phishing service, or any way past a certificate error for a public site;
 - rollback-resistant update metadata: the updater (`desktop/src/updates.rs`) verifies a
@@ -2035,7 +2035,7 @@ tests exist. Documentation and marketing must not present these items as impleme
 
 ## Production release gates
 
-Before describing Zephium as a production-hardened privacy browser, all of the following
+Before describing Sentinel as a production-hardened privacy browser, all of the following
 need an explicit implementation, native integration tests, or a documented accepted
 risk. The recurring engine-floor, advisory, and fork-review procedure is defined in
 `docs/security-maintenance.md`:

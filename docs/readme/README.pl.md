@@ -1,11 +1,11 @@
 <div align="center">
-  <img src="../../.github/assets/logo.png" width="112" height="112" alt="Zephium" />
-  <h1>Zephium</h1>
+  <img src="../../.github/assets/logo.png" width="112" height="112" alt="Sentinel" />
+  <h1>Sentinel</h1>
 
   <p><strong>Szybka, w pełni funkcjonalna przeglądarka i środowisko pracy,<br />wymyślone na nowo dla Ciebie i Twoich agentów.</strong></p>
 
   <p>
-    <a href="https://github.com/zephium-browser/Zephium/releases"><img src="https://img.shields.io/github/v/release/zephium-browser/Zephium?include_prereleases&label=release&color=blue" alt="Najnowsze wydanie" /></a>
+    <a href="https://github.com/zephium-browser/Sentinel/releases"><img src="https://img.shields.io/github/v/release/zephium-browser/Sentinel?include_prereleases&label=release&color=blue" alt="Najnowsze wydanie" /></a>
     <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-blue" alt="Licencja: MPL-2.0" /></a>
     <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey" alt="Platformy: macOS i Windows" />
     <a href="https://discord.gg/tyveTUyEp7"><img src="https://img.shields.io/badge/Discord-5865F2?logo=discord&logoColor=white" alt="Discord" /></a>
@@ -17,7 +17,7 @@
     <a href="https://zephium.app">Strona WWW</a> ·
     <a href="https://zephium.app/docs">Dokumentacja</a> ·
     <a href="https://youtu.be/QbSarcWspvw">Film premierowy</a> ·
-    <a href="https://github.com/zephium-browser/Zephium/releases/latest">Pobierz</a>
+    <a href="https://github.com/zephium-browser/Sentinel/releases/latest">Pobierz</a>
   </p>
 </div>
 
@@ -41,7 +41,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../.github/assets/browse-dark.webp" />
-    <img src="../../.github/assets/browse-light.webp" alt="Nowa karta w Zephium: okno otwiera się na niebo, a u dołu widać nazwę, godzinę i datę oraz liczby dnia" width="960" />
+    <img src="../../.github/assets/browse-light.webp" alt="Nowa karta w Sentinel: okno otwiera się na niebo, a u dołu widać nazwę, godzinę i datę oraz liczby dnia" width="960" />
   </picture>
 </p>
 
@@ -54,7 +54,7 @@
 
 ---
 
-Zephium to otwartoźródłowa przeglądarka napisana w Rust, działająca na
+Sentinel to otwartoźródłowa przeglądarka napisana w Rust, działająca na
 silniku internetowym samego systemu operacyjnego: WebKit na macOS, czyli
 silniku, którego używa Safari, oraz WebView2 w Windows. Nie jest forkiem
 Chromium ani Firefoksa. Blokuje reklamy i trackery natywnie, uruchamia
@@ -73,7 +73,7 @@ dostawców, zaprojektować system, naprawić błąd. Dalej zajmuje się tym Work
 kanwie, a Ty widzisz każdy krok.
 
 <p align="center">
-  <img src="../../.github/assets/work.webp" alt="Cały przebieg Work w Zephium: pomocnicy czytają Uptime Kuma, Gatus i OpenStatus na ich własnych stronach, lokalny pomocnik sprawdza endpointy, a potem pojawia się odpowiedź, tabela porównawcza z wykresami, diagram, konfiguracja i cztery zadania" width="960" />
+  <img src="../../.github/assets/work.webp" alt="Cały przebieg Work w Sentinel: pomocnicy czytają Uptime Kuma, Gatus i OpenStatus na ich własnych stronach, lokalny pomocnik sprawdza endpointy, a potem pojawia się odpowiedź, tabela porównawcza z wykresami, diagram, konfiguracja i cztery zadania" width="960" />
 </p>
 <p align="center"><sub>Poproszony o stronę statusu, Work czyta trzy monitory na ich własnych stronach, sprawdza Twoje endpointy z Twojego komputera, składa wybrane rozwiązanie i zostawia na kanwie porównanie, konfigurację i zadania.</sub></p>
 
@@ -100,7 +100,7 @@ kanwie, a Ty widzisz każdy krok.
   DeepSeek lub OpenRouter albo uruchom model lokalnie przez Ollama, LM Studio
   lub dowolny serwer zgodny z OpenAI. Klucze są przechowywane w systemowym
   pęku kluczy.
-  Albo zaloguj się do Zephium AI i pomiń klucze: sam dobiera odpowiedni model
+  Albo zaloguj się do Sentinel AI i pomiń klucze: sam dobiera odpowiedni model
   do każdego kroku, a na start dostajesz darmowe kredyty
   ([cennik](https://zephium.app/pricing)).
 
@@ -108,7 +108,7 @@ Work ma w zestawie 25 umiejętności, między innymi planowanie podróży, badan
 tematu, porównywanie i wybór, planowanie dnia, naprawę błędu i cotygodniowy
 raport. Możesz napisać własne.
 
-## Ask Zephium
+## Ask Sentinel
 
 Asystent na pasku bocznym, pod `⌘ E` (`Ctrl E` w Windows). Czyta stronę, na
 której jesteś, i odpowiada na jej temat, wskazuje to, co warto Twojego czasu, i
@@ -118,7 +118,7 @@ na miejscu. Gdy zadanie wykracza poza rozmowę, **Continue in Work** przenosi je
 na kanwę razem ze stroną.
 
 <p align="center">
-  <img src="../../.github/assets/ask.webp" alt="Ask Zephium obok Hacker News: wybrane trzy artykuły, otwarte w nowych kartach, a strona główna ułożona na nowo w spokojne kafelki" width="960" />
+  <img src="../../.github/assets/ask.webp" alt="Ask Sentinel obok Hacker News: wybrane trzy artykuły, otwarte w nowych kartach, a strona główna ułożona na nowo w spokojne kafelki" width="960" />
 </p>
 <p align="center"><sub>Zapytany, co warto przeczytać, wybiera trzy artykuły, otwiera je i układa stronę główną na nowo w spokojne kafelki.</sub></p>
 
@@ -151,7 +151,7 @@ na kanwę razem ze stroną.
 ### Rozszerzenia
 
 Instaluj rozszerzenia prosto ze sklepu Chrome Web Store. Dwadzieścia popularnych
-zostało sprawdzonych i dobrze działa w Zephium, a w menedżerze rozszerzeń
+zostało sprawdzonych i dobrze działa w Sentinel, a w menedżerze rozszerzeń
 instalujesz je jednym kliknięciem, między innymi 1Password, Bitwarden,
 Grammarly, DeepL, Dark Reader, Vimium, SponsorBlock, Raindrop.io, Notion Web
 Clipper i Refined GitHub.
@@ -172,13 +172,13 @@ Edge.
   <tr>
     <td valign="top"><strong>Tasks</strong><br /><sub>Zapisuj je tak, jak powiedziałbyś na głos, na przykład „zadzwonić do Ani jutro o 15". Listy, priorytety, terminy, podzadania, a strona, na której byłeś, pozostaje powiązana.</sub></td>
     <td valign="top"><strong>Time</strong><br /><sub>Zobacz, na co idzie Twój czas w sieci; jest liczony wyłącznie na tym urządzeniu. Włącz rundę Focus, a wybrane przez Ciebie strony pozostaną zablokowane do przerwy.</sub></td>
-    <td valign="top"><strong>Notes</strong><br /><sub>Notatki obok strony, każda to plik Markdown, który należy do Ciebie. Zmiany z innych aplikacji pojawiają się w Zephium.</sub></td>
+    <td valign="top"><strong>Notes</strong><br /><sub>Notatki obok strony, każda to plik Markdown, który należy do Ciebie. Zmiany z innych aplikacji pojawiają się w Sentinel.</sub></td>
   </tr>
 </table>
 
 ## Prywatność domyślnie
 
-- **Bez telemetrii.** Zephium nie zbiera ani nie wysyła żadnych danych o tym, jak przeglądasz internet.
+- **Bez telemetrii.** Sentinel nie zbiera ani nie wysyła żadnych danych o tym, jak przeglądasz internet.
 - **Konto nie jest potrzebne.** Historia, zadania, notatki, pamięć i czas
   zostają na Twoim urządzeniu.
 - **Okna prywatne nie zachowują niczego** po zamknięciu.
@@ -187,22 +187,22 @@ Edge.
 
 | Platforma | Architektura | Instalator | Wymagania |
 | --------- | ------------ | ---------- | --------- |
-| macOS | Apple Silicon | [`Zephium-macOS-arm64.dmg`](https://github.com/zephium-browser/Zephium/releases/latest/download/Zephium-macOS-arm64.dmg) | macOS Sonoma 14 lub nowszy |
-| Windows | x64 | [`Zephium-Windows-x64-setup.exe`](https://github.com/zephium-browser/Zephium/releases/latest/download/Zephium-Windows-x64-setup.exe) | Windows 10 lub 11 |
+| macOS | Apple Silicon | [`Sentinel-macOS-arm64.dmg`](https://github.com/zephium-browser/Sentinel/releases/latest/download/Sentinel-macOS-arm64.dmg) | macOS Sonoma 14 lub nowszy |
+| Windows | x64 | [`Sentinel-Windows-x64-setup.exe`](https://github.com/zephium-browser/Sentinel/releases/latest/download/Sentinel-Windows-x64-setup.exe) | Windows 10 lub 11 |
 
 Wersje dla Windows nie są jeszcze podpisane cyfrowo, więc SmartScreen może
 wyświetlić komunikat „System Windows ochronił ten komputer". Wybierz **Więcej
 informacji**, a potem **Uruchom mimo to**. Podpisywanie jest w drodze.
 
-Zephium pobiera aktualizacje w tle i instaluje je, gdy wybierzesz
+Sentinel pobiera aktualizacje w tle i instaluje je, gdy wybierzesz
 **Relaunch to update**. Wszystkie wydania znajdziesz na
-[stronie wydań](https://github.com/zephium-browser/Zephium/releases).
+[stronie wydań](https://github.com/zephium-browser/Sentinel/releases).
 
 ## Co dalej
 
 - Linux i Maki z procesorami Intel.
 - Podpisane cyfrowo wersje dla Windows.
-- Więcej rozszerzeń, o których wiemy, że działają, oraz natywne rozszerzenia wbudowane w Zephium.
+- Więcej rozszerzeń, o których wiemy, że działają, oraz natywne rozszerzenia wbudowane w Sentinel.
 - I wiele więcej.
 
 ## Budowanie ze źródeł
@@ -219,14 +219,14 @@ Wymagania:
   WebView2 w Windows.
 
 ```sh
-git clone https://github.com/zephium-browser/Zephium.git
-cd Zephium
+git clone https://github.com/zephium-browser/Sentinel.git
+cd Sentinel
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Wersje deweloperskie używają własnego profilu `app.zephium.dev`, więc nie
-ruszają danych zainstalowanego Zephium. Linux nie jest jeszcze obsługiwany.
+Wersje deweloperskie używają własnego profilu `app.sentinel.dev`, więc nie
+ruszają danych zainstalowanego Sentinel. Linux nie jest jeszcze obsługiwany.
 Zanim otworzysz pull request, zajrzyj do [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Architektura
@@ -235,7 +235,7 @@ Zanim otworzysz pull request, zajrzyj do [CONTRIBUTING.md](../../CONTRIBUTING.md
   od uprzywilejowanego interfejsu w Svelte, który rysuje przeglądarkę.
 - Rdzeń w Rust zarządza kartami, magazynem danych, blokerem, rozszerzeniami i
   agentami.
-- Każdy profil ma własne, odizolowane dane stron oraz należące do Zephium dane
+- Każdy profil ma własne, odizolowane dane stron oraz należące do Sentinel dane
   historii, sesji i favikon.
 - Bloker sieciowy jest natywny i zbudowany na
   [adblock-rust](https://github.com/brave/adblock-rust) od Brave.
@@ -247,7 +247,7 @@ Więcej przeczytasz w [docs/architecture.md](../architecture.md) i
 
 ## Współtworzenie
 
-Zephium rozwija jedna osoba z jasną wizją produktu, więc większe zmiany
+Sentinel rozwija jedna osoba z jasną wizją produktu, więc większe zmiany
 omawiaj, zanim zaczniesz je pisać. [CONTRIBUTING.md](../../CONTRIBUTING.md)
 wyjaśnia, co jest przyjmowane i jak. Pytania i pomysły są mile widziane na
 [Discordzie](https://discord.gg/tyveTUyEp7).
@@ -259,16 +259,16 @@ Podatności zgłaszaj prywatnie, a nie w publicznym zgłoszeniu. Zobacz
 
 ## Licencja
 
-Zephium jest udostępniane na licencji [Mozilla Public License 2.0](../../LICENSE).
+Sentinel jest udostępniane na licencji [Mozilla Public License 2.0](../../LICENSE).
 
 Dołączone listy filtrów EasyList i EasyPrivacy są używane na licencji
 [CC BY-SA 3.0](../../assets/blocker-seed/v1/LICENSE-CC-BY-SA-3.0.txt); informacje
 o uznaniu autorstwa zawiera [nota](../../assets/blocker-seed/v1/NOTICE).
 
-Nazwa i logo Zephium nie są objęte licencją MPL.
+Nazwa i logo Sentinel nie są objęte licencją MPL.
 
 ## Podziękowania
 
-Zephium opiera się na [Tauri](https://tauri.app), [Wry](https://github.com/tauri-apps/wry),
+Sentinel opiera się na [Tauri](https://tauri.app), [Wry](https://github.com/tauri-apps/wry),
 [adblock-rust](https://github.com/brave/adblock-rust) od Brave i
 [EasyList](https://easylist.to).

@@ -97,7 +97,7 @@ mod tests {
         for id in [DOCS, RELEASES, ISSUES] {
             let url = url(id).unwrap();
             assert!(
-                zephium_core::navigation::external_target(url).is_some(),
+                sentinel_core::navigation::external_target(url).is_some(),
                 "{id}"
             );
         }

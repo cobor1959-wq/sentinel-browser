@@ -91,7 +91,7 @@ pub(crate) enum VoiceFaultV1 {
 
 /// A take moved on. `text` is set once, when it is done.
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
-#[tauri_specta(event_name = "zephium:voice-changed")]
+#[tauri_specta(event_name = "sentinel:voice-changed")]
 pub(crate) struct VoiceChanged {
     pub(crate) take: u32,
     pub(crate) request: String,
@@ -106,7 +106,7 @@ pub(crate) struct VoiceChanged {
 /// Input levels in percent, one per 40 ms of audio, oldest first; they
 /// arrive about ten times a second.
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
-#[tauri_specta(event_name = "zephium:voice-levels")]
+#[tauri_specta(event_name = "sentinel:voice-levels")]
 pub(crate) struct VoiceLevels {
     pub(crate) take: u32,
     pub(crate) request: String,
@@ -155,8 +155,8 @@ fn valid_request(request: &str) -> bool {
 #[cfg(target_os = "macos")]
 const PRIVACY_PANE: &str = "x-apple.systempreferences:com.apple.preference.security?";
 
-fn fault_of(fault: zephium_voice::Fault) -> VoiceFaultV1 {
-    use zephium_voice::Fault;
+fn fault_of(fault: sentinel_voice::Fault) -> VoiceFaultV1 {
+    use sentinel_voice::Fault;
     match fault {
         Fault::MicrophoneDenied => VoiceFaultV1::MicrophoneDenied,
         Fault::RecognitionDenied => VoiceFaultV1::RecognitionDenied,
@@ -167,11 +167,11 @@ fn fault_of(fault: zephium_voice::Fault) -> VoiceFaultV1 {
     }
 }
 
-fn permission(permission: zephium_voice::Permission) -> VoicePermissionV1 {
+fn permission(permission: sentinel_voice::Permission) -> VoicePermissionV1 {
     match permission {
-        zephium_voice::Permission::Granted => VoicePermissionV1::Granted,
-        zephium_voice::Permission::Undetermined => VoicePermissionV1::Undetermined,
-        zephium_voice::Permission::Denied => VoicePermissionV1::Denied,
+        sentinel_voice::Permission::Granted => VoicePermissionV1::Granted,
+        sentinel_voice::Permission::Undetermined => VoicePermissionV1::Undetermined,
+        sentinel_voice::Permission::Denied => VoicePermissionV1::Denied,
     }
 }
 
@@ -192,17 +192,17 @@ fn percent(level: f32) -> u8 {
 }
 
 fn emit(app: &tauri::AppHandle, event: &VoiceChanged) {
-    emit_to_privileged(app, MAIN_LABEL, "zephium:voice-changed", event);
+    emit_to_privileged(app, MAIN_LABEL, "sentinel:voice-changed", event);
 }
 
 #[cfg(feature = "work-product")]
 mod product {
     use super::*;
+    use sentinel_app::voice::{self, VoiceEngine};
+    use sentinel_core::work::model::{HostedRefusal, WorkModelError};
+    use sentinel_voice::{Capture, Ending, Listener, Outcome, Recognition};
     use std::sync::atomic::{AtomicU32, Ordering};
     use std::sync::{Arc, Mutex, MutexGuard};
-    use zephium_app::voice::{self, VoiceEngine};
-    use zephium_core::work::model::{HostedRefusal, WorkModelError};
-    use zephium_voice::{Capture, Ending, Listener, Outcome, Recognition};
 
     pub(super) fn engine_v1(engine: VoiceEngine) -> VoiceEngineV1 {
         match engine {
@@ -316,7 +316,7 @@ mod product {
             emit_to_privileged(
                 &self.app,
                 MAIN_LABEL,
-                "zephium:voice-levels",
+                "sentinel:voice-levels",
                 &VoiceLevels {
                     take: self.take,
                     request: self.request.clone(),
@@ -357,20 +357,20 @@ mod product {
     }
 
     pub(super) async fn resolve() -> Resolved {
-        tauri::async_runtime::spawn(zephium_app::work_models::refresh_cloud_catalog());
+        tauri::async_runtime::spawn(sentinel_app::work_models::refresh_cloud_catalog());
         let chosen = voice::chosen();
         let language = voice::language();
         let cloud = voice::cloud_engines().await;
         let wanted = language.clone();
         let (locale, languages, microphone) = tauri::async_runtime::spawn_blocking(move || {
             (
-                zephium_voice::on_device_locale(wanted.as_deref()),
-                zephium_voice::preferred_languages(),
-                zephium_voice::microphone_permission(),
+                sentinel_voice::on_device_locale(wanted.as_deref()),
+                sentinel_voice::preferred_languages(),
+                sentinel_voice::microphone_permission(),
             )
         })
         .await
-        .unwrap_or((None, Vec::new(), zephium_voice::Permission::Granted));
+        .unwrap_or((None, Vec::new(), sentinel_voice::Permission::Granted));
         let engine = voice::effective(chosen, locale.is_some(), &cloud);
         let mut engines = Vec::new();
         if cfg!(target_os = "macos") {
@@ -463,7 +463,7 @@ mod product {
         let started =
             tauri::async_runtime::spawn_blocking(move || Capture::start(recognition, false, relay))
                 .await
-                .unwrap_or(Err(zephium_voice::Fault::Unsupported));
+                .unwrap_or(Err(sentinel_voice::Fault::Unsupported));
         let mut live = live();
         let current = live.as_mut().filter(|live| live.take == take);
         match (started, current) {
@@ -561,7 +561,7 @@ mod product {
         let handle = tauri::async_runtime::spawn(async move {
             let finished = tauri::async_runtime::spawn_blocking(move || capture.finish())
                 .await
-                .unwrap_or(Err(zephium_voice::Fault::Unsupported));
+                .unwrap_or(Err(sentinel_voice::Fault::Unsupported));
             let outcome = match &finished {
                 Ok(Outcome::Text(_)) => "text",
                 Ok(Outcome::Nothing) => "nothing",
@@ -755,7 +755,7 @@ pub(crate) async fn voice_choose_engine(
     }
     #[cfg(feature = "work-product")]
     {
-        zephium_app::voice::choose(engine.map(product::engine_of));
+        sentinel_app::voice::choose(engine.map(product::engine_of));
         product::resolve().await.status
     }
     #[cfg(not(feature = "work-product"))]
@@ -776,7 +776,7 @@ pub(crate) async fn voice_choose_language(
     }
     #[cfg(feature = "work-product")]
     {
-        zephium_app::voice::choose_language(language.as_deref());
+        sentinel_app::voice::choose_language(language.as_deref());
         product::resolve().await.status
     }
     #[cfg(not(feature = "work-product"))]
@@ -953,7 +953,7 @@ mod tests {
 
     #[test]
     fn a_switched_off_dictation_is_its_own_fault() {
-        use zephium_voice::Fault;
+        use sentinel_voice::Fault;
         assert_eq!(fault_of(Fault::DictationOff), VoiceFaultV1::DictationOff);
         assert_eq!(fault_of(Fault::Recognizer), VoiceFaultV1::Unavailable);
         assert_eq!(
@@ -982,8 +982,8 @@ mod tests {
     #[cfg(feature = "work-product")]
     #[test]
     fn cloud_refusals_name_what_the_person_can_fix() {
-        use zephium_app::voice::VoiceEngine;
-        use zephium_core::work::model::{HostedRefusal, WorkModelError};
+        use sentinel_app::voice::VoiceEngine;
+        use sentinel_core::work::model::{HostedRefusal, WorkModelError};
         let fault = product::cloud_fault;
         assert_eq!(
             fault(VoiceEngine::Sentinel, WorkModelError::Unauthorized),

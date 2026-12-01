@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 
-const source = readFileSync(new URL('../crates/zephium-engine/src/platform/automatic_pip.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../crates/sentinel-engine/src/platform/automatic_pip.js', import.meta.url), 'utf8');
 function fixture() {
   const listeners = new Map();
   const doc = {
@@ -117,7 +117,7 @@ test('native rejection leaves subsequent manual use available', async () => {
 });
 
 // Run the shared media chooser through the real watch and action scripts too.
-const media = readFileSync(new URL('../crates/zephium-engine/src/host/media.rs', import.meta.url), 'utf8');
+const media = readFileSync(new URL('../crates/sentinel-engine/src/host/media.rs', import.meta.url), 'utf8');
 const rustScript = name => media.match(new RegExp(`const ${name}: &str = r#"([\\s\\S]*?)"#;`))[1];
 const choose = rustScript('CHOOSE_JS');
 const watch = rustScript('MEDIA_WATCH_JS').replace('__CHOOSE__', choose).replace('__LAST__', 'null');

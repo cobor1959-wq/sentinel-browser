@@ -1,5 +1,5 @@
 #!/bin/zsh
-# One release pass for crates/zephium-blocker/src/webkit_pruned.txt: records the page corpus with
+# One release pass for crates/sentinel-blocker/src/webkit_pruned.txt: records the page corpus with
 # no blocking, loading only the reviewed sites of scripts/blocker-corpus/hosts-allowed.txt, replays
 # it through WebKit with every rule of the bundled lists reporting its matches, and writes the
 # wildcard block rules nothing matched. See docs/adblock.md.
@@ -61,4 +61,4 @@ echo "replaying $(wc -l < "$out/corpus.jsonl" | tr -d ' ') loads"
 cargo xtask blocker-prune build --rules "$out/rules.json" --loads "$out/corpus.jsonl" \
   --matches "$out/matches.jsonl" --visits "${visits[@]}" \
   --corpus "recorded $(date +%F) on $pages pages" \
-  --output crates/zephium-blocker/src/webkit_pruned.txt
+  --output crates/sentinel-blocker/src/webkit_pruned.txt

@@ -24,14 +24,14 @@ describe("versions", () => {
     expect(systemUpdateTarget([])).toBeNull();
     expect(
       systemUpdateTarget([
-        { kind: "review_overdue", update_target: "zephium" },
+        { kind: "review_overdue", update_target: "sentinel" },
         { kind: "unreviewed_runtime", update_target: "browser_runtime" },
-        { kind: "update_recommended", update_target: "zephium" },
+        { kind: "update_recommended", update_target: "sentinel" },
       ]),
     ).toBeNull();
     expect(
       systemUpdateTarget([
-        { kind: "review_overdue", update_target: "zephium" },
+        { kind: "review_overdue", update_target: "sentinel" },
         { kind: "update_recommended", update_target: "operating_system" },
       ]),
     ).toBe("operating_system");

@@ -16,11 +16,11 @@ use std::io::Cursor;
 use std::time::Duration;
 
 use reqwest::{redirect::Policy, Client, Url};
-use zephium_app::{
+use sentinel_app::{
     CallbackHandle, Command, FaviconPageSource, FaviconProbe, FaviconProberAttachment,
 };
-use zephium_core::icon::{ICON_SIDE, RGBA32_BYTES};
-use zephium_core::ids::ProfileId;
+use sentinel_core::icon::{ICON_SIDE, RGBA32_BYTES};
+use sentinel_core::ids::ProfileId;
 
 pub(crate) const PROBE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(crate) const MAX_ICON_BYTES: usize = 256 * 1024;
@@ -62,7 +62,7 @@ enum ProbePolicy {
 impl ProbePolicy {
     fn admits(self, url: &Url) -> bool {
         match self {
-            Self::Product => zephium_agentic::public_asset::public_https(url),
+            Self::Product => sentinel_agentic::public_asset::public_https(url),
             #[cfg(test)]
             Self::Local => matches!(url.scheme(), "http" | "https"),
         }
@@ -74,7 +74,7 @@ fn client(policy: ProbePolicy) -> Option<Client> {
     let builder = match policy {
         ProbePolicy::Product => builder
             .https_only(true)
-            .dns_resolver(zephium_agentic::public_asset::public_resolver()),
+            .dns_resolver(sentinel_agentic::public_asset::public_resolver()),
         #[cfg(test)]
         ProbePolicy::Local => builder,
     };
@@ -100,8 +100,8 @@ fn client(policy: ProbePolicy) -> Option<Client> {
 /// `_routes` is the route every anonymous reader shares; the prober does not
 /// consult it yet.
 pub(crate) fn install(
-    shell: &zephium_app::Handle,
-    _routes: zephium_agentic::public_asset::RouteSource,
+    shell: &sentinel_app::Handle,
+    _routes: sentinel_agentic::public_asset::RouteSource,
 ) {
     let Some(client) = client(ProbePolicy::Product) else {
         crate::write_diagnostic(format_args!("favicon: probe client did not build"));
@@ -110,7 +110,7 @@ pub(crate) fn install(
     let reply = shell.callback_handle();
     let cancel_network = tokio::sync::watch::Sender::new(());
     let cancellations = cancel_network.clone();
-    let prober: zephium_app::FaviconProber = std::sync::Arc::new(move |request| {
+    let prober: sentinel_app::FaviconProber = std::sync::Arc::new(move |request| {
         let client = client.clone();
         let reply = reply.clone();
         let mut cancelled = cancellations.subscribe();
@@ -690,7 +690,7 @@ mod tests {
 
     #[test]
     fn product_client_ignores_inherited_https_proxy() {
-        const CHILD: &str = "ZEPHIUM_TEST_FAVICON_PROXY_CHILD";
+        const CHILD: &str = "SENTINEL_TEST_FAVICON_PROXY_CHILD";
         if std::env::var_os(CHILD).is_some() {
             use std::error::Error;
 
@@ -894,7 +894,7 @@ mod tests {
         for header in ["cookie:", "authorization:", "referer:", "origin:"] {
             assert!(!head.contains(header), "{header} was sent:\n{head}");
         }
-        assert!(head.contains("user-agent: zephium-agent-browser"));
+        assert!(head.contains("user-agent: sentinel-agent-browser"));
     }
 
     #[test]

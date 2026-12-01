@@ -252,7 +252,7 @@ test("+ attaches another tab of the Space alongside the page in front", async ()
   setTabs({
     tabs: [
       tab(TAB, "https://news.ycombinator.com/", "Hacker News"),
-      tab("tab-2", "https://github.com/zephium", "Sentinel · GitHub"),
+      tab("tab-2", "https://github.com/sentinel", "Sentinel · GitHub"),
       tab("tab-3", "about:blank", ""),
     ],
   });

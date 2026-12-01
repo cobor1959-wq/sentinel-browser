@@ -61,9 +61,9 @@
     const list: Option[] = [];
     if (hosted)
       list.push({
-        id: "zephium",
-        title: m.onb_ai_zephium(),
-        body: m.onb_ai_zephium_body(),
+        id: "sentinel",
+        title: m.onb_ai_sentinel(),
+        body: m.onb_ai_sentinel_body(),
         found: null,
       });
     list.push(

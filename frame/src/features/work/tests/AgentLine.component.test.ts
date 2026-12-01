@@ -715,7 +715,7 @@ test.each([
   },
 );
 
-test("zephium still confirming earlier requests asks for a moment and offers a plain retry", async () => {
+test("sentinel still confirming earlier requests asks for a moment and offers a plain retry", async () => {
   const session = new WorkSession("profile");
   session.selected = "objective";
   const failed = agentRun("failed");

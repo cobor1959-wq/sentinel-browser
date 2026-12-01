@@ -25,20 +25,20 @@ use objc2_web_kit::{
 };
 use tauri::{Manager as _, WebviewWindow};
 
-use zephium_app::{
+use sentinel_app::{
     ChromePresentation, ChromePresentationCallback, ChromePresentationDispatch, PresentationChrome,
     SharedChrome,
 };
-use zephium_core::geometry::Size;
-use zephium_core::ports::chrome::{Chrome, ChromeFrame};
-use zephium_engine::MainThreadDispatch;
+use sentinel_core::geometry::Size;
+use sentinel_core::ports::chrome::{Chrome, ChromeFrame};
+use sentinel_engine::MainThreadDispatch;
 
 static CHROME_GENERATION: AtomicU64 = AtomicU64::new(0);
 static NEXT_CHROME_GENERATION: AtomicU64 = AtomicU64::new(1);
 static NEXT_PRIVILEGED_DELEGATE_GENERATION: AtomicU64 = AtomicU64::new(1);
 static CHROME_ORIGIN: Mutex<ChromeOrigin> = Mutex::new(ChromeOrigin::empty());
 /// Main chrome, the launcher, and one toolbar per mini window.
-const MAX_PRIVILEGED_UI_DELEGATES: usize = 2 + zephium_app::MAX_MINI_WINDOWS;
+const MAX_PRIVILEGED_UI_DELEGATES: usize = 2 + sentinel_app::MAX_MINI_WINDOWS;
 
 struct ChromeViewState {
     generation: u64,
@@ -123,7 +123,7 @@ thread_local! {
 /// same canonical build. On Sonoma and Sequoia that binds Apple's Safari
 /// security release to the embedder; Tahoe's WebKit comes from the OS update.
 pub fn enforce_runtime_security_floor(
-) -> Result<zephium_core::runtime_security::RuntimeSecurityAdvisories, String> {
+) -> Result<sentinel_core::runtime_security::RuntimeSecurityAdvisories, String> {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_secs());
@@ -154,7 +154,7 @@ pub fn enforce_runtime_security_floor(
     require_bundle_identifier(&webkit, "com.apple.WebKit", "WKWebView")?;
     let webkit_build = bundle_string(&webkit, ns_string!("CFBundleVersion"))?;
 
-    zephium_core::macos::assess_runtime(
+    sentinel_core::macos::assess_runtime(
         &operating_system,
         &safari_version,
         &safari_build,
@@ -397,7 +397,7 @@ pub fn fit_toolbar(window: &WebviewWindow, height: f64) -> bool {
 
 /// The size of any window's content area in points, read from AppKit rather
 /// than from a WebView that may have been resized inside it.
-pub fn window_content_size(window: &WebviewWindow) -> Option<zephium_core::geometry::Size> {
+pub fn window_content_size(window: &WebviewWindow) -> Option<sentinel_core::geometry::Size> {
     MainThreadMarker::new()?;
     let pointer = window.ns_window().ok()?;
     if pointer.is_null() {
@@ -407,7 +407,7 @@ pub fn window_content_size(window: &WebviewWindow) -> Option<zephium_core::geome
     // thread and only reads its content view's bounds.
     let ns_window: &objc2_app_kit::NSWindow = unsafe { &*pointer.cast() };
     let bounds = ns_window.contentView()?.bounds();
-    Some(zephium_core::geometry::Size::new(
+    Some(sentinel_core::geometry::Size::new(
         bounds.size.width,
         bounds.size.height,
     ))
@@ -570,7 +570,7 @@ impl PresentationChrome for ChromeAdapter {
     fn restore_browser_chrome(
         &self,
         revision: u64,
-        items: zephium_ipc::ItemsState,
+        items: sentinel_ipc::ItemsState,
         done: ChromePresentationCallback,
     ) -> ChromePresentationDispatch {
         crate::restore_browser_chrome(&self.window, revision, items, done)
@@ -755,7 +755,7 @@ pub async fn configure_sidebar_resize(
     width: f64,
     enabled: bool,
     revision: u64,
-    shell: zephium_app::Handle,
+    shell: sentinel_app::Handle,
 ) -> bool {
     // An older revision may still switch the guide off; only turning it on
     // has to be current.
@@ -780,8 +780,8 @@ pub async fn configure_sidebar_resize(
                     return;
                 }
                 let hidden = HIDDEN_SIDEBARS.with(|windows| windows.borrow().contains(sender.label()));
-                if shell.dispatch(zephium_app::Command::SetSidebarWidth(width, !hidden && active.is_none())) {
-                    let event = if active.is_some() { "zephium:sidebar-resize-progress" } else { "zephium:sidebar-width-selected" };
+                if shell.dispatch(sentinel_app::Command::SetSidebarWidth(width, !hidden && active.is_none())) {
+                    let event = if active.is_some() { "sentinel:sidebar-resize-progress" } else { "sentinel:sidebar-width-selected" };
                     crate::emit_to_privileged(
                         sender.app_handle(),
                         crate::MAIN_LABEL,
@@ -959,7 +959,7 @@ mod tests {
             true
         });
         let frame = ChromeFrame {
-            rect: zephium_core::geometry::Rect::new(8.0, 8.0, 240.0, 700.0),
+            rect: sentinel_core::geometry::Rect::new(8.0, 8.0, 240.0, 700.0),
             fill_width: false,
             travel: false,
         };
@@ -1037,7 +1037,7 @@ thread_local! {
 /// Only the main window's keys are considered; the launcher panel keeps its own.
 pub fn install_key_monitor(
     window: &WebviewWindow,
-    table: Arc<std::sync::RwLock<Vec<(zephium_core::accelerator::Accelerator, &'static str)>>>,
+    table: Arc<std::sync::RwLock<Vec<(sentinel_core::accelerator::Accelerator, &'static str)>>>,
     on: impl Fn(&str) + 'static,
 ) {
     use block2::RcBlock;
@@ -1086,7 +1086,7 @@ pub fn install_key_monitor(
             }
             // Extension commands come after the browser's keys (these and
             // the menus') and before the page's, as in Chrome.
-            None if zephium_engine::perform_extension_command(event_ref) => std::ptr::null_mut(),
+            None if sentinel_engine::perform_extension_command(event_ref) => std::ptr::null_mut(),
             None => event.as_ptr(),
         }
     });
@@ -1100,8 +1100,8 @@ pub fn install_key_monitor(
 
 /// Printable keys compare by the character they type unmodified, so the
 /// layout decides; the rest compare by macOS virtual key code.
-fn key_matches(key: zephium_core::accelerator::Key, character: Option<&str>, code: u16) -> bool {
-    use zephium_core::accelerator::Key;
+fn key_matches(key: sentinel_core::accelerator::Key, character: Option<&str>, code: u16) -> bool {
+    use sentinel_core::accelerator::Key;
     if let Some(expected) = key.character() {
         return character.is_some_and(|typed| typed.chars().eq(std::iter::once(expected)));
     }

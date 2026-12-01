@@ -7,6 +7,23 @@
 ))]
 compile_error!("select the dynamic Work developer entry without a qualification launcher");
 
+use sentinel_agent_controller::{
+    AgentBrowserModel, AgentWorkAccountSource, AgentWorkEventKind, AgentWorkFailure,
+    AgentWorkLocalActionPolicy,
+};
+use sentinel_agent_provider_transport::{
+    load_macos_probe_openai_credential, AgentProviderTransportConfig,
+};
+use sentinel_agent_runtime::AgentRuntimeConfig;
+use sentinel_agentic::*;
+use sentinel_app::{
+    AgentWorkApplicationConfig, AgentWorkProfileBinding, AgentWorkProfileReadiness,
+    AgentWorkProfileRequest, RetainedWorkHandle, RetainedWorkPhase,
+};
+use sentinel_work_composition::{
+    PublicLocalActionWorkInvocation, PublicReadWorkAccount, PublicReadWorkInvocation,
+    PublicReadWorkObjective, PublicReadWorkSettings,
+};
 use serde::Deserialize;
 use serde_json::json;
 use std::{
@@ -18,29 +35,12 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::Manager;
-use zephium_agent_controller::{
-    AgentBrowserModel, AgentWorkAccountSource, AgentWorkEventKind, AgentWorkFailure,
-    AgentWorkLocalActionPolicy,
-};
-use zephium_agent_provider_transport::{
-    load_macos_probe_openai_credential, AgentProviderTransportConfig,
-};
-use zephium_agent_runtime::AgentRuntimeConfig;
-use zephium_agentic::*;
-use zephium_app::{
-    AgentWorkApplicationConfig, AgentWorkProfileBinding, AgentWorkProfileReadiness,
-    AgentWorkProfileRequest, RetainedWorkHandle, RetainedWorkPhase,
-};
-use zephium_work_composition::{
-    PublicLocalActionWorkInvocation, PublicReadWorkAccount, PublicReadWorkInvocation,
-    PublicReadWorkObjective, PublicReadWorkSettings,
-};
 
 const CONFIG_BYTES: u64 = 32 * 1024;
 const OUTPUT_BYTES: usize = 64 * 1024;
-const CONFIG_ENV: &str = "ZEPHIUM_WORK_REQUEST";
+const CONFIG_ENV: &str = "SENTINEL_WORK_REQUEST";
 const FOREGROUND_GRACE: Duration = Duration::from_secs(10);
-const REVIEW_ENV: &str = "ZEPHIUM_WORK_REVIEW";
+const REVIEW_ENV: &str = "SENTINEL_WORK_REVIEW";
 const REVIEW_BYTES: u64 = 1024;
 
 #[derive(Deserialize)]
@@ -59,7 +59,7 @@ enum ReviewDecision {
 
 fn parse_review(
     bytes: &[u8],
-) -> Result<(AgentWorkRecord, zephium_app::AgentWorkReviewDecision), &'static str> {
+) -> Result<(AgentWorkRecord, sentinel_app::AgentWorkReviewDecision), &'static str> {
     if bytes.len() as u64 > REVIEW_BYTES {
         return Err("review exceeds byte limit");
     }
@@ -80,9 +80,9 @@ fn parse_review(
         record,
         match request.decision {
             ReviewDecision::AcceptFreshAdmission => {
-                zephium_app::AgentWorkReviewDecision::AcceptFreshAdmission
+                sentinel_app::AgentWorkReviewDecision::AcceptFreshAdmission
             }
-            ReviewDecision::Reject => zephium_app::AgentWorkReviewDecision::Reject,
+            ReviewDecision::Reject => sentinel_app::AgentWorkReviewDecision::Reject,
         },
     ))
 }
@@ -286,7 +286,7 @@ struct Run {
     output_tokens: u64,
     cost_micro_usd: u64,
     #[cfg(feature = "macos-work-lifetime-diagnostic")]
-    resource_failure_cause: Option<zephium_engine::WorkResourceFailureCause>,
+    resource_failure_cause: Option<sentinel_engine::WorkResourceFailureCause>,
 }
 
 enum PreparedInvocation {
@@ -304,7 +304,7 @@ struct DevelopmentAccountSource {
 impl AgentWorkAccountSource for DevelopmentAccountSource {
     fn sample(&self, context: ContextJoin) -> Result<AgentContextAccountBinding, AgentWorkFailure> {
         let observed_at =
-            zephium_engine::work_browser_monotonic_now().ok_or(AgentWorkFailure::Contract)?;
+            sentinel_engine::work_browser_monotonic_now().ok_or(AgentWorkFailure::Contract)?;
         Ok(AgentContextAccountBinding::new(
             AgentAccountAttestationId::generate(),
             context,
@@ -937,7 +937,7 @@ impl Run {
                         self.next_profile_poll = Instant::now() + FOREGROUND_GRACE;
                         emit(json!({
                             "work_development":"prepared",
-                            "next":"focus_zephium",
+                            "next":"focus_sentinel",
                             "grace_millis":FOREGROUND_GRACE.as_millis()
                         }));
                         return Ok(());
@@ -1000,7 +1000,7 @@ impl Run {
         }
         let view = self.view.as_ref().ok_or("missing Work handle")?;
         let mut drained = 0;
-        for _ in 0..zephium_agent_controller::MAX_AGENT_WORK_EVENTS {
+        for _ in 0..sentinel_agent_controller::MAX_AGENT_WORK_EVENTS {
             let Some(event) = view.take_event() else {
                 break;
             };
@@ -1072,7 +1072,7 @@ impl Run {
         if matches!(
             snapshot.phase,
             RetainedWorkPhase::Terminal | RetainedWorkPhase::Refused | RetainedWorkPhase::Uncertain
-        ) && drained < zephium_agent_controller::MAX_AGENT_WORK_EVENTS
+        ) && drained < sentinel_agent_controller::MAX_AGENT_WORK_EVENTS
         {
             #[cfg(feature = "macos-work-lifetime-diagnostic")]
             emit(json!({

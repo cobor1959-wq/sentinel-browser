@@ -1,8 +1,8 @@
 //! The optional Sentinel account, as the frame sees it. The bearer stays in
 //! native code; the frame gets the account's state and closed faults only.
 use super::*;
-use zephium_account::wire::{self, Billing, PlanChange, Purchase, Receipt, SignupMode, Usage};
-use zephium_account::{AccountError, AccountSettings, CallSource, Service, SystemVault, View};
+use sentinel_account::wire::{self, Billing, PlanChange, Purchase, Receipt, SignupMode, Usage};
+use sentinel_account::{AccountError, AccountSettings, CallSource, Service, SystemVault, View};
 
 pub(crate) mod avatar;
 
@@ -308,7 +308,7 @@ pub(crate) struct AccountV1 {
     pub(crate) resend_in: Option<u32>,
     pub(crate) email: Option<String>,
     pub(crate) name: Option<String>,
-    /// The account picture's revision, served by `zephium-media` at
+    /// The account picture's revision, served by `sentinel-media` at
     /// `account-avatar/<revision>`; null shows initials. Never the service's
     /// address for it.
     pub(crate) avatar: Option<u32>,
@@ -361,7 +361,7 @@ pub(crate) enum AccountPurchaseV1 {
 
 /// The account changed; read it again.
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
-#[tauri_specta(event_name = "zephium:account-changed")]
+#[tauri_specta(event_name = "sentinel:account-changed")]
 pub(crate) struct AccountChanged {
     pub(crate) version: u16,
 }
@@ -412,7 +412,7 @@ pub(crate) fn install(app: &tauri::AppHandle) {
         emit_to_privileged(
             &events,
             MAIN_LABEL,
-            "zephium:account-changed",
+            "sentinel:account-changed",
             &AccountChanged { version: 1 },
         );
         #[cfg(feature = "work-product")]
@@ -453,9 +453,9 @@ fn contacted(service: &Service) -> bool {
 #[cfg(feature = "work-product")]
 mod hosted {
     use super::*;
-    use zephium_agentic::lead::{LeadCloudRecord, LeadCredential, LeadSecret, LeadSecretFuture};
-    use zephium_app::work_models::{self, WorkCallSource, WorkCloudSession};
-    use zephium_core::work::model::WorkModelError;
+    use sentinel_agentic::lead::{LeadCloudRecord, LeadCredential, LeadSecret, LeadSecretFuture};
+    use sentinel_app::work_models::{self, WorkCallSource, WorkCloudSession};
+    use sentinel_core::work::model::WorkModelError;
 
     static SIGNED_IN: AtomicBool = AtomicBool::new(false);
 
@@ -498,7 +498,7 @@ mod hosted {
             let per_credit =
                 |service: &Service| service.view().usage.and_then(|usage| usage.credit_units());
             let unsettled = record.unsettled();
-            if let (Some(id), zephium_agentic::lead::LeadCloudAccounting::Settled { charged }) =
+            if let (Some(id), sentinel_agentic::lead::LeadCloudAccounting::Settled { charged }) =
                 (&record.request_id, &record.accounting)
             {
                 super::super::page_assist::hosted_charged(
@@ -727,7 +727,7 @@ fn funding(source: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-fn price(price: &Option<zephium_account::wire::Price>) -> Option<AccountPriceV1> {
+fn price(price: &Option<sentinel_account::wire::Price>) -> Option<AccountPriceV1> {
     let price = price.as_ref()?;
     Some(AccountPriceV1 {
         amount_minor: u32::try_from(price.amount_minor).ok()?,
@@ -763,7 +763,7 @@ fn unavailable_view() -> AccountV1 {
     AccountV1 {
         version: 1,
         available: false,
-        server: zephium_account::DEFAULT_ORIGIN.to_owned(),
+        server: sentinel_account::DEFAULT_ORIGIN.to_owned(),
         custom_server: false,
         hosted_models: None,
         billing: None,

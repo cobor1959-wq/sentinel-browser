@@ -11,7 +11,7 @@ const MAIN_LABEL: &str = "main";
 const LINUX_APP_ID: &str = "app.sentinel";
 const DEVELOPMENT_IDENTIFIER: &str = "app.sentinel.dev";
 const PROTECTION_QA_PROFILE: &str = "protection-qa";
-const LINUX_DESKTOP_TEMPLATE: &str = "linux/zephium.desktop.hbs";
+const LINUX_DESKTOP_TEMPLATE: &str = "linux/sentinel.desktop.hbs";
 const PACKAGE_LICENSE: &str = "MPL-2.0 AND CC-BY-SA-3.0 AND GPL-3.0-only";
 const LEGAL_RESOURCES: [(&str, &str); 4] = [
     ("../LICENSE", "licenses/Sentinel-MPL-2.0.txt"),
@@ -72,7 +72,7 @@ fn record_source_revision() {
         .filter(|output| output.status.success())
         .map(|output| !output.stdout.is_empty());
     println!(
-        "cargo:rustc-env=ZEPHIUM_BUILD_REVISION={revision}{}",
+        "cargo:rustc-env=SENTINEL_BUILD_REVISION={revision}{}",
         match dirty {
             Some(true) => "+dirty",
             Some(false) => "",
@@ -130,12 +130,12 @@ fn validate_privileged_window_ownership() -> Result<(), Box<dyn Error>> {
         return Err("protection QA must be optimized: set CARGO_PROFILE_DEV_OPT_LEVEL=2".into());
     }
     let protection_qa_profile = cargo_profile_name().as_deref() == Some(PROTECTION_QA_PROFILE);
-    println!("cargo:rustc-check-cfg=cfg(zephium_protection_qa_profile)");
+    println!("cargo:rustc-check-cfg=cfg(sentinel_protection_qa_profile)");
     if protection_qa_profile {
         if !adblock_qa {
             return Err("the protection-qa profile builds only the protection QA app".into());
         }
-        println!("cargo:rustc-cfg=zephium_protection_qa_profile");
+        println!("cargo:rustc-cfg=sentinel_protection_qa_profile");
     }
     let resource_ui_qa = env::var_os("CARGO_FEATURE_RESOURCE_UI_QA").is_some();
     let work_integration_qa = env::var_os("CARGO_FEATURE_WORK_INTEGRATION_QA").is_some();

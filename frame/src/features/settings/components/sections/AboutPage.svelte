@@ -149,7 +149,7 @@
 <header class="settings-about hero">
   <SentinelTile size={88} />
   <div class="identity">
-    <span class="zephium-wordmark" role="img" aria-label="Sentinel"></span>
+    <span class="sentinel-wordmark" role="img" aria-label="Sentinel"></span>
     <p class="meta">
       <span class="version">{about ? m.about_version({ version: about.version }) : ""}</span>
       {#if updatable && about}<Button
@@ -325,7 +325,7 @@
     gap: 6px;
   }
 
-  .zephium-wordmark {
+  .sentinel-wordmark {
     inline-size: 150px;
     block-size: 22px;
   }

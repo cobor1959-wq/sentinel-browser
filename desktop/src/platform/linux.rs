@@ -10,14 +10,14 @@ use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use tauri::WebviewWindow;
 
-use zephium_app::{
+use sentinel_app::{
     ChromePresentation, ChromePresentationCallback, ChromePresentationDispatch, PresentationChrome,
     SharedChrome,
 };
-use zephium_core::geometry::Size;
-use zephium_core::ports::chrome::{Chrome, ChromeFrame};
-use zephium_core::ports::engine::Shortcut;
-use zephium_engine::MainThreadDispatch;
+use sentinel_core::geometry::Size;
+use sentinel_core::ports::chrome::{Chrome, ChromeFrame};
+use sentinel_core::ports::engine::Shortcut;
+use sentinel_engine::MainThreadDispatch;
 
 mod zero_fixed {
     use super::*;
@@ -175,7 +175,7 @@ pub fn init(window: &WebviewWindow) -> Result<(), LinuxInitError> {
         &gtk_window,
         &vbox,
         &chrome,
-        zephium_engine::install_container,
+        sentinel_engine::install_container,
     )
 }
 
@@ -307,7 +307,7 @@ fn harden_privileged_webview(chrome: &webkit2gtk::WebView) -> Result<(), LinuxIn
         return Err(LinuxInitError::ProcessSwapDisabled);
     }
 
-    const DOWNLOAD_DENY_MARKER: &str = "zephium-privileged-download-deny-installed";
+    const DOWNLOAD_DENY_MARKER: &str = "sentinel-privileged-download-deny-installed";
     // SAFETY: this private key is used only as a bool in this module and is
     // destroyed with the GLib WebContext.
     let download_deny = unsafe { context.data::<bool>(DOWNLOAD_DENY_MARKER).is_some() };
@@ -426,7 +426,7 @@ mod native_composition_tests {
     fn linux_composition_transaction_preserves_hidden_state_and_rolls_back_exactly() {
         gtk::init().expect("GTK display");
         let application = gtk::Application::new(
-            Some("dev.zephium.native-composition-test"),
+            Some("dev.sentinel.native-composition-test"),
             gtk::gio::ApplicationFlags::NON_UNIQUE,
         );
         application
@@ -787,7 +787,7 @@ impl PresentationChrome for ChromeAdapter {
     fn restore_browser_chrome(
         &self,
         revision: u64,
-        items: zephium_ipc::ItemsState,
+        items: sentinel_ipc::ItemsState,
         done: ChromePresentationCallback,
     ) -> ChromePresentationDispatch {
         crate::restore_browser_chrome(&self.window, revision, items, done)

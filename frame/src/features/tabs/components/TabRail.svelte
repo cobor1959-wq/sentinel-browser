@@ -168,9 +168,9 @@
             data-cascade
             style:--cascade={index + 1}
             data-motion-key={`tab:${tab.id}`}
-            data-zephium-tab-id={tab.id}
-            data-zephium-tab-url={tab.url ?? ""}
-            data-zephium-projection-revision={tab.projection_revision}
+            data-sentinel-tab-id={tab.id}
+            data-sentinel-tab-url={tab.url ?? ""}
+            data-sentinel-projection-revision={tab.projection_revision}
             data-audio-host
           >
             <button
@@ -197,7 +197,7 @@
                 fallback={tabFallbackIcon(tab.content)}
                 notched={!!tab.audio}
               />
-              <span data-zephium-tab-label class="sr-only">{tab.title}</span>
+              <span data-sentinel-tab-label class="sr-only">{tab.title}</span>
             </button>
             {#if tab.capture}<span class="rail-capture"
                 ><CaptureControl

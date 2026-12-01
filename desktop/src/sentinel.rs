@@ -13,13 +13,13 @@
 use super::*;
 use sentinel_agent_protocol::{AgentKind, DataClass};
 use sentinel_audit_log::{Actor, AuditLog, SandboxInfo};
+use sentinel_core::ports::store::Store as _;
 use sentinel_model_gateway::{GatewaySettings, ModelGateway, ReqwestTransport, SecretStore};
 use sentinel_permission_broker::runtime::{run_agent, RunningSandbox, Sandbox, SandboxError};
 use sentinel_permission_broker::{
     base_policy, AgentId, Broker, PageError, PageSource, PageText, Policy, TaskSpec, TaskStatus,
 };
 use std::sync::{Arc, Mutex, OnceLock};
-use zephium_core::ports::store::Store as _;
 
 const VERSION: u16 = 1;
 const MODEL_SETTING: &str = "sentinel.model";
@@ -58,7 +58,7 @@ type DesktopBroker = Broker<DesktopPages, ModelGateway<ReqwestTransport, NoCloud
 struct Sentinel {
     broker: Arc<DesktopBroker>,
     audit: Arc<AuditLog>,
-    store: Arc<zephium_store::SqliteStore>,
+    store: Arc<sentinel_store::SqliteStore>,
     runtime_dir: std::path::PathBuf,
     task: Mutex<Option<(AgentId, SentinelTaskV1)>>,
 }
@@ -72,8 +72,8 @@ fn allowed(caller: &WebviewWindow, command: &'static str) -> bool {
 /// Starts the Sentinel services. Failure leaves the panel unavailable; the
 /// browser itself is unaffected.
 pub(crate) fn install(
-    engine: Arc<zephium_engine::WebviewEngine>,
-    store: Arc<zephium_store::SqliteStore>,
+    engine: Arc<sentinel_engine::WebviewEngine>,
+    store: Arc<sentinel_store::SqliteStore>,
     data_dir: &std::path::Path,
 ) {
     let Some(key) = checkpoint_key() else {
@@ -133,15 +133,15 @@ fn gateway_for(model: &str) -> Option<ModelGateway<ReqwestTransport, NoCloudKeys
 
 /// The audit checkpoint key lives in the OS credential store (ADR-011/012).
 fn checkpoint_key() -> Option<Vec<u8>> {
-    let _turn = zephium_credentials::turn().ok()?;
-    match zephium_credentials::read(AUDIT_KEY_SERVICE) {
+    let _turn = sentinel_credentials::turn().ok()?;
+    match sentinel_credentials::read(AUDIT_KEY_SERVICE) {
         Ok(key) if key.len() >= 32 => Some(key.to_vec()),
         Ok(_) => None,
-        Err(zephium_credentials::VaultError::Missing) => {
+        Err(sentinel_credentials::VaultError::Missing) => {
             use ring::rand::SecureRandom;
             let mut key = vec![0u8; 32];
             ring::rand::SystemRandom::new().fill(&mut key).ok()?;
-            zephium_credentials::write(AUDIT_KEY_SERVICE, &key).ok()?;
+            sentinel_credentials::write(AUDIT_KEY_SERVICE, &key).ok()?;
             Some(key)
         }
         Err(_) => None,
@@ -177,13 +177,13 @@ impl SecretStore for NoCloudKeys {
 /// Page text from Sentinel's page reader. The broker passes the host's tab
 /// id from the task, never anything the agent sent.
 struct DesktopPages {
-    engine: Arc<zephium_engine::WebviewEngine>,
+    engine: Arc<sentinel_engine::WebviewEngine>,
 }
 
 impl PageSource for DesktopPages {
     async fn snapshot(&self, tab: &str, max_chars: usize) -> Result<PageText, PageError> {
-        let item = zephium_core::ids::ItemId::parse(tab).ok_or(PageError)?;
-        let epoch = zephium_engine::page_reader::committed_epoch(item).ok_or(PageError)?;
+        let item = sentinel_core::ids::ItemId::parse(tab).ok_or(PageError)?;
+        let epoch = sentinel_engine::page_reader::committed_epoch(item).ok_or(PageError)?;
         let (sender, receiver) = tokio::sync::oneshot::channel();
         self.engine.page_read(item, epoch, move |result| {
             let _ = sender.send(result);
@@ -331,7 +331,7 @@ pub(crate) async fn sentinel_research_start(
     goal: String,
 ) -> bool {
     if !allowed(&caller, "sentinel_research_start")
-        || zephium_core::ids::ItemId::parse(&tab).is_none()
+        || sentinel_core::ids::ItemId::parse(&tab).is_none()
     {
         return false;
     }

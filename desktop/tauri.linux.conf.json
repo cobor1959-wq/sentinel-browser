@@ -19,10 +19,10 @@
   "bundle": {
     "linux": {
       "deb": {
-        "desktopTemplate": "linux/zephium.desktop.hbs"
+        "desktopTemplate": "linux/sentinel.desktop.hbs"
       },
       "rpm": {
-        "desktopTemplate": "linux/zephium.desktop.hbs"
+        "desktopTemplate": "linux/sentinel.desktop.hbs"
       }
     }
   }

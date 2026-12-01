@@ -2,7 +2,7 @@
 set -eu
 
 repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-target=${CARGO_TARGET_DIR:-/private/tmp/zephium-engine-target}
+target=${CARGO_TARGET_DIR:-/private/tmp/sentinel-engine-target}
 case "$target" in /*) ;; *) target="$repo/$target" ;; esac
 probe=${1:-"$target/debug/macos-terra-agentic-probe"}
 if [ "$#" -gt 1 ]; then

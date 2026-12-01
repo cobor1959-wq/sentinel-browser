@@ -128,7 +128,7 @@ export const HANDOFF = (
     brings: [
       { kind: "task", label: "Set up status.zephium.app", detail: "This week", tab: null },
       { kind: "repository", label: "zephium-browser/Sentinel", detail: "Releases", tab: null },
-      { kind: "folder", label: "~/Dev/zephium-infra", detail: "Local folder", tab: null },
+      { kind: "folder", label: "~/Dev/sentinel-infra", detail: "Local folder", tab: null },
       { kind: "tab", label: "Status page docs", detail: "Open tab", tab: TAB },
       { kind: "conversation", label: "This conversation", detail: null, tab: null },
     ],

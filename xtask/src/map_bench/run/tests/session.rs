@@ -261,12 +261,15 @@ fn session_builds_and_replays_a_two_level_place() {
         assert_eq!(outcome.stats[&format!("phase.{phase}.started")], requests);
     }
     let path = query_dir(root.path(), "site", false).unwrap();
-    let memo =
-        store::read_bytes(&path.join("memo.bin"), zephium_map::session::MAX_MEMO_BYTES).unwrap();
+    let memo = store::read_bytes(
+        &path.join("memo.bin"),
+        sentinel_map::session::MAX_MEMO_BYTES,
+    )
+    .unwrap();
     assert_eq!(outcome.stats["memo.0.bytes"], memo.len() as u64);
-    let site = zephium_map::PlaceKey::from_url(&Url::parse("https://acme.com/").unwrap()).unwrap();
+    let site = sentinel_map::PlaceKey::from_url(&Url::parse("https://acme.com/").unwrap()).unwrap();
     assert_eq!(
-        zephium_map::session::SiteMemo::decode(&memo, &site)
+        sentinel_map::session::SiteMemo::decode(&memo, &site)
             .unwrap()
             .read_at,
         SESSION_CLOCK.now
@@ -497,7 +500,7 @@ fn passage_reports_answer_wrong_empty_and_unreadable() {
 #[test]
 fn actual_corpus_synthetic_entity_findings() {
     let root = tempfile::tempdir().unwrap();
-    let evidence = repository().join("../../zephium-audit/impl/search-map");
+    let evidence = repository().join("../../sentinel-audit/impl/search-map");
     let paths = [
         evidence.join("corpus-v0.toml"),
         evidence.join("corpus-v1.toml"),
@@ -850,7 +853,7 @@ fn replay_uses_reader_time_for_journals_without_a_request_start() {
 
 #[test]
 fn replay_refusals_require_evidence_for_the_requested_limits() {
-    use zephium_public_fetch::SizeLimit;
+    use sentinel_public_fetch::SizeLimit;
     let root = tempfile::tempdir().unwrap();
     let req = request("/docs", Expectation::Html);
     for (index, class) in ReadRefusal::ALL
@@ -975,7 +978,7 @@ fn passage_page_counts_only_after_session_acceptance() {
     let root = tempfile::tempdir().unwrap();
     for (id, delay, expected) in [
         ("in-time", Duration::ZERO, 1),
-        ("late", zephium_map::session::MAX_ELAPSED, 0),
+        ("late", sentinel_map::session::MAX_ELAPSED, 0),
     ] {
         let query = session_query(id, "how to reset timer", "kind='passage'\nanswer='side button'\nfrom=['example.com']\npages=['https://example.com/empty']");
         let path = query_dir(root.path(), &query.label.id, true).unwrap();

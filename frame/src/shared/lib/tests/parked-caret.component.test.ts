@@ -180,7 +180,7 @@ test("a parked text area breaks the line on Shift+Enter, and its handler still t
 });
 
 test("a field with text keeps its caret, and clicking elsewhere lets go", () => {
-  input.value = "zephium";
+  input.value = "sentinel";
   input.dispatchEvent(new Event("input"));
   vi.advanceTimersByTime(10_000);
   expect(document.activeElement).toBe(input);

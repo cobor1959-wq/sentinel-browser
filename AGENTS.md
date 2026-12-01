@@ -9,9 +9,9 @@ contributor-agent instruction file; do not create tool-specific copies.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) and adjacent implementations before
   editing. Keep the change focused; preserve unrelated work and other worktrees.
 - Use [docs/architecture.md](docs/architecture.md) for the ownership map:
-  `desktop/` composes native hosts and privileged IPC; `crates/zephium-core`
-  owns domain types/reducers/ports; `zephium-app` coordinates application state;
-  `zephium-engine` owns browser views/platform adapters; `zephium-store` owns
+  `desktop/` composes native hosts and privileged IPC; `crates/sentinel-core`
+  owns domain types/reducers/ports; `sentinel-app` coordinates application state;
+  `sentinel-engine` owns browser views/platform adapters; `sentinel-store` owns
   durable records. Specialized crates own blocking, extensions, credentials,
   Work and provider boundaries.
 - Keep interface composition in `frame/src/app`, feature UI in `features`,
@@ -83,7 +83,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 ## Generated files and forks
 
 - Regenerate IPC from Rust with
-  `cargo test -p zephium-desktop --locked export_typescript_bindings` on a
+  `cargo test -p sentinel-desktop --locked export_typescript_bindings` on a
   supported host. Review `frame/src/shared/ipc/bindings.ts`, `work-constants.ts`
   and `theme-presets.json`. The hosted macOS drift check covers all three
   files, including untracked outputs. Never hand-edit generated contracts.
@@ -109,7 +109,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
   `UPSTREAM_FILES.toml` inventory. Use `cargo xtask check-security-fork-locks`
   after preparing the dependency graphs as CI does; do not treat that check
   as a substitute for native qualification or required human review.
-- Keep `crates/zephium-app/skills/**/SKILL.md` intact unless intentionally changing
+- Keep `crates/sentinel-app/skills/**/SKILL.md` intact unless intentionally changing
   product behavior: these are compiled runtime prompts, not contributor guides.
 
 ## Working and delivery rules

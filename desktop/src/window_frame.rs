@@ -10,10 +10,10 @@ mod windows;
 #[cfg(target_os = "windows")]
 use windows as native;
 
+use sentinel_store::{SqliteStore, WindowFrame, WindowMonitor, WindowRect};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tauri::{Manager, WebviewWindow};
-use zephium_store::{SqliteStore, WindowFrame, WindowMonitor, WindowRect};
 
 const DEBOUNCE: Duration = Duration::from_millis(300);
 
@@ -201,7 +201,7 @@ fn restore(
     let (monitors, primary, current) = native::monitors(window)?;
     let saved = owner.store.main_window_frame();
     // Malformed JSON is an invalid saved frame, not a first run.
-    use zephium_core::ports::store::Store;
+    use sentinel_core::ports::store::Store;
     let invalid_saved =
         saved.is_none() && owner.store.app_setting("window.main.frame.v1").is_some();
     let plan = placement(

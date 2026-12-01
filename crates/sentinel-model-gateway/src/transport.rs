@@ -51,7 +51,7 @@ impl ReqwestTransport {
             local: base().build().map_err(|_| TransportError::Unreachable)?,
             cloud: base()
                 .https_only(true)
-                .dns_resolver(zephium_public_fetch::guard::public_resolver())
+                .dns_resolver(sentinel_public_fetch::guard::public_resolver())
                 .build()
                 .map_err(|_| TransportError::Unreachable)?,
         })

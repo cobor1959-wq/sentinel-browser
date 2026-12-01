@@ -189,7 +189,7 @@ pub fn validate_provider(p: &Provider) -> Result<(), ConfigError> {
             }
         }
         ProviderKind::Anthropic | ProviderKind::OpenAiCompatible => {
-            if !zephium_public_fetch::guard::public_https(&p.base_url) {
+            if !sentinel_public_fetch::guard::public_https(&p.base_url) {
                 return Err(ConfigError::CloudNotPublicHttps);
             }
         }

@@ -901,7 +901,7 @@ fn portal_token_from_nonce(
         nonce_hex.push(char::from(HEX[usize::from(byte >> 4)]));
         nonce_hex.push(char::from(HEX[usize::from(byte & 0x0f)]));
     }
-    format!("zephium_{purpose}_{nonce_hex}_{sequence}")
+    format!("sentinel_{purpose}_{nonce_hex}_{sequence}")
 }
 
 fn decode_session_handle(
@@ -1128,11 +1128,11 @@ mod tests {
 
     #[test]
     fn portal_paths_are_exact_and_dbus_safe() {
-        let path = portal_path(REQUEST_PATH_PREFIX, ":1.204", "zephium_bind_7_3")
+        let path = portal_path(REQUEST_PATH_PREFIX, ":1.204", "sentinel_bind_7_3")
             .expect("valid predicted request path");
         assert_eq!(
             path.as_str(),
-            "/org/freedesktop/portal/desktop/request/1_204/zephium_bind_7_3"
+            "/org/freedesktop/portal/desktop/request/1_204/sentinel_bind_7_3"
         );
         assert!(portal_path(REQUEST_PATH_PREFIX, ":1.2", "bad.token").is_err());
     }
@@ -1247,7 +1247,7 @@ mod tests {
     #[test]
     fn portal_tokens_have_bounded_path_safe_nonce_encoding_and_nonwrapping_sequence() {
         let token = portal_token_from_nonce("bind", &[0xab; PORTAL_TOKEN_NONCE_BYTES], 42);
-        assert_eq!(token, "zephium_bind_abababababababababababababababab_42");
+        assert_eq!(token, "sentinel_bind_abababababababababababababababab_42");
         assert!(token
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_'));

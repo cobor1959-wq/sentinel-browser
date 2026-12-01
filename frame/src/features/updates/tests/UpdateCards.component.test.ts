@@ -108,7 +108,7 @@ test("the close button acknowledges the new version without opening anything", a
 
 test("a platform security update comes first and returns only with a newer Sentinel", async () => {
   await start({ state: "upToDate" }, { "notice.seen-version": "1.0.0" }, [
-    { kind: "review_overdue", update_target: "zephium" },
+    { kind: "review_overdue", update_target: "sentinel" },
     { kind: "update_recommended", update_target: "operating_system" },
   ]);
   const screen = await render(UpdateCards);
@@ -152,8 +152,8 @@ test("a dismissed security notice stays away at the same version", async () => {
 
 test("internal review notices never reach the sidebar", async () => {
   await start({ state: "upToDate" }, { "notice.seen-version": "1.0.1" }, [
-    { kind: "review_overdue", update_target: "zephium" },
-    { kind: "unreviewed_runtime", update_target: "zephium" },
+    { kind: "review_overdue", update_target: "sentinel" },
+    { kind: "unreviewed_runtime", update_target: "sentinel" },
   ]);
   const screen = await render(UpdateCards);
   expect(screen.container.querySelector(".update-stack")).toBeNull();

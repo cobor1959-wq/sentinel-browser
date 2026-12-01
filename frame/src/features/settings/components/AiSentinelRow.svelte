@@ -31,7 +31,7 @@
 </script>
 
 {#if offered}<SettingsGroup title={m.ai_cloud_group()}>
-    <div class="zephium-row">
+    <div class="sentinel-row">
       <SentinelTile size={32} />
       <div class="copy">
         <h3>{m.ai_cloud_title()}</h3>
@@ -48,7 +48,7 @@
 
 <style>
   /* Metrics match AiProviderRow so the group reads as one list. */
-  .zephium-row {
+  .sentinel-row {
     display: flex;
     align-items: center;
     gap: 12px;

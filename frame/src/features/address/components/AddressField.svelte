@@ -341,7 +341,7 @@
         class:sr-only={finding}
         tabindex={finding ? -1 : undefined}
         aria-hidden={finding || undefined}
-        data-zephium-address
+        data-sentinel-address
         type="text"
         aria-label={activeShortcut
           ? m.search_shortcut_label({ name: activeShortcut.name })

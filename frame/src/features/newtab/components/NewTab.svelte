@@ -219,9 +219,9 @@
         duration: Math.max(0, Number(detail.duration) || 0),
       };
     };
-    window.addEventListener("zephium:caption", moved);
+    window.addEventListener("sentinel:caption", moved);
     void commands.captionReplay().catch(() => {});
-    return () => window.removeEventListener("zephium:caption", moved);
+    return () => window.removeEventListener("sentinel:caption", moved);
   });
   // The caption paints its buttons 3px inside its band: the controls stop
   // just under them, not under the band, so they step down only as far as

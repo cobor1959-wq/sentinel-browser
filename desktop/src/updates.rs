@@ -406,7 +406,7 @@ pub(crate) fn update_relaunch(caller: WebviewWindow, app: tauri::AppHandle) -> b
             };
             let worker_app = install_app.clone();
             let spawned = std::thread::Builder::new()
-                .name("zephium-update-install".into())
+                .name("sentinel-update-install".into())
                 .spawn(move || {
                     let next_version = parked.update.version.clone();
                     if let Err(error) = stage(parked, &worker_app) {

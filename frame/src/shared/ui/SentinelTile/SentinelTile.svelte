@@ -5,9 +5,9 @@
 </script>
 
 <img
-  class="zephium-tile"
-  src="/zephium-icon.png"
-  srcset="/zephium-icon.png 128w, /zephium-icon@2x.png 256w"
+  class="sentinel-tile"
+  src="/sentinel-icon.png"
+  srcset="/sentinel-icon.png 128w, /sentinel-icon@2x.png 256w"
   sizes={`${size}px`}
   width={size}
   height={size}
@@ -17,7 +17,7 @@
 />
 
 <style>
-  .zephium-tile {
+  .sentinel-tile {
     display: inline-block;
     flex: none;
     object-fit: contain;

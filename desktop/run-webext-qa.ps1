@@ -5,8 +5,8 @@ $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $qaDir = Join-Path $repo 'target\webext-qa'
 $qaExe = Join-Path $qaDir 'Sentinel Extensions QA.exe'
 $buildProfile = if ($Release) { 'release' } else { 'debug' }
-$developmentExe = Join-Path $repo "target\$buildProfile\zephium-desktop.exe"
-$sourceExecutables = @('debug', 'release') | ForEach-Object { Join-Path $repo "target\$_\zephium-desktop.exe" }
+$developmentExe = Join-Path $repo "target\$buildProfile\sentinel-desktop.exe"
+$sourceExecutables = @('debug', 'release') | ForEach-Object { Join-Path $repo "target\$_\sentinel-desktop.exe" }
 $running = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
     -not $_.HasExited -and ($_.Path -eq $qaExe -or $_.Path -in $sourceExecutables)
 })

@@ -1094,7 +1094,7 @@ mod tests {
             "request \"http://192.168.1.20:8080/admin\" failed",
             "file:///Users/jane/Documents/taxes.pdf",
             "chrome-extension://abcdefghijklmnopabcdefghijklmnop/popup.html",
-            "zephium://settings/secret",
+            "sentinel://settings/secret",
             "blob:https://video.example/6f1a2b3c",
             "data:text/html;base64,PGgxPnNlY3JldDwvaDE+",
             "href=mailto:jane@mail.example",
@@ -1239,12 +1239,12 @@ mod tests {
     #[test]
     fn home_folders_become_a_tilde_on_both_systems() {
         assert_eq!(
-            clean("log at /Users/jane/Library/Logs/app.sentinel/zephium.log"),
-            "log at ~/Library/Logs/app.sentinel/zephium.log"
+            clean("log at /Users/jane/Library/Logs/app.sentinel/sentinel.log"),
+            "log at ~/Library/Logs/app.sentinel/sentinel.log"
         );
         assert_eq!(
-            clean(r"opened C:\Users\Jane Doe\AppData\Roaming\app.sentinel\zephium.db"),
-            r"opened ~\AppData\Roaming\app.sentinel\zephium.db"
+            clean(r"opened C:\Users\Jane Doe\AppData\Roaming\app.sentinel\sentinel.db"),
+            r"opened ~\AppData\Roaming\app.sentinel\sentinel.db"
         );
         assert_eq!(
             clean(
@@ -1311,7 +1311,7 @@ mod tests {
             "from /Applications/Sentinel.app/Contents/MacOS/Sentinel",
             "loaded /System/Library/Frameworks/WebKit.framework/WebKit",
             r"module C:\Windows\System32\kernel32.dll",
-            r"module C:\Program Files\Sentinel\zephium.exe loaded",
+            r"module C:\Program Files\Sentinel\sentinel.exe loaded",
         ] {
             let out = clean(line);
             assert!(
@@ -1320,8 +1320,8 @@ mod tests {
             );
         }
         assert_eq!(
-            clean("data in /Users/jane/Library/Application Support/app.sentinel/zephium.db"),
-            "data in ~/Library/Application Support/app.sentinel/zephium.db"
+            clean("data in /Users/jane/Library/Application Support/app.sentinel/sentinel.db"),
+            "data in ~/Library/Application Support/app.sentinel/sentinel.db"
         );
         assert_eq!(
             clean("data in ~/Library/Application Support/app.sentinel/webext/packages/abcdefghijklmnopabcdefghijklmnop/1.0.crx"),

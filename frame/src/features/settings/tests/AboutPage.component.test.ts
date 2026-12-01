@@ -115,7 +115,7 @@ test("a system behind on security updates is explained where the rail sends peop
     session_set_aside: false,
     user_content_degraded_scope_count: 0,
     security_advisories: [
-      { kind: "review_overdue", update_target: "zephium" },
+      { kind: "review_overdue", update_target: "sentinel" },
       { kind: "update_recommended", update_target: "operating_system" },
     ],
   });

@@ -1,10 +1,10 @@
+use sentinel_map::doc::MAX_CHARSET_LABEL_BYTES;
+use sentinel_map::session::MAX_MEDIA_TYPE_BYTES;
+use sentinel_map::{robots::Robots, PageKey, SiteKey};
+use sentinel_public_fetch::guard::public_target;
+use sentinel_public_fetch::{ReadRefusal, ReaderLimits, StatusRefusal};
 use std::collections::HashMap;
 use url::{Origin, Position, Url};
-use zephium_map::doc::MAX_CHARSET_LABEL_BYTES;
-use zephium_map::session::MAX_MEDIA_TYPE_BYTES;
-use zephium_map::{robots::Robots, PageKey, SiteKey};
-use zephium_public_fetch::guard::public_target;
-use zephium_public_fetch::{ReadRefusal, ReaderLimits, StatusRefusal};
 
 use super::corpus::{CorpusQuery, Kind};
 use super::engine::{
@@ -17,7 +17,7 @@ pub(super) struct ProbeEngine;
 impl Engine for ProbeEngine {
     fn run(&mut self, query: &CorpusQuery, io: &mut dyn BenchIo) -> Outcome {
         let mut outcome = Outcome::empty(query.label.kind);
-        let Ok(measured) = zephium_map::read_query(&query.text) else {
+        let Ok(measured) = sentinel_map::read_query(&query.text) else {
             outcome.failure = Some(EngineFailure::InvalidInput);
             return outcome;
         };
@@ -180,7 +180,7 @@ fn robots_stop(result: &FetchResult) -> Option<RobotsStop> {
 }
 
 /// The session engine's robots admission: `Session::receive` for `Work::Robots`
-/// in `zephium-map/src/session/scheduler.rs`, fed by `failure` and `session_body`
+/// in `sentinel-map/src/session/scheduler.rs`, fed by `failure` and `session_body`
 /// in `map_bench/session.rs`.
 fn policy(origin: &Url, result: &FetchResult) -> Robots {
     let body = match result {
@@ -224,9 +224,9 @@ mod tests {
     use super::*;
     use crate::map_bench::corpus::fixture;
     use crate::map_bench::engine::LandingAdmission;
+    use sentinel_public_fetch::{PublicBody, StatusClass, TimeoutPhase, Timings};
     use std::collections::VecDeque;
     use std::time::Duration;
-    use zephium_public_fetch::{PublicBody, StatusClass, TimeoutPhase, Timings};
 
     struct FakeIo {
         results: VecDeque<FetchResult>,
@@ -451,7 +451,9 @@ mod tests {
             ),
             (refused(ReadRefusal::Encoding), false),
             (
-                refused(ReadRefusal::TooLarge(zephium_public_fetch::SizeLimit::Wire)),
+                refused(ReadRefusal::TooLarge(
+                    sentinel_public_fetch::SizeLimit::Wire,
+                )),
                 false,
             ),
             (refused(ReadRefusal::RedirectRefused), false),

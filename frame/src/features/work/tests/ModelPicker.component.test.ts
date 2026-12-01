@@ -622,8 +622,8 @@ test("a hosted model the plan leaves out names the plan that opens it and leads 
   native.choose.mockClear();
   const hosted = models({
     cloud: true,
-    lead: "zephium/claude-sonnet-5-5",
-    chosen: "zephium/claude-sonnet-5-5",
+    lead: "sentinel/claude-sonnet-5-5",
+    chosen: "sentinel/claude-sonnet-5-5",
   });
   const max = entry("cloud", "claude-opus-5-5", "Claude Opus 5.5", true, ["lead"]);
   const other = entry("cloud", "claude-fable-5-1", "Claude Fable 5.1", true, ["lead"]);

@@ -7,8 +7,8 @@ const eslintRequire = createRequire(frameRequire.resolve("eslint"));
 const espreeRequire = createRequire(eslintRequire.resolve("espree"));
 const { parse } = espreeRequire("acorn");
 
-const source=readFileSync(new URL("../crates/zephium-agentic/assets/semantic-runtime-v1.js",import.meta.url),"utf8");
-const runtimeContract = readFileSync(new URL("../crates/zephium-agentic/src/semantic_runtime.rs", import.meta.url), "utf8");
+const source=readFileSync(new URL("../crates/sentinel-agentic/assets/semantic-runtime-v1.js",import.meta.url),"utf8");
+const runtimeContract = readFileSync(new URL("../crates/sentinel-agentic/src/semantic_runtime.rs", import.meta.url), "utf8");
 const sourceLimit = runtimeContract.match(/pub const MAX_SEMANTIC_RUNTIME_SOURCE_BYTES: usize = (\d+) \* 1024;/);
 assert.ok(sourceLimit, "native install budget is declared in Rust");
 assert.ok(Buffer.byteLength(source) <= Number(sourceLimit[1]) * 1024, "fixed source respects its declared native install budget");
@@ -134,7 +134,7 @@ console.log("Semantic CDP action contracts passed: exact terminal, no replay, re
 // audio/capture objects. Terminal objects remain strongly reachable by the
 // fixture, so this proves pruning rather than depending on garbage collection.
 {
-  const rust = readFileSync(new URL("../crates/zephium-engine/src/host/scripts.rs", import.meta.url), "utf8");
+  const rust = readFileSync(new URL("../crates/sentinel-engine/src/host/scripts.rs", import.meta.url), "utf8");
   const bootstrap = rust.match(/const DISCARD_SAFETY_BOOTSTRAP_JS: &str = r#"([\s\S]*?)"#;/)[1];
   const body = parse(bootstrap, {ecmaVersion:"latest"}).body[0].expression.callee.body.body;
   const wanted = new Set(["pruneTracked", "rememberTracked", "endedTrack", "closedContext", "observeStream", "wrapAudioConstructor", "liveTrack"]);

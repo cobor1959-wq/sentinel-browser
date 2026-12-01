@@ -10,7 +10,7 @@ bin=$1
 shift
 
 case $(basename -- "$bin") in
-    zephium-desktop | macos-terra-agentic-probe | macos-agentic-liveness-probe) ;;
+    sentinel-desktop | macos-terra-agentic-probe | macos-agentic-liveness-probe) ;;
     *) exec "$bin" "$@" ;;
 esac
 

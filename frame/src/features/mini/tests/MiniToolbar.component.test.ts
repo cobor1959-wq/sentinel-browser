@@ -26,16 +26,16 @@ const props = () => ({
 
 /** The same reads native's presentation check makes before the page shows. */
 function nativeCheck(root: ParentNode, expected: TabView): boolean {
-  const shell = root.querySelector<HTMLElement>("[data-zephium-mini-tab]");
-  if (!shell || shell.dataset.zephiumMiniTab !== expected.id) return false;
+  const shell = root.querySelector<HTMLElement>("[data-sentinel-mini-tab]");
+  if (!shell || shell.dataset.sentinelMiniTab !== expected.id) return false;
   if (
-    shell.dataset.zephiumTabUrl !== (expected.url ?? "") ||
-    shell.dataset.zephiumProjectionRevision !== expected.projection_revision
+    shell.dataset.sentinelTabUrl !== (expected.url ?? "") ||
+    shell.dataset.sentinelProjectionRevision !== expected.projection_revision
   )
     return false;
-  const label = shell.querySelector("[data-zephium-tab-label]");
+  const label = shell.querySelector("[data-sentinel-tab-label]");
   if (!label || label.textContent !== expected.title) return false;
-  const address = shell.querySelector("[data-zephium-address]");
+  const address = shell.querySelector("[data-sentinel-address]");
   return address?.textContent === new URL(expected.url!).host;
 }
 
@@ -111,5 +111,5 @@ test("without a page, only reload's neighbours and the window stay usable", asyn
   await expect.element(screen.getByRole("button", { name: "Open in Sentinel" })).toBeDisabled();
   await expect.element(screen.getByRole("button", { name: "Reload" })).toBeDisabled();
   await expect.element(screen.getByRole("button", { name: "Close" })).toBeEnabled();
-  expect(screen.container.querySelector("[data-zephium-mini-tab]")).toBeNull();
+  expect(screen.container.querySelector("[data-sentinel-mini-tab]")).toBeNull();
 });

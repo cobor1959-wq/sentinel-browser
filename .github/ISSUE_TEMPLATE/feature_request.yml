@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest an improvement to Zephium
+description: Suggest an improvement to Sentinel
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Zephium has a focused product direction, so a clear problem matters more than a proposed solution. Please read [CONTRIBUTING.md](https://github.com/zephium-browser/Zephium/blob/main/CONTRIBUTING.md) before proposing larger changes. For open-ended ideas, start a [Discussion](https://github.com/zephium-browser/Zephium/discussions).
+        Sentinel has a focused product direction, so a clear problem matters more than a proposed solution. Please read [CONTRIBUTING.md](https://github.com/zephium-browser/Sentinel/blob/main/CONTRIBUTING.md) before proposing larger changes. For open-ended ideas, start a [Discussion](https://github.com/zephium-browser/Sentinel/discussions).
 
   - type: textarea
     id: problem

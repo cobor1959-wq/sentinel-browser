@@ -176,7 +176,7 @@
     aria-labelledby="page-permission-title"
     aria-describedby={described}
     class="page-permission"
-    data-zephium-page-permission-prompt
+    data-sentinel-page-permission-prompt
   >
     <div class="head">
       <Icon {icon} size={14} />
@@ -200,7 +200,7 @@
       aria-labelledby="page-permission-title"
       aria-describedby={described}
       class="w-[min(360px,calc(100vw-32px))] rounded-panel border border-border-strong bg-raised p-4 text-start shadow-[var(--shadow-overlay)]"
-      data-zephium-page-permission-prompt
+      data-sentinel-page-permission-prompt
     >
       <div class="flex items-center gap-3">
         <span

@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $owner = Get-Process -Id $QaProcessId
-$allowed = @((Join-Path $repo 'target\webext-qa\Sentinel Extensions QA.exe'), (Join-Path $repo 'target\debug\zephium-desktop.exe'))
+$allowed = @((Join-Path $repo 'target\webext-qa\Sentinel Extensions QA.exe'), (Join-Path $repo 'target\debug\sentinel-desktop.exe'))
 if ($owner.Path -notin $allowed -or $owner.MainWindowTitle -ne 'Sentinel Extensions QA') {
     throw 'The selected process is not this checkout''s isolated QA app.'
 }

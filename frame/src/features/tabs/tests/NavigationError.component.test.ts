@@ -112,7 +112,7 @@ test("a badware page names the list, goes back first and lets the person continu
     .toHaveTextContent("uBlock Origin's Badware list as a known scam or malware site");
   // The protection bench ends a refused load when this page shows this refusal.
   const shown = page.getByRole("alert").element() as HTMLElement;
-  expect([shown.dataset.zephiumBlockedTab, shown.dataset.zephiumBlockedUrl]).toEqual([
+  expect([shown.dataset.sentinelBlockedTab, shown.dataset.sentinelBlockedUrl]).toEqual([
     "tab-7",
     "https://scam.example/win",
   ]);

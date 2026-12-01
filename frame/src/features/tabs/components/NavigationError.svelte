@@ -96,8 +96,8 @@
   <div
     class="failed-page"
     role="alert"
-    data-zephium-blocked-tab={tab.id}
-    data-zephium-blocked-url={failure.url}
+    data-sentinel-blocked-tab={tab.id}
+    data-sentinel-blocked-url={failure.url}
   >
     <h1>{m.navigation_blocked_title({ host })}</h1>
     <p>{blocked[failure.blocked ?? "filter_lists"]()}</p>

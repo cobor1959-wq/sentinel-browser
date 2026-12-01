@@ -94,7 +94,7 @@ jobs:
             exit 1
           fi
           version="$(cargo metadata --no-deps --format-version 1 --locked |
-            jq -er '.packages[] | select(.name == "zephium-desktop") | .version')"
+            jq -er '.packages[] | select(.name == "sentinel-desktop") | .version')"
           if [[ "${TAG}" != "v${version}" ]]; then
             echo "::error title=Tag does not match the app version::${TAG} was pushed, but desktop/Cargo.toml is at ${version}."
             exit 1
@@ -228,15 +228,15 @@ jobs:
       - name: Check macOS WebKit imports
         run: >-
           cargo run --locked -p xtask -- check-macos-imports
-          target/aarch64-apple-darwin/release/bundle/macos/Zephium.app/Contents/MacOS/zephium-desktop
+          target/aarch64-apple-darwin/release/bundle/macos/Sentinel.app/Contents/MacOS/sentinel-desktop
 
       - name: Locate the bundles
         run: |
           bundle=target/aarch64-apple-darwin/release/bundle
           {
-            echo "APP=${bundle}/macos/Zephium.app"
-            echo "UPDATER=${bundle}/macos/Zephium.app.tar.gz"
-            echo "DMG=${bundle}/dmg/Zephium_${VERSION}_aarch64.dmg"
+            echo "APP=${bundle}/macos/Sentinel.app"
+            echo "UPDATER=${bundle}/macos/Sentinel.app.tar.gz"
+            echo "DMG=${bundle}/dmg/Sentinel_${VERSION}_aarch64.dmg"
           } >> "${GITHUB_ENV}"
 
       # Tauri notarizes and staples the app, but only signs the DMG.
@@ -305,9 +305,9 @@ jobs:
       - name: Stage release assets
         run: |
           mkdir dist
-          cp "${DMG}" dist/Zephium-macOS-arm64.dmg
-          cp "${UPDATER}" dist/Zephium-macOS-arm64.app.tar.gz
-          cp "${UPDATER}.sig" dist/Zephium-macOS-arm64.app.tar.gz.sig
+          cp "${DMG}" dist/Sentinel-macOS-arm64.dmg
+          cp "${UPDATER}" dist/Sentinel-macOS-arm64.app.tar.gz
+          cp "${UPDATER}.sig" dist/Sentinel-macOS-arm64.app.tar.gz.sig
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -376,7 +376,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signpath-unsigned-windows-x64
-          path: target/release/bundle/nsis/Zephium_${{ env.VERSION }}_x64-setup.exe
+          path: target/release/bundle/nsis/Sentinel_${{ env.VERSION }}_x64-setup.exe
           if-no-files-found: error
           retention-days: 1
 
@@ -387,7 +387,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: zephium
+          project-slug: sentinel
           signing-policy-slug: release-signing
           artifact-configuration-slug: windows-nsis
           github-artifact-id: ${{ steps.signpath-unsigned.outputs.artifact-id }}
@@ -404,7 +404,7 @@ jobs:
           SIGNPATH_SIGNER_SUBJECT: ${{ vars.SIGNPATH_SIGNER_SUBJECT }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $name = "Zephium_${env:VERSION}_x64-setup.exe"
+          $name = "Sentinel_${env:VERSION}_x64-setup.exe"
           $signed = Join-Path $env:RUNNER_TEMP "signpath-signed/$name"
           $signature = Get-AuthenticodeSignature -LiteralPath $signed
           if ($signature.Status -ne 'Valid' -or
@@ -422,16 +422,16 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: >-
           cargo run --locked -p xtask -- sign-windows-updater
-          "target/release/bundle/nsis/Zephium_${VERSION}_x64-setup.exe" "${VERSION}"
+          "target/release/bundle/nsis/Sentinel_${VERSION}_x64-setup.exe" "${VERSION}"
 
       - name: Stage release assets
         run: |
-          setup="target/release/bundle/nsis/Zephium_${VERSION}_x64-setup.exe"
+          setup="target/release/bundle/nsis/Sentinel_${VERSION}_x64-setup.exe"
           test -s "${setup}"
           test -s "${setup}.sig"
           mkdir dist
-          cp "${setup}" dist/Zephium-Windows-x64-setup.exe
-          cp "${setup}.sig" dist/Zephium-Windows-x64-setup.exe.sig
+          cp "${setup}" dist/Sentinel-Windows-x64-setup.exe
+          cp "${setup}.sig" dist/Sentinel-Windows-x64-setup.exe.sig
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -471,7 +471,7 @@ jobs:
       - name: Verify the asset set and updater signatures
         working-directory: dist
         run: |
-          expected="Zephium-Windows-x64-setup.exe Zephium-Windows-x64-setup.exe.sig Zephium-macOS-arm64.app.tar.gz Zephium-macOS-arm64.app.tar.gz.sig Zephium-macOS-arm64.dmg"
+          expected="Sentinel-Windows-x64-setup.exe Sentinel-Windows-x64-setup.exe.sig Sentinel-macOS-arm64.app.tar.gz Sentinel-macOS-arm64.app.tar.gz.sig Sentinel-macOS-arm64.dmg"
           actual="$(printf '%s\n' * | LC_ALL=C sort | paste -sd ' ')"
           if [[ "${actual}" != "${expected}" ]]; then
             echo "::error title=Unexpected release assets::Got [${actual}]."
@@ -480,7 +480,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq minisign
           base64 -d <<<"${UPDATER_PUBKEY}" > "${RUNNER_TEMP}/updater.pub"
-          for asset in Zephium-macOS-arm64.app.tar.gz Zephium-Windows-x64-setup.exe; do
+          for asset in Sentinel-macOS-arm64.app.tar.gz Sentinel-Windows-x64-setup.exe; do
             base64 -d < "${asset}.sig" > "${RUNNER_TEMP}/${asset}.minisig"
             if ! minisign -V -q -p "${RUNNER_TEMP}/updater.pub" -m "${asset}" -x "${RUNNER_TEMP}/${asset}.minisig"; then
               echo "::error title=Updater signature rejected::${asset} does not verify against the public key in desktop/tauri.conf.json."
@@ -496,10 +496,10 @@ jobs:
             --arg version "${VERSION}" \
             --arg notes "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}" \
             --arg pub_date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --arg mac_url "${base}/Zephium-macOS-arm64.app.tar.gz" \
-            --arg mac_sig "$(cat Zephium-macOS-arm64.app.tar.gz.sig)" \
-            --arg win_url "${base}/Zephium-Windows-x64-setup.exe" \
-            --arg win_sig "$(cat Zephium-Windows-x64-setup.exe.sig)" \
+            --arg mac_url "${base}/Sentinel-macOS-arm64.app.tar.gz" \
+            --arg mac_sig "$(cat Sentinel-macOS-arm64.app.tar.gz.sig)" \
+            --arg win_url "${base}/Sentinel-Windows-x64-setup.exe" \
+            --arg win_sig "$(cat Sentinel-Windows-x64-setup.exe.sig)" \
             '{
               version: $version,
               notes: $notes,
@@ -511,15 +511,15 @@ jobs:
                 "windows-x86_64-nsis": {signature: $win_sig, url: $win_url}
               }
             }' > latest.json
-          sha256sum Zephium-* latest.json > SHA256SUMS
+          sha256sum Sentinel-* latest.json > SHA256SUMS
           cat latest.json SHA256SUMS
 
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
-            dist/Zephium-macOS-arm64.dmg
-            dist/Zephium-macOS-arm64.app.tar.gz
-            dist/Zephium-Windows-x64-setup.exe
+            dist/Sentinel-macOS-arm64.dmg
+            dist/Sentinel-macOS-arm64.app.tar.gz
+            dist/Sentinel-Windows-x64-setup.exe
 
       - name: Create the draft release
         env:
@@ -537,10 +537,10 @@ jobs:
             windows_signing="The Windows installer carries a verified Authenticode publisher signature and timestamp. SmartScreen reputation checks still apply."
           fi
           cat > "${RUNNER_TEMP}/notes.md" <<EOF
-          Download Zephium ${VERSION}:
+          Download Sentinel ${VERSION}:
 
-          - macOS (Apple Silicon): [Zephium-macOS-arm64.dmg](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Zephium-macOS-arm64.dmg)
-          - Windows (x64): [Zephium-Windows-x64-setup.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Zephium-Windows-x64-setup.exe)
+          - macOS (Apple Silicon): [Sentinel-macOS-arm64.dmg](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Sentinel-macOS-arm64.dmg)
+          - Windows (x64): [Sentinel-Windows-x64-setup.exe](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Sentinel-Windows-x64-setup.exe)
 
           Installed copies update themselves. ${windows_signing}
 
@@ -562,5 +562,5 @@ jobs:
             --draft \
             --prerelease="${prerelease}" \
             --verify-tag \
-            --title "Zephium ${VERSION}" \
+            --title "Sentinel ${VERSION}" \
             --notes-file "${RUNNER_TEMP}/notes.md"

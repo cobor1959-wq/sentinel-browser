@@ -109,14 +109,14 @@ pub fn shapes_active() -> bool {
     MainThreadMarker::new().is_some() && shapes::active()
 }
 
-pub fn layout(layout: &zephium_ipc::PanelLayout, animate: bool) {
+pub fn layout(layout: &sentinel_ipc::PanelLayout, animate: bool) {
     if MainThreadMarker::new().is_some() {
         shapes::apply(layout, animate);
     }
 }
 
 /// Stands the switcher on a single plate, or lets the launcher's shapes back.
-pub fn hold(plate: Option<zephium_ipc::PanelRect>) {
+pub fn hold(plate: Option<sentinel_ipc::PanelRect>) {
     if MainThreadMarker::new().is_some() {
         shapes::hold(plate);
     }

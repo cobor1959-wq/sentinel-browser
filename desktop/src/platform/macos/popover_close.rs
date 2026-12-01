@@ -44,7 +44,7 @@ pub fn watch(window: &WebviewWindow, on: bool) {
                         crate::emit_to_privileged(
                             window.app_handle(),
                             window.label(),
-                            "zephium:popover-closed",
+                            "sentinel:popover-closed",
                             &serde_json::Value::Null,
                         );
                     }

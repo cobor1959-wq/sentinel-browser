@@ -816,8 +816,8 @@
     if ((event as CustomEvent<string>).detail === "tasks") openPanel("tasks", true);
   }
   $effect(() => {
-    window.addEventListener("zephium:work-tool", toolAsked);
-    return () => window.removeEventListener("zephium:work-tool", toolAsked);
+    window.addEventListener("sentinel:work-tool", toolAsked);
+    return () => window.removeEventListener("sentinel:work-tool", toolAsked);
   });
   let attachKind = $state<AttachKind>("tabs");
   let objectivePending = $state(false);

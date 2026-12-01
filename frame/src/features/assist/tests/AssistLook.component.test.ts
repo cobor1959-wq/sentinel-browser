@@ -398,7 +398,7 @@ test("composer: page and selection chips; + holds the page, the picker and other
   setTabs({
     tabs: [
       tab(TAB, "https://news.ycombinator.com/", "Hacker News"),
-      tab("tab-2", "https://github.com/zephium/zephium", "zephium/zephium · GitHub"),
+      tab("tab-2", "https://github.com/sentinel/sentinel", "sentinel/sentinel · GitHub"),
       tab("tab-3", "https://developer.mozilla.org/", "MDN Web Docs"),
     ],
   });

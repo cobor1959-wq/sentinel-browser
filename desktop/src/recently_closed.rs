@@ -2,9 +2,9 @@
 //! can reopen, each a menu item that names its closed tab.
 use std::sync::Mutex;
 
+use sentinel_ipc::ClosedTabView;
 use tauri::menu::{IsMenuItem, MenuItemBuilder, Submenu, SubmenuBuilder};
 use tauri::AppHandle;
-use zephium_ipc::ClosedTabView;
 
 use crate::menu_text;
 
