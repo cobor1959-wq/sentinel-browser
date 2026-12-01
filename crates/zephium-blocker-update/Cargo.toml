@@ -29,7 +29,7 @@ zephium-update-transport = { workspace = true, optional = true }
 
 [dev-dependencies]
 aws-lc-rs = "=1.18.1"
-jiff = "0.2"
+jiff = "1.0"
 tempfile.workspace = true
 zephium-core.workspace = true
 
