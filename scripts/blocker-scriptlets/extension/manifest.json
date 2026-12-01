@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Zephium scriptlets spike",
+  "name": "Sentinel scriptlets spike",
   "version": "1.0",
   "host_permissions": ["<all_urls>"],
   "content_scripts": [{

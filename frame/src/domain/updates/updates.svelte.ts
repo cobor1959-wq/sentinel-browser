@@ -1,5 +1,5 @@
 /**
- * Zephium's own updates, as native reports them. A check downloads a newer
+ * Sentinel's own updates, as native reports them. A check downloads a newer
  * release in the background; installs on relaunch, or on a normal macOS quit.
  * Development builds report `unavailable` and are never checked.
  */

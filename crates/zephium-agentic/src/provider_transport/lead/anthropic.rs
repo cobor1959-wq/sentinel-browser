@@ -29,7 +29,7 @@ pub(super) fn budget_thinking(model: &str) -> bool {
 
 /// Direct search without dynamic filtering. The filtering versions run search
 /// from provisioned code execution, whose blocks a replay must carry exactly,
-/// and Zephium Cloud admits only this version.
+/// and Sentinel Cloud admits only this version.
 const SEARCH_TOOL: &str = "web_search_20250305";
 
 pub(super) fn body(

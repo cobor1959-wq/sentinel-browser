@@ -511,7 +511,7 @@ pub fn harden_privileged(
 }
 
 /// The interface, or the missing feature named in the error: a runtime
-/// that lacks one is too old for Zephium rather than broken.
+/// that lacks one is too old for Sentinel rather than broken.
 fn require<T: Interface>(source: &impl Interface, feature: &str) -> windows::core::Result<T> {
     source.cast::<T>().map_err(|error| {
         windows::core::Error::new(

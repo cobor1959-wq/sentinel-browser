@@ -131,7 +131,7 @@ pub enum RuntimeSpawnError {
     /// A scoped group does not match the work or its fixed capacity.
     #[error("agent runtime group does not admit this worker")]
     Group,
-    /// Another Zephium agent runtime worker has not yet exited.
+    /// Another Sentinel agent runtime worker has not yet exited.
     #[error("an agent runtime worker is already running")]
     AlreadyRunning,
     /// The worker thread or current-thread Tokio runtime could not start.

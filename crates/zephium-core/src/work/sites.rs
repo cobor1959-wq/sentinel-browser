@@ -12,7 +12,7 @@ pub const MAX_WORK_SITE_ACCESS: usize = 512;
 pub enum WorkSiteAccessV1 {
     /// Work in the person's session without asking.
     Always,
-    /// Ask once per run, including on a site Zephium treats as sensitive.
+    /// Ask once per run, including on a site Sentinel treats as sensitive.
     Ask,
     /// Never use the person's session here; pages open privately.
     Never,

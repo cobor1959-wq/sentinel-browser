@@ -127,7 +127,7 @@ pub enum ProfileDeletionFinalizeOutcome {
     Failed,
 }
 
-/// `SessionLoad::RecoveryRequired` for a session saved by a newer Zephium: it
+/// `SessionLoad::RecoveryRequired` for a session saved by a newer Sentinel: it
 /// opens again once that version is back, so it is never set aside.
 pub const NEWER_SESSION_REASON: &str = "authoritative session is newer than supported";
 

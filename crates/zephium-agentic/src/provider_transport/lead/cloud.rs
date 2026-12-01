@@ -1,4 +1,4 @@
-//! Zephium Cloud's accounting around a provider-native call: the request id
+//! Sentinel Cloud's accounting around a provider-native call: the request id
 //! and policy revision headers, the `: zephium` trailer after a stream, and
 //! which refusals prove nothing was generated.
 //!
@@ -170,7 +170,7 @@ pub(crate) fn error_request_id(body: &[u8], headers: &Answered) -> Option<String
         .or_else(|| headers.request_id.clone())
 }
 
-/// Zephium Cloud's own refusals come before the provider's: only a 401 means
+/// Sentinel Cloud's own refusals come before the provider's: only a 401 means
 /// the session is over, and a model outside the plan is not a bad bearer.
 pub(crate) fn classify_cloud(status: StatusCode, body: &[u8]) -> WorkModelError {
     let json: Value = serde_json::from_slice(body).unwrap_or(Value::Null);

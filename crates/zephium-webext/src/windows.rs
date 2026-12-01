@@ -348,8 +348,8 @@ mod path_budget_tests {
     fn a_long_user_name_still_loads_once_package_names_are_short() {
         let app_data = format!(r"C:\Users\{}\AppData\Roaming", "u".repeat(60));
         let deepest = BITWARDEN_DEEPEST.len();
-        assert!(path_budget(&package_root(&app_data, "app.zephium", &short()), deepest).is_ok());
-        assert!(path_budget(&package_root(&app_data, "app.zephium", &long()), deepest).is_err());
+        assert!(path_budget(&package_root(&app_data, "app.sentinel", &short()), deepest).is_ok());
+        assert!(path_budget(&package_root(&app_data, "app.sentinel", &long()), deepest).is_err());
     }
 
     #[test]
@@ -358,7 +358,7 @@ mod path_budget_tests {
         let app_data =
             r"C:\Users\user\AppData\Local\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming";
         let deepest = BITWARDEN_DEEPEST.len();
-        let identity = "app.zephium.performance";
+        let identity = "app.sentinel.performance";
         assert!(path_budget(&package_root(app_data, identity, &short()), deepest).is_ok());
         let refused = path_budget(&package_root(app_data, identity, &long()), deepest).unwrap_err();
         assert!(refused.contains("283 characters long"), "{refused}");

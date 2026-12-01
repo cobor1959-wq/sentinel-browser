@@ -264,7 +264,7 @@ test("the first run, from the name in the air to the browser", { timeout: 180_00
   await expect
     .element(page.getByRole("heading", { name: "Always a keystroke away." }))
     .toBeVisible();
-  await expect.element(page.getByText("For a page’s address in Zephium.")).toBeVisible();
+  await expect.element(page.getByText("For a page’s address in Sentinel.")).toBeVisible();
   await expect
     .element(page.getByLabelText(acceleratorKeys("CmdOrCtrl+L", IS_MAC).join(" "), { exact: true }))
     .toBeVisible();

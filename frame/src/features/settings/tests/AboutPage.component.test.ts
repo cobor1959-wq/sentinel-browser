@@ -10,7 +10,7 @@ import * as notices from "$session/notice.svelte";
 import { searchSettings } from "../lib/settings-model";
 import AboutPage from "../components/sections/AboutPage.svelte";
 
-const REPORT = vi.hoisted(() => "Zephium diagnostics\nApp: Zephium 1.0.1\nLog: 2 lines");
+const REPORT = vi.hoisted(() => "Sentinel diagnostics\nApp: Sentinel 1.0.1\nLog: 2 lines");
 
 const native = vi.hoisted(() => ({
   os: "macOS 26.1.0" as string | null,
@@ -64,7 +64,7 @@ afterEach(() => {
 test("updates are checked, downloaded and relaunched from About", async () => {
   native.status = { state: "upToDate" };
   const screen = await render(AboutPage);
-  await expect.element(screen.getByText("Zephium is up to date")).toBeVisible();
+  await expect.element(screen.getByText("Sentinel is up to date")).toBeVisible();
   await expect.element(screen.getByText("Version 1.0.1")).toBeVisible();
 
   await screen.getByRole("button", { name: "Check now" }).click();
@@ -182,14 +182,14 @@ test.each(["macOS 26.1.0", "Windows 11", null])(
   },
 );
 
-test("the links open Zephium's own pages in a tab", async () => {
+test("the links open Sentinel's own pages in a tab", async () => {
   native.status = { state: "upToDate" };
   const screen = await render(AboutPage);
-  const links = screen.getByRole("navigation", { name: "Zephium on the web" });
+  const links = screen.getByRole("navigation", { name: "Sentinel on the web" });
   for (const [name, url] of [
     ["Website", "https://zephium.app"],
     [IS_MAC ? "Docs" : "Help", "https://zephium.app/docs"],
-    ["GitHub", "https://github.com/zephium-browser/Zephium"],
+    ["GitHub", "https://github.com/zephium-browser/Sentinel"],
     ["Discord", "https://discord.gg/tyveTUyEp7"],
     ["YouTube", "https://www.youtube.com/@crynta"],
   ] as const) {

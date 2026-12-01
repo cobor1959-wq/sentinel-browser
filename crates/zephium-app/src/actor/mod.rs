@@ -1197,7 +1197,7 @@ impl Handle {
 
     /// Requests ordered shutdown under a caller-started absolute deadline.
     ///
-    /// Deadlines beyond Zephium's fixed process budget are clamped; callers
+    /// Deadlines beyond Sentinel's fixed process budget are clamped; callers
     /// cannot extend teardown by supplying a later instant.
     pub fn shutdown_with_deadline(&self, deadline: std::time::Instant) -> ShutdownRequest {
         let (ack, done) = sync_channel(1);

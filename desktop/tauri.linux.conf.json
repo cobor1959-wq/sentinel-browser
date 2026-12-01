@@ -1,12 +1,12 @@
 {
-  "productName": "app.zephium",
+  "productName": "app.sentinel",
   "app": {
     "enableGTKAppId": true,
     "windows": [
       {
         "label": "main",
         "create": false,
-        "title": "Zephium",
+        "title": "Sentinel",
         "width": 1200,
         "height": 800,
         "minWidth": 680,

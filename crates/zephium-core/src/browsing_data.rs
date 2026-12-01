@@ -1,6 +1,6 @@
 //! What clearing browsing data asks of the web engine, and what it answers.
 //!
-//! Zephium's own history, favicons and download list live in the store and
+//! Sentinel's own history, favicons and download list live in the store and
 //! never pass through here; only the website data a persistent profile's
 //! engine keeps for the pages it loaded does.
 
@@ -35,7 +35,7 @@ pub enum EngineDataCall {
     /// The sites the profile holds data for.
     Sites,
     /// Everything stored for `site`: its registrable domain or exact host.
-    /// `origins` are page origins on `site` that Zephium knows of (the page
+    /// `origins` are page origins on `site` that Sentinel knows of (the page
     /// the request came from, open tabs, history), for engines that can only
     /// reach storage origin by origin.
     ForgetSite { site: String, origins: Vec<String> },

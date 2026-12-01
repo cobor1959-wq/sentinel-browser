@@ -32,8 +32,8 @@ const DENIED_UNDER_HOME: [&str; 8] = [
     ".aws",
     ".config/gcloud",
     "Library/Keychains",
-    "Library/Application Support/app.zephium",
-    "Library/Application Support/app.zephium.dev",
+    "Library/Application Support/app.sentinel",
+    "Library/Application Support/app.sentinel.dev",
     "Library/Cookies",
 ];
 
@@ -687,7 +687,7 @@ pub(crate) fn protected_path(path: &Path) -> bool {
                 | "auth.json" | "tokens.json" | "keychains" | "appdata"
                 | "id_rsa" | "id_dsa" | "id_ecdsa" | "id_ed25519"
                 | "cookies" | "login data" | "web data" | "key4.db" | "logins.json")
-            || name.starts_with("app.zephium")
+            || name.starts_with("app.sentinel")
             || [".pem", ".key", ".p12", ".pfx", ".kdbx", ".keychain", ".keychain-db"]
                 .iter().any(|extension| name.ends_with(extension))
             // Win32 strips trailing dots/spaces and recognizes alternate streams.
@@ -2121,9 +2121,9 @@ mod tests {
         for protected in [
             ".ssh/keys",
             ".config/gcloud/accounts",
-            "AppData/Roaming/app.zephium",
+            "AppData/Roaming/app.sentinel",
             ".zephium-native-v1",
-            ".ZEPHIUM-NATIVE-V1/app.zephium.webext-qa/session",
+            ".ZEPHIUM-NATIVE-V1/app.sentinel.webext-qa/session",
         ] {
             let folder = home.path().join(protected);
             std::fs::create_dir_all(&folder).unwrap();

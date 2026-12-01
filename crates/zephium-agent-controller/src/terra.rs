@@ -162,7 +162,7 @@ impl AgentBrowserModel {
 
 /// How a browser session reaches its page model.
 pub enum AgentBrowserModelAccess {
-    /// The session's pinned catalog model through Zephium's fixed endpoint,
+    /// The session's pinned catalog model through Sentinel's fixed endpoint,
     /// authenticated with this key.
     Exact(AgentProviderCredential),
     /// The person's chosen model through its own client. The session's

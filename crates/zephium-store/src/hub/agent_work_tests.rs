@@ -59,7 +59,7 @@ pub(crate) fn work_test_storage(directory: &std::path::Path) -> super::super::Wi
             ));
         }
     }
-    super::super::WindowsWorkStorage::for_application("app.zephium.webext-qa", Some(&label))
+    super::super::WindowsWorkStorage::for_application("app.sentinel.webext-qa", Some(&label))
         .unwrap()
 }
 

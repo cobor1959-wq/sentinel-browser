@@ -64,7 +64,7 @@ pub(crate) enum ImportProblemView {
     Permission,
     Unreadable,
     Missing,
-    /// Zephium could not keep what was read.
+    /// Sentinel could not keep what was read.
     Storage,
 }
 

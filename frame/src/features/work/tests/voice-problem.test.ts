@@ -20,10 +20,10 @@ test("the daily limit resets at the next 00:00 UTC on the person's clock", () =>
 
 test("every hosted refusal has its own message and one clear action", () => {
   const cases: [VoiceFaultV1, string, string | null][] = [
-    ["plan_required", "Dictation needs a different Zephium plan.", "plans"],
-    ["billing_review", "Your Zephium account is under billing review.", "account"],
-    ["free_usage_paused", "Free Zephium AI usage is paused right now.", "plans"],
-    ["hosted_paused", "Zephium AI is paused for now.", "settings"],
+    ["plan_required", "Dictation needs a different Sentinel plan.", "plans"],
+    ["billing_review", "Your Sentinel account is under billing review.", "account"],
+    ["free_usage_paused", "Free Sentinel AI usage is paused right now.", "plans"],
+    ["hosted_paused", "Sentinel AI is paused for now.", "settings"],
     ["invalid_audio", "Couldn’t read that recording. Try again.", "retry"],
     ["unsupported_audio", "That recording’s format isn’t supported.", "retry"],
     ["audio_too_long", "Recordings can be up to 4 minutes.", "retry"],
@@ -38,7 +38,7 @@ test("every hosted refusal has its own message and one clear action", () => {
   expect(daily.remedy).toBe("limit");
 });
 
-test("running out of Zephium credit points at plans, and a key's credit at settings", () => {
+test("running out of Sentinel credit points at plans, and a key's credit at settings", () => {
   expect(voiceProblem("out_of_credit", "zephium").remedy).toBe("plans");
   expect(voiceProblem("out_of_credit", "open_ai").remedy).toBe("settings");
 });

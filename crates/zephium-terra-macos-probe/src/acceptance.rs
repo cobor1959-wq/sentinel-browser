@@ -1329,7 +1329,7 @@ pub(super) const LEAD_SCENARIOS: [LeadScenario; 26] = [
         site: None,
     },
     // A day planned from sources that need no real profile: the person's
-    // Zephium tasks, seeded for today; the day's sources are asked once.
+    // Sentinel tasks, seeded for today; the day's sources are asked once.
     LeadScenario {
         name: "day",
         requests: &["Plan my day"],
@@ -1561,7 +1561,7 @@ async fn seed_tasks(
 }
 
 /// Where the probe's throwaway folders live under home. Work refuses any
-/// folder named `app.zephium…` as the app's own data, so the name avoids it.
+/// folder named `app.sentinel…` as the app's own data, so the name avoids it.
 pub(super) const PROBE_FOLDERS: &str = "Library/Caches/zephium-work-probe";
 
 /// A small throwaway repository under the home folder: a web app with a

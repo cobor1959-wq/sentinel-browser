@@ -167,7 +167,7 @@ pub(crate) fn sites(target: &DataTarget, done: EngineDataCompletion) {
     }
 }
 
-/// The origins to clear storage for: those Zephium knows of on the site,
+/// The origins to clear storage for: those Sentinel knows of on the site,
 /// with their ports, then the site's own and every host a cookie of it names,
 /// over https and http. True when some had to be left out.
 fn origins_of(site: &str, hosts: &[String], known: &[String]) -> (Vec<String>, bool) {

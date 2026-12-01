@@ -947,7 +947,7 @@ const ACTION_MENU_TOP_LEVEL_LIMIT: usize = 6;
 objc2::define_class!(
     #[unsafe(super(objc2::runtime::NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumExtensionMenuTarget"]
+    #[name = "SentinelExtensionMenuTarget"]
     #[ivars = Cell<Option<usize>>]
     struct ExtensionMenuTarget;
 
@@ -2111,7 +2111,7 @@ struct PageIvars {
 objc2::define_class!(
     #[unsafe(super(objc2::runtime::NSObject))]
     #[thread_kind = objc2::MainThreadOnly]
-    #[name = "ZephiumWebExtPageDelegate"]
+    #[name = "SentinelWebExtPageDelegate"]
     #[ivars = PageIvars]
     struct PageDelegate;
 

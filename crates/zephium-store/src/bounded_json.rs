@@ -165,7 +165,7 @@ impl PreflightedJson<'_> {
 /// Deserializes only after the allocation-free lexical limits have passed.
 /// Serde JSON's built-in recursion limit is disabled because the recursive
 /// fields below have stricter schema-aware depth counters of their own. This
-/// lets a snapshot at Zephium's documented split-depth limit round-trip while
+/// lets a snapshot at Sentinel's documented split-depth limit round-trip while
 /// keeping arbitrary JSON nesting bounded by `preflight`.
 pub(crate) fn from_str<T>(input: &str) -> Result<T, &'static str>
 where

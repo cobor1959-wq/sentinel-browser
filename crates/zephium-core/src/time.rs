@@ -1,4 +1,4 @@
-//! Time: where attention went while Zephium was in front, kept per site in
+//! Time: where attention went while Sentinel was in front, kept per site in
 //! hour buckets, and focus sessions that keep chosen sites shut.
 //!
 //! Attention is counted from transitions alone: a segment is the monotonic

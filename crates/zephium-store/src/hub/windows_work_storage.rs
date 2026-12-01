@@ -30,16 +30,16 @@ impl WindowsWorkStorage {
         qa_session: Option<&str>,
     ) -> Result<Self, PrivateFsError> {
         let application = match identifier {
-            "app.zephium" => NativeApplication::Product,
-            "app.zephium.dev" => NativeApplication::Development,
-            "app.zephium.review-qa" => NativeApplication::ReviewQa,
-            "app.zephium.webext-qa" => NativeApplication::ExtensionQa,
-            "app.zephium.files-integration-qa" => NativeApplication::FilesIntegrationQa,
-            "app.zephium.performance" => NativeApplication::Performance,
-            "app.zephium.protection-qa" => NativeApplication::ProtectionQa,
-            "app.zephium.work-integration" => NativeApplication::WorkIntegration,
-            "app.zephium.work-navigation-probe" => NativeApplication::WorkNavigationProbe,
-            "app.zephium.work-rendering-probe" => NativeApplication::WorkRenderingProbe,
+            "app.sentinel" => NativeApplication::Product,
+            "app.sentinel.dev" => NativeApplication::Development,
+            "app.sentinel.review-qa" => NativeApplication::ReviewQa,
+            "app.sentinel.webext-qa" => NativeApplication::ExtensionQa,
+            "app.sentinel.files-integration-qa" => NativeApplication::FilesIntegrationQa,
+            "app.sentinel.performance" => NativeApplication::Performance,
+            "app.sentinel.protection-qa" => NativeApplication::ProtectionQa,
+            "app.sentinel.work-integration" => NativeApplication::WorkIntegration,
+            "app.sentinel.work-navigation-probe" => NativeApplication::WorkNavigationProbe,
+            "app.sentinel.work-rendering-probe" => NativeApplication::WorkRenderingProbe,
             _ => return Err(PrivateFsError::Unsafe),
         };
         if qa_session.is_some() && application != NativeApplication::ExtensionQa {

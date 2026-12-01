@@ -79,7 +79,7 @@ impl Shared {
     }
 }
 
-/// The one route every anonymous reader takes: the proxy chosen in Zephium,
+/// The one route every anonymous reader takes: the proxy chosen in Sentinel,
 /// else the operating system's, read on a blocking thread and refreshed.
 /// Unsupported until the app's setting is reported and, in system mode, the
 /// first system read has settled. Cheap to clone; the refresh task stops
@@ -129,7 +129,7 @@ impl RouteSource {
         Self { shared }
     }
 
-    /// The proxy the person chose in Zephium, or `None` for the system's.
+    /// The proxy the person chose in Sentinel, or `None` for the system's.
     pub fn set_app_proxy(&self, proxy: Option<ProxyServer>) {
         self.shared.update(|state| state.app = Some(proxy));
     }

@@ -46,7 +46,7 @@ pub enum ShellTerminalFailure {
     /// store kept it untouched; the person is told so instead of facing an
     /// empty window that cannot do anything.
     SessionUnavailable,
-    /// The saved session was written by a newer Zephium and is kept for it.
+    /// The saved session was written by a newer Sentinel and is kept for it.
     SessionFromNewerVersion,
 }
 
@@ -58,7 +58,7 @@ impl std::fmt::Display for ShellTerminalFailure {
             }
             Self::ActorExitedUnexpectedly => "application shell actor exited unexpectedly",
             Self::SessionUnavailable => "the saved session could not be opened",
-            Self::SessionFromNewerVersion => "the saved session belongs to a newer Zephium",
+            Self::SessionFromNewerVersion => "the saved session belongs to a newer Sentinel",
         })
     }
 }
@@ -389,7 +389,7 @@ pub enum Command {
         report: Option<zephium_core::time::TimeReport>,
         done: TimeCompletion,
     },
-    /// Whether a Zephium window is the one the person is using.
+    /// Whether a Sentinel window is the one the person is using.
     SetAppActive(bool),
     /// Whether the machine is awake and unlocked with its display on.
     SetSystemAwake(bool),
@@ -1046,7 +1046,7 @@ impl fmt::Debug for FaviconProberAttachment {
     }
 }
 
-/// Told the proxy chosen in Zephium, or `None` for the system's: when
+/// Told the proxy chosen in Sentinel, or `None` for the system's: when
 /// attached, then on every change.
 pub type AppProxyReport = Arc<dyn Fn(Option<zephium_core::proxy::ProxyServer>) + Send + Sync>;
 

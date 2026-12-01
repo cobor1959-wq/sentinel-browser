@@ -1,10 +1,10 @@
-//! `cargo xtask blocker-bench`: loads real sites in Zephium with protection
+//! `cargo xtask blocker-bench`: loads real sites in Sentinel with protection
 //! off and on, and in Brave and Firefox with uBlock Origin, and compares page
 //! speed, CPU, memory, network and how many ads stay visible.
 //!
 //! Every browser is driven over the line protocol in `protocol.rs`:
 //! `scripts/blocker-bench/driver.mjs` speaks CDP and WebDriver BiDi for Brave,
-//! Edge, Chrome and Firefox, and the Zephium protection QA app
+//! Edge, Chrome and Firefox, and the Sentinel protection QA app
 //! (`--blocker-bench`) speaks it itself. Each configuration gets a fresh
 //! profile, and the configuration order rotates from run to run so none always
 //! goes first. Raw samples go to `target/blocker-bench/<label>/results.json`
@@ -48,7 +48,7 @@ use sites::{ConsentMode, Recipe, Site};
 
 const OPEN_TIMEOUT_MS: u64 = 30_000;
 const EVAL_TIMEOUT_MS: u64 = 20_000;
-/// Above the Zephium driver's own waits: 120 s for its policy, then 120 s for
+/// Above the Sentinel driver's own waits: 120 s for its policy, then 120 s for
 /// its list sources, plus startup.
 const READY_WITHIN: Duration = Duration::from_secs(300);
 const REFRESH_AFTER: Duration = Duration::from_secs(7 * 24 * 60 * 60);
@@ -81,12 +81,12 @@ const YOUTUBE_DIALOG_WAIT_MS: u64 = 4000;
 /// answer's reload is still under way.
 const CONSENT_RETRY: Duration = Duration::from_secs(1);
 const CONSENT_RETRY_WITHIN: Duration = Duration::from_secs(8);
-const QA_IDENTIFIER: &str = "app.zephium.protection-qa";
+const QA_IDENTIFIER: &str = "app.sentinel.protection-qa";
 /// Speedometer starts itself when it is given `startAutomatically`.
 const SPEEDOMETER_URL: &str = "https://browserbench.org/Speedometer3.1/?startAutomatically=true";
 const SPEEDOMETER_POLL: Duration = Duration::from_secs(5);
 const SPEEDOMETER_CAP: Duration = Duration::from_secs(10 * 60);
-// A fresh Zephium profile compiles its lists again when the list update it
+// A fresh Sentinel profile compiles its lists again when the list update it
 // fetches at launch lands; by default every browser idles this long so no run
 // overlaps that.
 const SPEEDOMETER_SETTLE: Duration = Duration::from_secs(20);
@@ -156,8 +156,8 @@ impl YoutubeConsent {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Config {
-    ZephiumOff,
-    ZephiumOn,
+    SentinelOff,
+    SentinelOn,
     Brave,
     /// Brave with Shields down on every site: the same engine and lists, none applied.
     BraveOff,
@@ -169,16 +169,16 @@ enum Config {
 
 impl Config {
     const DEFAULT: [Config; 4] = [
-        Config::ZephiumOff,
-        Config::ZephiumOn,
+        Config::SentinelOff,
+        Config::SentinelOn,
         Config::Brave,
         Config::FirefoxUbo,
     ];
 
     fn name(self) -> &'static str {
         match self {
-            Config::ZephiumOff => summary::ZEPHIUM_OFF,
-            Config::ZephiumOn => summary::ZEPHIUM_ON,
+            Config::SentinelOff => summary::ZEPHIUM_OFF,
+            Config::SentinelOn => summary::ZEPHIUM_ON,
             Config::Brave => "brave",
             Config::BraveOff => "brave-off",
             Config::Edge => "edge",
@@ -190,8 +190,8 @@ impl Config {
 
     fn parse(name: &str) -> Option<Config> {
         [
-            Config::ZephiumOff,
-            Config::ZephiumOn,
+            Config::SentinelOff,
+            Config::SentinelOn,
             Config::Brave,
             Config::BraveOff,
             Config::Edge,
@@ -204,7 +204,7 @@ impl Config {
     }
 
     fn zephium(self) -> bool {
-        matches!(self, Config::ZephiumOff | Config::ZephiumOn)
+        matches!(self, Config::SentinelOff | Config::SentinelOn)
     }
 
     fn chromium(self) -> bool {
@@ -229,8 +229,8 @@ impl Config {
     /// Short enough for a QA session label.
     fn token(self) -> &'static str {
         match self {
-            Config::ZephiumOff => "zoff",
-            Config::ZephiumOn => "zon",
+            Config::SentinelOff => "zoff",
+            Config::SentinelOn => "zon",
             Config::Brave => "brave",
             Config::BraveOff => "braveoff",
             Config::Edge => "edge",
@@ -248,10 +248,10 @@ struct Options {
     only: Vec<String>,
     settle: Duration,
     youtube: bool,
-    /// Zephium only: whether a playlist keeps its place and order when the
+    /// Sentinel only: whether a playlist keeps its place and order when the
     /// player reloads a video.
     youtube_playlist: bool,
-    /// Zephium only: when the player's own "onSnackbarMessage" event fires,
+    /// Sentinel only: when the player's own "onSnackbarMessage" event fires,
     /// against its stats, holds and requests.
     youtube_snackbar: bool,
     youtube_consent: YoutubeConsent,
@@ -259,7 +259,7 @@ struct Options {
     speedometer: Option<usize>,
     speedometer_url: Option<String>,
     speedometer_settle: Duration,
-    /// Keep each browser's profile (Zephium's QA session, the others' profile
+    /// Keep each browser's profile (Sentinel's QA session, the others' profile
     /// directory) across Speedometer runs, after one uncounted warm-up run, as a
     /// returning user's caches would be.
     speedometer_warm: bool,
@@ -383,10 +383,10 @@ impl Options {
             return Err("--youtube, --startup and --speedometer are separate passes".into());
         }
         if options.youtube_playlist && options.browsers.iter().any(|config| !config.zephium()) {
-            return Err("--youtube-playlist measures Zephium only".into());
+            return Err("--youtube-playlist measures Sentinel only".into());
         }
         if options.youtube_snackbar && options.browsers.iter().any(|config| !config.zephium()) {
-            return Err("--youtube-snackbar measures Zephium only".into());
+            return Err("--youtube-snackbar measures Sentinel only".into());
         }
         if options.youtube_playlist && options.youtube_snackbar {
             return Err("--youtube-playlist and --youtube-snackbar are separate passes".into());
@@ -653,7 +653,7 @@ fn executables(options: &Options) -> Result<BTreeMap<&'static str, PathBuf>, Str
     let mut found = BTreeMap::new();
     for config in &options.browsers {
         let path = match config {
-            Config::ZephiumOff | Config::ZephiumOn => options.zephium.clone().ok_or(
+            Config::SentinelOff | Config::SentinelOn => options.zephium.clone().ok_or(
                 "zephium-off and zephium-on need --zephium <path to the protection QA app binary>",
             )?,
             Config::Brave | Config::BraveOff => options
@@ -900,7 +900,7 @@ fn copy_profile(from: &Path, to: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// A throwaway Zephium QA session, deleted with its guard. The app keeps
+/// A throwaway Sentinel QA session, deleted with its guard. The app keeps
 /// every session under `qa-sessions/` in its own data directory.
 struct QaSession {
     label: String,
@@ -1000,7 +1000,7 @@ impl Context {
             .ok_or_else(|| format!("no executable for {}", config.name()))
     }
 
-    /// The command that starts a driver (or, for Zephium, the app itself).
+    /// The command that starts a driver (or, for Sentinel, the app itself).
     fn command(
         &self,
         config: Config,
@@ -1021,12 +1021,12 @@ impl Context {
         };
         command.current_dir(&self.repository);
         if config.zephium() {
-            let qa = qa.ok_or("a Zephium launch needs a QA session")?;
+            let qa = qa.ok_or("a Sentinel launch needs a QA session")?;
             command.args([
                 "--blocker-bench".to_string(),
                 format!(
                     "--blocker-bench-protection={}",
-                    if config == Config::ZephiumOn {
+                    if config == Config::SentinelOn {
                         "on"
                     } else {
                         "off"
@@ -1077,7 +1077,7 @@ impl Context {
         })
     }
 
-    /// Starts `config` on a fresh profile; `qa` is the Zephium session.
+    /// Starts `config` on a fresh profile; `qa` is the Sentinel session.
     fn launch(&self, config: Config, qa: Option<&QaSession>, log: &str) -> Result<Session, String> {
         let profile = if config.zephium() {
             None
@@ -1087,7 +1087,7 @@ impl Context {
         self.launch_in(config, qa, profile, None, log)
     }
 
-    /// A new profile directory for a non-Zephium browser, from its template.
+    /// A new profile directory for a non-Sentinel browser, from its template.
     fn profile(&self, config: Config) -> Result<tempfile::TempDir, String> {
         let directory = tempfile::Builder::new()
             .prefix(&format!("{}-", config.name()))
@@ -1237,7 +1237,7 @@ fn close(driver: &mut Driver, tab: &Value) -> Result<(), Failure> {
     Ok(())
 }
 
-/// Today's blocked count, which only the Zephium app reports.
+/// Today's blocked count, which only the Sentinel app reports.
 fn blocked(driver: &mut Driver) -> Result<Option<u64>, Failure> {
     match driver.call("blocked", json!({}), Duration::from_secs(30)) {
         Ok(reply) => Ok(reply.get("value").and_then(Value::as_u64)),
@@ -2315,7 +2315,7 @@ fn run_speedometer(
         .as_deref()
         .unwrap_or(SPEEDOMETER_URL);
     let warm = context.options.speedometer_warm;
-    // Warm runs keep each browser's profile: Zephium's QA session, or the
+    // Warm runs keep each browser's profile: Sentinel's QA session, or the
     // other browsers' profile directory.
     let mut kept_sessions: BTreeMap<&str, QaSession> = BTreeMap::new();
     let mut kept_profiles: BTreeMap<&str, tempfile::TempDir> = BTreeMap::new();
@@ -2522,7 +2522,7 @@ fn number_in(text: &str) -> Option<f64> {
     digits.parse().ok()
 }
 
-/// Launch-and-quit, `launches` times for each configuration. A Zephium
+/// Launch-and-quit, `launches` times for each configuration. A Sentinel
 /// session is launched once more first, cold, because the first launch on a
 /// new session compiles the lists; the rest are the warm launches users see.
 fn run_startup(
@@ -2906,8 +2906,8 @@ mod tests {
 
     #[test]
     fn session_labels_are_valid_and_unique() {
-        let first = QaSession::new(Config::ZephiumOn, "r3");
-        let second = QaSession::new(Config::ZephiumOn, "r3");
+        let first = QaSession::new(Config::SentinelOn, "r3");
+        let second = QaSession::new(Config::SentinelOn, "r3");
         assert!(valid_label(&first.label), "{}", first.label);
         assert_ne!(first.label, second.label);
         assert!(!valid_label(""));
@@ -3113,7 +3113,7 @@ mod tests {
     #[test]
     fn a_zephium_launch_names_the_protection_and_session() {
         let options = Options {
-            browsers: vec![Config::ZephiumOn],
+            browsers: vec![Config::SentinelOn],
             zephium: Some(PathBuf::from("/x/qa")),
             ..Options::default()
         };
@@ -3126,9 +3126,9 @@ mod tests {
             xpi: None,
             templates: BTreeMap::new(),
         };
-        let qa = QaSession::new(Config::ZephiumOn, "r1");
+        let qa = QaSession::new(Config::SentinelOn, "r1");
         let command = context
-            .command(Config::ZephiumOn, Path::new(""), Some(&qa))
+            .command(Config::SentinelOn, Path::new(""), Some(&qa))
             .unwrap();
         let arguments: Vec<_> = command
             .get_args()
@@ -3142,7 +3142,7 @@ mod tests {
             format!("--blocker-bench-session={}", qa.label)
         );
         assert!(context
-            .command(Config::ZephiumOn, Path::new(""), None)
+            .command(Config::SentinelOn, Path::new(""), None)
             .is_err());
         std::mem::forget(qa);
     }

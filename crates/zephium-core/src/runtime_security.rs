@@ -8,13 +8,13 @@
 /// Why an admitted native browser runtime still deserves user attention.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RuntimeSecurityAdvisoryKind {
-    /// Zephium's embedded vendor review is older than its maintenance SLA.
+    /// Sentinel's embedded vendor review is older than its maintenance SLA.
     ReviewOverdue,
     /// The runtime satisfies the hard floor but is below the latest reviewed
-    /// security release recommended by this Zephium build.
+    /// security release recommended by this Sentinel build.
     UpdateRecommended,
     /// A newer stable runtime passed every mandatory capability/provenance
-    /// check but its release line postdates this Zephium build's review.
+    /// check but its release line postdates this Sentinel build's review.
     UnreviewedRuntime,
     /// Runtime data an earlier run left behind could not be cleared yet, so
     /// it waits for an operating-system restart.
@@ -24,7 +24,7 @@ pub enum RuntimeSecurityAdvisoryKind {
 /// Fixed, non-page-derived destination of the recommended maintenance action.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RuntimeSecurityUpdateTarget {
-    Zephium,
+    Sentinel,
     OperatingSystem,
     BrowserRuntime,
 }
@@ -45,7 +45,7 @@ impl RuntimeSecurityAdvisory {
     pub const fn review_overdue() -> Self {
         Self {
             kind: RuntimeSecurityAdvisoryKind::ReviewOverdue,
-            update_target: RuntimeSecurityUpdateTarget::Zephium,
+            update_target: RuntimeSecurityUpdateTarget::Sentinel,
         }
     }
 
@@ -59,7 +59,7 @@ impl RuntimeSecurityAdvisory {
     pub const fn unreviewed_runtime() -> Self {
         Self {
             kind: RuntimeSecurityAdvisoryKind::UnreviewedRuntime,
-            update_target: RuntimeSecurityUpdateTarget::Zephium,
+            update_target: RuntimeSecurityUpdateTarget::Sentinel,
         }
     }
 
@@ -100,7 +100,7 @@ impl RuntimeSecurityAdvisories {
     const CLEANUP_OVERDUE: u8 = 1 << 5;
     const ORDERED: [RuntimeSecurityAdvisory; 6] = [
         RuntimeSecurityAdvisory::review_overdue(),
-        RuntimeSecurityAdvisory::update_recommended(RuntimeSecurityUpdateTarget::Zephium),
+        RuntimeSecurityAdvisory::update_recommended(RuntimeSecurityUpdateTarget::Sentinel),
         RuntimeSecurityAdvisory::update_recommended(RuntimeSecurityUpdateTarget::OperatingSystem),
         RuntimeSecurityAdvisory::update_recommended(RuntimeSecurityUpdateTarget::BrowserRuntime),
         RuntimeSecurityAdvisory::unreviewed_runtime(),
@@ -123,7 +123,7 @@ impl RuntimeSecurityAdvisories {
             RuntimeSecurityAdvisoryKind::UnreviewedRuntime => Self::UNREVIEWED_RUNTIME,
             RuntimeSecurityAdvisoryKind::CleanupOverdue => Self::CLEANUP_OVERDUE,
             RuntimeSecurityAdvisoryKind::UpdateRecommended => match advisory.update_target {
-                RuntimeSecurityUpdateTarget::Zephium => Self::UPDATE_ZEPHIUM,
+                RuntimeSecurityUpdateTarget::Sentinel => Self::UPDATE_ZEPHIUM,
                 RuntimeSecurityUpdateTarget::OperatingSystem => Self::UPDATE_OPERATING_SYSTEM,
                 RuntimeSecurityUpdateTarget::BrowserRuntime => Self::UPDATE_BROWSER_RUNTIME,
             },

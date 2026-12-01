@@ -50,7 +50,7 @@ const PEAK_DARK: f32 = 0.68;
 const PAUSED_SHARE: f32 = 0.45;
 const WHEEL_STOPS: usize = 12;
 
-/// Zephium's blues, sRGB: azure, sky, periwinkle and a cooler sky. The
+/// Sentinel's blues, sRGB: azure, sky, periwinkle and a cooler sky. The
 /// light travels through one family of colour, so it reads as the window's
 /// own light at work rather than a spectrum running round the page.
 const AURORA_LIGHT: [[f64; 3]; 4] = [

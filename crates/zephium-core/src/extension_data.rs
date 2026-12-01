@@ -15,7 +15,7 @@ pub const MAX_CLOSED_TABS: u32 = 25;
 pub const MAX_REMOVED_URLS: usize = 1_000;
 pub const MAX_QUERY_BYTES: usize = 4 * 1024;
 
-/// One address in history: Zephium keeps one row per visit, so an address
+/// One address in history: Sentinel keeps one row per visit, so an address
 /// is named by its oldest visit that is still kept.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct HistoryEntry {

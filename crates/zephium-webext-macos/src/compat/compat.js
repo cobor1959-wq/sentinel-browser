@@ -1,4 +1,4 @@
-// Zephium's compatibility layer for Chrome extensions on WebKit. It runs first
+// Sentinel's compatibility layer for Chrome extensions on WebKit. It runs first
 // in every extension context and defines only what WebKit lacks or gets wrong,
 // so anything WebKit later implements properly takes precedence.
 (() => {
@@ -26,7 +26,7 @@
   // WebKit prefixes the browser's errors with its own; extensions compare
   // against Chrome's text.
   const native = (api, fields) =>
-    runtime.sendNativeMessage("app.zephium.webext", Object.assign({ api }, fields)).catch((error) => {
+    runtime.sendNativeMessage("app.sentinel.webext", Object.assign({ api }, fields)).catch((error) => {
       throw new Error(String((error && error.message) || error).replace(/^Invalid call to runtime\.sendNativeMessage\(\)\. /, ""));
     });
 
@@ -521,7 +521,7 @@
           };
           const connect = () => {
             if (port || names().length === 0) return;
-            port = runtime.connectNative("app.zephium.events");
+            port = runtime.connectNative("app.sentinel.events");
             port.onMessage.addListener(receive);
             port.onDisconnect.addListener(() => {
               clearInterval(hello);
@@ -1438,9 +1438,9 @@
     }
   }
 
-  // Every enabled extension's action is shown in Zephium's toolbar.
+  // Every enabled extension's action is shown in Sentinel's toolbar.
   const action = !isContent && namespace("action");
-  // Zephium draws badges in its own toolbar colors; the text color an
+  // Sentinel draws badges in its own toolbar colors; the text color an
   // extension picks is kept and answered back.
   if (action && typeof action.setBadgeTextColor !== "function") {
     const colors = new Map();
@@ -1782,7 +1782,7 @@
         this.extensions = "";
         this.bufferedAmount = 0;
         this.onopen = this.onmessage = this.onerror = this.onclose = null;
-        const port = runtime.connectNative("app.zephium.socket");
+        const port = runtime.connectNative("app.sentinel.socket");
         this.#port = port;
         port.onMessage.addListener((message) => this.#receive(message));
         port.onDisconnect.addListener(() => this.#finish(1006, ""));

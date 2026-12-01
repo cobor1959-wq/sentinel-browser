@@ -135,7 +135,7 @@ test.each([507, 360])("the full description wraps above the URL at %s px", async
   const field = input.element().getBoundingClientRect();
   const save = screen.getByRole("button", { name: "Save" }).element().getBoundingClientRect();
   expect(description.textContent).toBe(
-    "Website for regular new tabs. Leave empty for Zephium’s page. Private tabs stay unchanged.",
+    "Website for regular new tabs. Leave empty for Sentinel’s page. Private tabs stay unchanged.",
   );
   expect(description.scrollWidth).toBeLessThanOrEqual(description.clientWidth);
   expect(description.scrollHeight).toBeLessThanOrEqual(description.clientHeight);

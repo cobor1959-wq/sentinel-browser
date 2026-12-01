@@ -1,7 +1,7 @@
 //! Provider-neutral model calls for the lead agent and its helpers.
 //!
 //! One request shape for every provider (OpenAI Responses, Anthropic
-//! Messages, Gemini, OpenAI-compatible chat, Zephium Cloud). Transports live in
+//! Messages, Gemini, OpenAI-compatible chat, Sentinel Cloud). Transports live in
 //! `zephium-agentic`; the loop in `zephium-app` sees only these types. Text
 //! fields carry model, page and person text, so `Debug` never prints them.
 
@@ -28,7 +28,7 @@ pub enum WorkModelProvider {
     Cerebras,
     /// Any OpenAI-compatible chat endpoint the person configured.
     Compatible,
-    /// Zephium Cloud: the upstream's native body, our base URL and bearer.
+    /// Sentinel Cloud: the upstream's native body, our base URL and bearer.
     Cloud,
 }
 
@@ -242,7 +242,7 @@ pub enum WorkModelError {
     /// One request is larger than the provider plan allows per minute, so
     /// waiting cannot help.
     PlanLimit,
-    /// Zephium Cloud's own refusal. `retry_after_ms` is the server's word on
+    /// Sentinel Cloud's own refusal. `retry_after_ms` is the server's word on
     /// when to ask again, never a guess.
     Hosted {
         refusal: HostedRefusal,
@@ -250,7 +250,7 @@ pub enum WorkModelError {
     },
 }
 
-/// Why Zephium Cloud refused, by its stable error codes. None of these is
+/// Why Sentinel Cloud refused, by its stable error codes. None of these is
 /// retried on its own: each needs the person, or the clock.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum HostedRefusal {

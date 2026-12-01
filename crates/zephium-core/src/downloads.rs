@@ -856,7 +856,7 @@ mod tests {
             "setup.exe",
             "Setup.EXE",
             "installer.msi",
-            "Zephium.dmg",
+            "Sentinel.dmg",
             "tool.pkg",
             "run.bat",
             "run.cmd",

@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::runtime::Shared;
 use crate::{api, data, error, idle, json, notifications, offscreen, privacy, LogLevel};
 
-pub(crate) const APPLICATION: &str = "app.zephium.webext";
+pub(crate) const APPLICATION: &str = "app.sentinel.webext";
 
 pub(crate) fn handle(
     shared: &Rc<Shared>,

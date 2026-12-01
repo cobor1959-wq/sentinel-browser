@@ -1,4 +1,4 @@
-//! Models for the lead agent: the catalog (built in, or Zephium Cloud's when
+//! Models for the lead agent: the catalog (built in, or Sentinel Cloud's when
 //! signed in), the person's keys, per-profile choices per role, and
 //! [`resolve`], which hands the runtime a ready client.
 //!
@@ -83,7 +83,7 @@ pub enum WorkCallSource {
     },
 }
 
-/// A signed-in Zephium Cloud session, installed by the sign-in flow.
+/// A signed-in Sentinel Cloud session, installed by the sign-in flow.
 pub trait WorkCloudSession: Send + Sync {
     /// Whether a session is active now.
     fn signed_in(&self) -> bool;

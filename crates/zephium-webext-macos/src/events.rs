@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use crate::runtime::Shared;
 use crate::{json, LogLevel};
 
-pub(crate) const APPLICATION: &str = "app.zephium.events";
+pub(crate) const APPLICATION: &str = "app.sentinel.events";
 
 const MAX_QUEUED: usize = 64;
 const MAX_EVENT_NAMES: usize = 64;

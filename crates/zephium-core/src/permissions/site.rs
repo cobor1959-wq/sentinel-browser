@@ -20,10 +20,10 @@ pub enum SitePermissionKind {
     LocalFonts,
     AutomaticDownloads,
     Popups,
-    /// Whether the site may save files at all; Zephium's own on both.
+    /// Whether the site may save files at all; Sentinel's own on both.
     Downloads,
     /// A kind of application link the site may open without asking, named
-    /// by the entry's scheme; Zephium's own on both.
+    /// by the entry's scheme; Sentinel's own on both.
     AppLinks,
 }
 

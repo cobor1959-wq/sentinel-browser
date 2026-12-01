@@ -1,6 +1,6 @@
 //! The built-in model list: a short, curated set of current models per
 //! provider, lead and small, checked against each provider's own model and
-//! pricing pages (and OpenRouter's catalog) on 2026-09-30; and the Zephium
+//! pricing pages (and OpenRouter's catalog) on 2026-09-30; and the Sentinel
 //! Cloud catalog parser, whose list replaces this one when signed in.
 
 use serde_json::Value;

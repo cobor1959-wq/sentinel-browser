@@ -155,7 +155,7 @@ pub(crate) const MODEL_REPORTED_SERVICE_TIER: &str = "model-reported";
 /// Explicit immutable reasoning effort selected for one model call.
 ///
 /// Provider defaults are deliberately forbidden: changing a provider-side
-/// default must not silently change Zephium's execution or cost identity.
+/// default must not silently change Sentinel's execution or cost identity.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum AgentProviderReasoningEffort {
     /// Disable model reasoning where the selected model supports it.

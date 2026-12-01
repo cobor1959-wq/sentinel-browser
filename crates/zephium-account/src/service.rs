@@ -61,7 +61,7 @@ pub struct View {
     pub server: String,
     pub custom_server: bool,
     pub config: Option<ClientConfig>,
-    /// The server asks for a newer Zephium than this one.
+    /// The server asks for a newer Sentinel than this one.
     pub update_required: bool,
     pub signed_in: bool,
     /// The address a code was sent to, while waiting for it.
@@ -1297,7 +1297,7 @@ impl Service {
         Ok(())
     }
 
-    /// Points the app at another account server, or back at Zephium's with
+    /// Points the app at another account server, or back at Sentinel's with
     /// `None`. Each server keeps its own session in the vault, so switching
     /// back finds it again; nothing is sent to either server.
     pub async fn set_server(&self, server: Option<&str>) -> Result<(), AccountError> {

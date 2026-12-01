@@ -1410,13 +1410,13 @@ async function finish() {
   editableCombobox.attributes.type = "text";
 
   document._hit = textInput;
-  const textFill = JSON.parse(await runtime.invoke(fillRequest(textNode, "Zephium fixed text", 8)));
+  const textFill = JSON.parse(await runtime.invoke(fillRequest(textNode, "Sentinel fixed text", 8)));
   assert(
     textFill.a === 8 && textFill.b === "fixed_semantic_recipe" && textFill.r === "form" &&
-      textInput._value === "Zephium fixed text",
+      textInput._value === "Sentinel fixed text",
     "captured native text-input fill failed"
   );
-  assertInputEvent(textInput, "Zephium fixed text");
+  assertInputEvent(textInput, "Sentinel fixed text");
 
   document._hit = searchInput;
   const searchFill = JSON.parse(await runtime.invoke(fillRequest(searchNode, "", 9)));
@@ -1428,7 +1428,7 @@ async function finish() {
   assertInputEvent(searchInput, "");
 
   document._hit = textarea;
-  const textareaValue = "  Zephium  fixed textarea\nline two  ";
+  const textareaValue = "  Sentinel  fixed textarea\nline two  ";
   const textareaFill = JSON.parse(await runtime.invoke(fillRequest(textareaNode, textareaValue, 10)));
   assert(
     textareaFill.a === 10 && textareaFill.b === "fixed_semantic_recipe" &&

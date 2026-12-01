@@ -56,7 +56,7 @@ pub enum PageAssistAvailabilityV1 {
     NotWeb,
     /// Banks, payments, health and government sites are never read.
     Sensitive,
-    /// No model is set up: no Zephium account and no key.
+    /// No model is set up: no Sentinel account and no key.
     NoModel,
     /// The page is still loading; ask again when it settles.
     Loading,
@@ -74,7 +74,7 @@ pub struct PageAssistModelV1 {
     pub id: String,
     /// Display name, such as GPT-6 Luna.
     pub name: String,
-    /// Zephium AI (credits) rather than the person's own key.
+    /// Sentinel AI (credits) rather than the person's own key.
     pub hosted: bool,
     /// The effort it runs at, such as "high"; null when it has none.
     pub effort: Option<String>,
@@ -341,7 +341,7 @@ pub enum PageAssistBringKindV1 {
 #[serde(deny_unknown_fields)]
 pub struct PageAssistBringV1 {
     pub kind: PageAssistBringKindV1,
-    /// Such as "Set up status.zephium.app", "zephium-browser/Zephium" or
+    /// Such as "Set up status.zephium.app", "zephium-browser/Sentinel" or
     /// "~/Dev/zephium-infra".
     pub label: String,
     /// The quiet word on the right, such as "This week", "Open tab",
@@ -427,7 +427,7 @@ pub enum PageAssistBlockV1 {
 #[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq, Type)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PageAssistCostV1 {
-    /// Zephium AI. `credits` is a decimal string such as "0.3"; null while
+    /// Sentinel AI. `credits` is a decimal string such as "0.3"; null while
     /// the charge is being confirmed.
     Hosted {
         model: String,

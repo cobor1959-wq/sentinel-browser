@@ -79,7 +79,7 @@ impl SseFramer {
         let line = std::mem::take(&mut self.line);
         let line = std::str::from_utf8(&line).map_err(|_| WorkModelError::Protocol)?;
         if let Some(comment) = line.strip_prefix(':') {
-            // Zephium Cloud's accounting comment; never a provider event.
+            // Sentinel Cloud's accounting comment; never a provider event.
             if comment.trim_start().starts_with("zephium") && line.len() <= MAX_TRAILER_BYTES {
                 self.trailer = Some(line.to_owned());
             }

@@ -28,7 +28,7 @@ pub(crate) enum PresentationState {
     Failed,
 }
 
-const CLIP_PROPERTY: windows_core::PCWSTR = windows_core::w!("ZephiumWorkObservationClipOwner");
+const CLIP_PROPERTY: windows_core::PCWSTR = windows_core::w!("SentinelWorkObservationClipOwner");
 
 /// A window region controls native exposure independently of controller
 /// visibility. Keep the renderer and its fixed viewport alive for fresh

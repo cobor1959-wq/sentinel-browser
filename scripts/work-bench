@@ -31,7 +31,7 @@ SCHEMA = 2
 SETUP_ENV = ("ZEPHIUM_PROBE_PAGE_MODEL", "ZEPHIUM_PROBE_SEARCH_ENGINE",
              "ZEPHIUM_PROBE_WORK_MEMORY", "ZEPHIUM_PROBE_WORK_MEMORY_CLEAR",
              "ZEPHIUM_PROBE_PROFILE", "ZEPHIUM_PROBE_SEEDED_PROFILE")
-IDENTIFIER = "app.zephium.work-integration.probe"
+IDENTIFIER = "app.sentinel.work-integration.probe"
 
 # name -> (probe arguments, run by default, what it does)
 SCENARIOS = {
@@ -47,7 +47,7 @@ SCENARIOS = {
     "day": (["--loopback-site", "apps"], True, "plan the day against loopback Slack, Gmail, Calendar apps (scripted lead)"),
     "pricing": (["--live-lead", "pricing"], False, "how Linear, Height and Plane price"),
     "exam": (["--live-lead", "exam"], False, "prepare for an algorithms final (MIT 6.006)"),
-    "tasks": (["--live-lead", "day"], False, "plan the day from seeded Zephium tasks (real lead)"),
+    "tasks": (["--live-lead", "day"], False, "plan the day from seeded Sentinel tasks (real lead)"),
     "save": (["--live-lead", "save"], False, "save an answer in a folder the run asks for as it works"),
     "best": (["--live-lead", "best"], False, "an open request: one finished piece of real work"),
 }

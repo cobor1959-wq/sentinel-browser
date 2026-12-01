@@ -8,15 +8,15 @@
 //! Interim limits, recorded in every task's audit record and in
 //! `docs/sentinel/milestone-1.md`: the agent runs on a thread inside the app
 //! (`in-process-not-isolated`) until the per-agent VM helper lands, and the
-//! page text comes from Zephium's existing page reader on the user's tab
+//! page text comes from Sentinel's existing page reader on the user's tab
 //! rather than from a separate agent profile.
 use super::*;
 use sentinel_agent_protocol::{AgentKind, DataClass};
 use sentinel_audit_log::{Actor, AuditLog, SandboxInfo};
 use sentinel_model_gateway::{GatewaySettings, ModelGateway, ReqwestTransport, SecretStore};
-use sentinel_permission_broker::runtime::{RunningSandbox, Sandbox, SandboxError, run_agent};
+use sentinel_permission_broker::runtime::{run_agent, RunningSandbox, Sandbox, SandboxError};
 use sentinel_permission_broker::{
-    AgentId, Broker, PageError, PageSource, PageText, Policy, TaskSpec, TaskStatus, base_policy,
+    base_policy, AgentId, Broker, PageError, PageSource, PageText, Policy, TaskSpec, TaskStatus,
 };
 use std::sync::{Arc, Mutex, OnceLock};
 use zephium_core::ports::store::Store as _;
@@ -174,7 +174,7 @@ impl SecretStore for NoCloudKeys {
     }
 }
 
-/// Page text from Zephium's page reader. The broker passes the host's tab
+/// Page text from Sentinel's page reader. The broker passes the host's tab
 /// id from the task, never anything the agent sent.
 struct DesktopPages {
     engine: Arc<zephium_engine::WebviewEngine>,

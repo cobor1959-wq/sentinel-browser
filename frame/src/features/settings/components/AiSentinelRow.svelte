@@ -3,7 +3,7 @@
   import { accountSession as session, planName } from "$domain/account";
   import * as m from "$shared/i18n/messages";
   import Button from "$shared/ui/Button";
-  import ZephiumTile from "$shared/ui/ZephiumTile";
+  import SentinelTile from "$shared/ui/SentinelTile";
   import SettingsGroup from "$shared/ui/SettingsGroup";
   import * as settings from "../lib/settings-state.svelte";
 
@@ -32,7 +32,7 @@
 
 {#if offered}<SettingsGroup title={m.ai_cloud_group()}>
     <div class="zephium-row">
-      <ZephiumTile size={32} />
+      <SentinelTile size={32} />
       <div class="copy">
         <h3>{m.ai_cloud_title()}</h3>
         <p>{detail}</p>

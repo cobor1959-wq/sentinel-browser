@@ -1,5 +1,5 @@
-//! `chrome.privacy` for the settings Zephium actually has. Password managers
-//! turn the browser's own password filling off through it. Settings Zephium
+//! `chrome.privacy` for the settings Sentinel actually has. Password managers
+//! turn the browser's own password filling off through it. Settings Sentinel
 //! has no counterpart for answer as not controllable, as Chrome does when a
 //! policy holds them.
 
@@ -64,7 +64,7 @@ pub(crate) fn get(shared: &Shared, extension: &str, message: &Value) -> Result<V
 pub(crate) fn set(shared: &Rc<Shared>, extension: &str, message: &Value) -> Result<Value, String> {
     let setting = setting_of(message)?;
     if default_of(&setting).is_none() {
-        return Err("Zephium doesn't let extensions change this setting.".into());
+        return Err("Sentinel doesn't let extensions change this setting.".into());
     }
     let value = message
         .get("value")
@@ -162,7 +162,7 @@ fn defaults_key(shared: &Shared) -> Retained<NSString> {
     let store = unsafe { shared.store.identifier() }
         .map(|id| id.UUIDString().to_string())
         .unwrap_or_else(|| "default".to_owned());
-    NSString::from_str(&format!("ZephiumExtensionPrivacy.{store}"))
+    NSString::from_str(&format!("SentinelExtensionPrivacy.{store}"))
 }
 
 fn saved(shared: &Shared) -> Map<String, Value> {

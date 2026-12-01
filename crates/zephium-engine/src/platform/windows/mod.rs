@@ -343,7 +343,7 @@ fn configure_with_credential_denied(
 
     // HTTP authentication and client-certificate selection have independent
     // native default dialogs; PermissionRequested and script-dialog settings
-    // do not cover them. Until Zephium has an origin-labelled broker, cancel
+    // do not cover them. Until Sentinel has an origin-labelled broker, cancel
     // both surfaces and mark certificate requests handled so WebView2 cannot
     // fall back to ambient OS credentials/UI.
     let basic_credential_denied = credential_denied.clone();

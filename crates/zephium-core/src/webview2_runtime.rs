@@ -19,7 +19,7 @@ use winreg::RegKey;
 
 use crate::ids::ProfileId;
 
-const REGISTRY_PARENT: &str = r"Software\Zephium";
+const REGISTRY_PARENT: &str = r"Software\Sentinel";
 const LEASE_FILE: &str = ".zephium-lifecycle.lock";
 const GENERATION_MARKER: &str = ".zephium-webview2-generation-v1";
 const MARKER_PREFIX: &str = "zephium-webview2-runtime-generation-v1\n";
@@ -68,7 +68,7 @@ pub struct RuntimeGeneration {
     generation: String,
     kind: RuntimeGenerationKind,
     report: GenerationReport,
-    // Deny all sharing modes. This independently prevents two Zephium parent
+    // Deny all sharing modes. This independently prevents two Sentinel parent
     // processes from classifying/removing one root concurrently while the
     // outer single-instance plugin is still settling.
     _lease: File,
@@ -114,7 +114,7 @@ pub struct GenerationReport {
     /// A recorded browser could not be checked, so its data stays.
     pub kept_unchecked: Vec<String>,
     /// Leftovers this launch could not clear: over a startup budget, kept
-    /// for a reboot, or not Zephium's to judge. The launch went ahead and
+    /// for a reboot, or not Sentinel's to judge. The launch went ahead and
     /// this says why.
     pub overdue: Option<String>,
 }
@@ -314,7 +314,7 @@ fn measure_tree(root: &Path, usage: &mut QuarantineUsage, budgeted: bool) -> io:
 
 fn remediation_error(reason: &str) -> io::Error {
     io::Error::other(format!(
-        "{reason}. Fully restart Windows and start Zephium again so prior-boot WebView2 generations can be reclaimed. If this persists, keep Zephium closed and move the affected runtime directory aside for manual recovery"
+        "{reason}. Fully restart Windows and start Sentinel again so prior-boot WebView2 generations can be reclaimed. If this persists, keep Sentinel closed and move the affected runtime directory aside for manual recovery"
     ))
 }
 
@@ -471,7 +471,7 @@ fn maintain_generation(
         usage.generations = usage.generations.saturating_add(1);
         note_overdue(
             report,
-            "a runtime folder holds data Zephium does not recognise",
+            "a runtime folder holds data Sentinel does not recognise",
         );
         return measure_tree(path, usage, true);
     };
@@ -480,17 +480,17 @@ fn maintain_generation(
             usage.generations = usage.generations.saturating_add(1);
             note_overdue(
                 report,
-                "a runtime generation's marker is not one Zephium wrote",
+                "a runtime generation's marker is not one Sentinel wrote",
             );
             measure_tree(path, usage, true)
         }
         MarkerStatus::Missing => {
             // Migrate a bounded direct generation created by pre-provenance
-            // Zephium into the safe baseline. It is marked current-boot and
+            // Sentinel into the safe baseline. It is marked current-boot and
             // cannot be reclaimed until a later reboot, so an old child still
             // terminating during this launch remains protected.
             usage.generations = usage.generations.saturating_add(1);
-            note_overdue(report, "data from an older Zephium waits for a reboot");
+            note_overdue(report, "data from an older Sentinel waits for a reboot");
             usage.same_boot_generations = usage.same_boot_generations.saturating_add(1);
             measure_tree(path, usage, true)?;
             ensure_current_boot(boot, generation)?;
@@ -563,7 +563,7 @@ enum SameBootReclaim {
 /// processes gone. Its own record now proves it: every browser it expected
 /// was recorded, and every recorded process has exited or is an orphan this
 /// launch may end. The caller holds the root's exclusive lease, so no other
-/// Zephium instance can own any process recorded here. A record that is
+/// Sentinel instance can own any process recorded here. A record that is
 /// incomplete, invalidated, or names a process that cannot be checked proves
 /// nothing. A whole record with nothing pending and no browser clears a
 /// generation holding no browsing data; a generation without a whole,
@@ -649,7 +649,7 @@ fn keep_unchecked(report: &mut GenerationReport, generation: &str, reason: &str)
 fn note_overdue(report: &mut GenerationReport, reason: &str) {
     report
         .overdue
-        .get_or_insert_with(|| format!("{reason}. Zephium started anyway"));
+        .get_or_insert_with(|| format!("{reason}. Sentinel started anyway"));
 }
 
 fn forget_current_boot(boot: &RegKey, generation: &str) -> io::Result<()> {

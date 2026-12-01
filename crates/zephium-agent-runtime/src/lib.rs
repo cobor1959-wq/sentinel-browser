@@ -1,4 +1,4 @@
-//! Platform-independent execution ownership for Zephium browser agents.
+//! Platform-independent execution ownership for Sentinel browser agents.
 //!
 //! This crate deliberately owns neither a browser implementation nor a
 //! provider. It provides the small imperative shell which later orchestration

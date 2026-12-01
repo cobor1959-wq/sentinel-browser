@@ -1,4 +1,4 @@
-//! The Chrome Web Store's in-page "Add to Zephium" button on WebKit.
+//! The Chrome Web Store's in-page "Add to Sentinel" button on WebKit.
 //!
 //! Its script runs in a content world of its own: the page can neither reach
 //! the button nor post to the handler, which exists only in that world.
@@ -39,7 +39,7 @@ struct HandlerIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumStoreButtonHandler"]
+    #[name = "SentinelStoreButtonHandler"]
     #[ivars = HandlerIvars]
     struct Handler;
 

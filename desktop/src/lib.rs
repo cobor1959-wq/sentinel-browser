@@ -108,8 +108,6 @@ mod notes;
 mod onboarding_host;
 mod overlay;
 mod page_assist;
-#[cfg_attr(not(target_os = "macos"), path = "sentinel_unavailable.rs")]
-mod sentinel;
 mod page_source;
 #[cfg(target_os = "macos")]
 mod panel;
@@ -125,6 +123,8 @@ mod relaunch;
 mod renderer_recovery;
 mod resource_close;
 mod search_providers;
+#[cfg_attr(not(target_os = "macos"), path = "sentinel_unavailable.rs")]
+mod sentinel;
 mod spaces;
 mod startup_alert;
 mod startup_recovery;
@@ -1465,8 +1465,8 @@ fn offer_startup_recovery(
     #[cfg(target_os = "windows")] environments: Arc<AtomicU8>,
 ) {
     use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
-    app.dialog().message("Zephium did not finish starting on recent attempts. You can open it without restoring tabs. Your saved session will be preserved in a recovery file, and unsent Work drafts will remain available.")
-        .title("Recover Zephium startup")
+    app.dialog().message("Sentinel did not finish starting on recent attempts. You can open it without restoring tabs. Your saved session will be preserved in a recovery file, and unsent Work drafts will remain available.")
+        .title("Recover Sentinel startup")
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom("Open without restored tabs".into(), "Close".into()))
         .show(move |accepted| {
@@ -1552,7 +1552,7 @@ fn request_classified_startup_failure(
     detail: &str,
 ) {
     write_diagnostic(format_args!(
-        "startup: failed to initialize Zephium: {cause}"
+        "startup: failed to initialize Sentinel: {cause}"
     ));
     startup_alert::show_then(app, problem, detail, request_orderly_terminal_failure);
 }
@@ -1657,7 +1657,7 @@ fn request_pre_shell_startup_failure_with_store(
     store: Arc<SqliteStore>,
 ) {
     write_diagnostic(format_args!(
-        "startup: failed to initialize Zephium: {error}"
+        "startup: failed to initialize Sentinel: {error}"
     ));
     let store_owner = app
         .try_state::<StartupStore>()
@@ -1685,7 +1685,7 @@ fn request_pre_shell_startup_failure_with_blocker(
     blocker: Arc<ManagedBlocker>,
 ) {
     write_diagnostic(format_args!(
-        "startup: failed to initialize Zephium: {error}"
+        "startup: failed to initialize Sentinel: {error}"
     ));
     let engine_owner = app
         .try_state::<StartupEngine>()
@@ -3322,7 +3322,7 @@ fn tabs_navigate(
     })
 }
 
-/// Shows the folder with Zephium's local log and crash report.
+/// Shows the folder with Sentinel's local log and crash report.
 #[tauri::command]
 #[specta::specta]
 fn diagnostics_show_logs(caller: WebviewWindow) -> bool {
@@ -6481,7 +6481,7 @@ fn build_quit_menu_item(
 ) -> tauri::Result<tauri::menu::MenuItem<tauri::Wry>> {
     // Native terminate: bypasses Tauri's ExitRequested path on macOS.
     // An ordinary menu event reaches the existing draft/store shutdown barrier.
-    tauri::menu::MenuItemBuilder::with_id("browser.quit", menu_text::label("Quit Zephium"))
+    tauri::menu::MenuItemBuilder::with_id("browser.quit", menu_text::label("Quit Sentinel"))
         .accelerator("CmdOrCtrl+Q")
         .build(handle)
 }
@@ -6504,9 +6504,9 @@ fn build_menu(
 
     // About is Settings' About page: the system panel cannot open links in a tab.
     let about =
-        tauri::menu::MenuItemBuilder::with_id(help::ABOUT, menu_text::label("About Zephium"))
+        tauri::menu::MenuItemBuilder::with_id(help::ABOUT, menu_text::label("About Sentinel"))
             .build(handle)?;
-    let app_menu = SubmenuBuilder::new(handle, menu_text::label("Zephium"))
+    let app_menu = SubmenuBuilder::new(handle, menu_text::label("Sentinel"))
         .item(&about)
         .separator()
         .item(&item("browser.settings")?)
@@ -6515,7 +6515,7 @@ fn build_menu(
     let app_menu = app_menu
         .services_with_text(menu_text::label("Services"))
         .separator()
-        .hide_with_text(menu_text::label("Hide Zephium"))
+        .hide_with_text(menu_text::label("Hide Sentinel"))
         .hide_others_with_text(menu_text::label("Hide Others"))
         .show_all_with_text(menu_text::label("Show All"))
         .separator();
@@ -8331,7 +8331,7 @@ fn finish_browser_setup(
                     .map_err(|error| std::io::Error::other(error.to_string()))?,
             ),
         )
-        .title("Zephium")
+        .title("Sentinel")
         .incognito(true)
         .devtools(cfg!(debug_assertions))
         .general_autofill_enabled(false)
@@ -8551,7 +8551,7 @@ fn finish_browser_setup(
 pub fn run() {
     if cfg!(all(unix, not(target_os = "macos"))) {
         diagnostic!(
-            "Zephium isn't available on Linux yet. We're working on it; follow https://zephium.app for news."
+            "Sentinel isn't available on Linux yet. We're working on it; follow https://zephium.app for news."
         );
         std::process::exit(1);
     }
@@ -8567,7 +8567,7 @@ pub fn run() {
             .config()
             .product_name
             .as_deref()
-            .unwrap_or("Zephium"),
+            .unwrap_or("Sentinel"),
     );
     // A launch that stops before setup has nowhere else to say why.
     #[cfg(all(target_os = "windows", not(feature = "webext-qa")))]
@@ -8878,7 +8878,7 @@ pub fn run() {
         })
         .build(context)
         .unwrap_or_else(|error| {
-            diagnostic!("startup: failed to build Zephium: {error}");
+            diagnostic!("startup: failed to build Sentinel: {error}");
             #[cfg(not(target_os = "linux"))]
             {
                 let error = error.to_string();
@@ -10584,7 +10584,7 @@ mod tests {
             config
                 .get("productName")
                 .and_then(serde_json::Value::as_str),
-            Some("app.zephium")
+            Some("app.sentinel")
         );
         for pointer in [
             "/bundle/linux/deb/desktopTemplate",
@@ -10597,8 +10597,8 @@ mod tests {
         }
         let template = include_str!("../linux/zephium.desktop.hbs");
         for exact in [
-            "Name=Zephium",
-            "StartupWMClass=app.zephium",
+            "Name=Sentinel",
+            "StartupWMClass=app.sentinel",
             "Exec={{exec}} %U",
             "Icon={{icon}}",
         ] {
@@ -11232,13 +11232,13 @@ mod tests {
         assert!(plist.contains("<key>NSCameraUsageDescription</key>"));
         assert!(plist.contains("<key>NSMicrophoneUsageDescription</key>"));
         assert!(
-            plist.contains("Zephium uses the camera only when you allow a website to access it.")
+            plist.contains("Sentinel uses the camera only when you allow a website to access it.")
         );
         assert!(plist.contains(
-            "Zephium uses the microphone while you dictate in Work, and for a website only when you allow it."
+            "Sentinel uses the microphone while you dictate in Work, and for a website only when you allow it."
         ));
         assert!(plist.contains("<key>NSSpeechRecognitionUsageDescription</key>"));
-        assert!(plist.contains("Zephium turns what you dictate in Work into text on this Mac."));
+        assert!(plist.contains("Sentinel turns what you dictate in Work into text on this Mac."));
         for key in [
             "NSLocationUsageDescription",
             "NSLocationWhenInUseUsageDescription",

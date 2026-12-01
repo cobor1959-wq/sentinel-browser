@@ -981,7 +981,7 @@ mod tests {
     fn arguments_are_exact_and_bounded() {
         let arguments = parse_arguments(&[
             "--bundle-id".into(),
-            "app.zephium.extensions-staging".into(),
+            "app.sentinel.extensions-staging".into(),
             "--duration-seconds".into(),
             "10".into(),
             "--interval-millis".into(),
@@ -998,13 +998,13 @@ mod tests {
             vec!["--bundle-id".into(), "not-a-bundle".into()],
             vec![
                 "--bundle-id".into(),
-                "app.zephium.test".into(),
+                "app.sentinel.test".into(),
                 "--duration-seconds".into(),
                 "0".into(),
             ],
             vec![
                 "--bundle-id".into(),
-                "app.zephium.test".into(),
+                "app.sentinel.test".into(),
                 "--duration-seconds".into(),
                 "1".into(),
                 "--label".into(),
@@ -1026,12 +1026,12 @@ mod tests {
 
         let info = "\"pid\"=45010\n\
             \"LSApplicationCoalitionPIDsKey\"=( 45012, 45010, 45011)\n\
-            \"CFBundleIdentifier\"=\"app.zephium.test\"\n\
-            \"LSDisplayName\"=\"Zephium Test\"\n";
+            \"CFBundleIdentifier\"=\"app.sentinel.test\"\n\
+            \"LSDisplayName\"=\"Sentinel Test\"\n";
         assert_eq!(parse_integer_value(info, "pid").unwrap(), 45010);
         assert_eq!(
             parse_string_value(info, "CFBundleIdentifier", 255).unwrap(),
-            "app.zephium.test"
+            "app.sentinel.test"
         );
         assert_eq!(
             parse_coalition_pids(info).unwrap(),
@@ -1070,18 +1070,18 @@ mod tests {
 
     #[test]
     fn launchservices_parsers_read_the_macos_27_record() {
-        let info = "\"Zephium Extensions QA\" ASN:0x0-0x1183182: (in front) \n\
-            \x20   bundleID=\"app.zephium.webext-qa\"\n\
+        let info = "\"Sentinel Extensions QA\" ASN:0x0-0x1183182: (in front) \n\
+            \x20   bundleID=\"app.sentinel.webext-qa\"\n\
             \x20   bundle path=[ NULL ] \n\
             \x20   pid = 79754 !cgsConnection !signalled type=[ NULL ]  Arch=!!none \n";
         assert_eq!(
             parse_string_value(info, "CFBundleIdentifier", 255).unwrap(),
-            "app.zephium.webext-qa"
+            "app.sentinel.webext-qa"
         );
         assert_eq!(parse_integer_value(info, "pid").unwrap(), 79754);
         assert_eq!(
             parse_string_value(info, "LSDisplayName", 512).unwrap(),
-            "Zephium Extensions QA"
+            "Sentinel Extensions QA"
         );
         assert!(parse_integer_value("    pid = 79x ", "pid").is_err());
     }

@@ -869,7 +869,7 @@ impl Downloads {
         panel.setCanChooseFiles(false);
         panel.setAllowsMultipleSelection(false);
         panel.setMessage(Some(&NSString::from_str(
-            "Choose where Zephium saves downloads",
+            "Choose where Sentinel saves downloads",
         )));
         if self.stopping.get()
             || self.retired.borrow().contains(&partition.profile())

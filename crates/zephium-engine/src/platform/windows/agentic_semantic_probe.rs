@@ -197,7 +197,7 @@ fn probe_window_class() -> Option<PCWSTR> {
     static CLASS: OnceLock<Option<Vec<u16>>> = OnceLock::new();
     CLASS
         .get_or_init(|| {
-            let name = "ZephiumAgenticSemanticProbeV1"
+            let name = "SentinelAgenticSemanticProbeV1"
                 .encode_utf16()
                 .chain(std::iter::once(0))
                 .collect::<Vec<_>>();

@@ -233,7 +233,7 @@ impl StaticPolicyCatalog {
     ///
     /// Catalog admission happens before the worker can clone source strings,
     /// so an updater cannot queue oversized deep copies for every profile.
-    /// Zephium's own rules compile with every catalog, so admission keeps a
+    /// Sentinel's own rules compile with every catalog, so admission keeps a
     /// source slot, their bytes, lines and rules free for them and refuses
     /// their ID.
     pub fn new(sources: Vec<PolicySource>) -> Result<Self, CatalogError> {
@@ -322,7 +322,7 @@ pub enum CatalogError {
     /// The sources' candidate rules exceeded the compiler ceiling.
     #[error("blocker catalog has too many rules")]
     TooManyRules,
-    /// A source used the identifier reserved for Zephium's own rules.
+    /// A source used the identifier reserved for Sentinel's own rules.
     #[error("blocker catalog source uses a reserved identifier")]
     ReservedSource,
     /// One source exceeded the immutable per-source byte ceiling.

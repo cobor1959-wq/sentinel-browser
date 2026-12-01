@@ -1147,7 +1147,7 @@ pub(crate) fn attest_owned_agent_view(
         let scheduling = configuration.preferences().inactiveSchedulingPolicy();
         (configuration, extension_controller, scheduling)
     };
-    // Available since macOS 14.0, below Zephium's deployment floor. Ready
+    // Available since macOS 14.0, below Sentinel's deployment floor. Ready
     // owned pages must remain runnable without disabling background CPU limits.
     if scheduling != objc2_web_kit::WKInactiveSchedulingPolicy::Throttle {
         return Err(AgentOwnedViewConstructionError::Native);

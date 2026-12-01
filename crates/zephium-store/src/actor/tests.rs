@@ -1951,7 +1951,7 @@ fn imported_favicons_fill_free_rows_and_never_replace_held_ones() {
     );
     assert_eq!(hub.import_favicons(ProfileId::from(99), &[]), None);
 
-    // A full store takes nothing, so nothing Zephium fetched is evicted.
+    // A full store takes nothing, so nothing Sentinel fetched is evicted.
     for index in 0..1100 {
         hub.save_favicon(
             profile,

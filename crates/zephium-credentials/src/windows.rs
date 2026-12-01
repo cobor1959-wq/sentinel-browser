@@ -241,7 +241,7 @@ mod tests {
                 .as_nanos(),
             NEXT_FIXTURE.fetch_add(1, Ordering::Relaxed)
         );
-        let target = format!("app.zephium.test.{generated_id}");
+        let target = format!("app.sentinel.test.{generated_id}");
         set_windows_identity(&target).expect("isolated fixture identity");
         let _turn = crate::turn();
         assert!(

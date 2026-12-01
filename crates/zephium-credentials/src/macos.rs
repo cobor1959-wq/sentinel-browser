@@ -220,12 +220,12 @@ mod tests {
 
     #[test]
     fn only_other_identities_get_items_of_their_own() {
-        assert_eq!(account_for(Some("app.zephium")), "zephium");
-        assert_eq!(account_for(Some("app.zephium.dev")), "zephium");
+        assert_eq!(account_for(Some("app.sentinel")), "zephium");
+        assert_eq!(account_for(Some("app.sentinel.dev")), "zephium");
         assert_eq!(account_for(None), "zephium");
         assert_eq!(
-            account_for(Some("app.zephium.webext-qa")),
-            "app.zephium.webext-qa"
+            account_for(Some("app.sentinel.webext-qa")),
+            "app.sentinel.webext-qa"
         );
     }
 }

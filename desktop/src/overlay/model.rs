@@ -152,7 +152,7 @@ impl Model {
     }
     /// A launcher is transient: it goes away when focus moves to the browser
     /// or to another application. An owned native surface, such as a menu or
-    /// dialog, keeps Zephium active and does not count as leaving.
+    /// dialog, keeps Sentinel active and does not count as leaving.
     pub fn focus(
         &mut self,
         observed: FocusChange,
@@ -328,7 +328,7 @@ mod tests {
     fn owned_native_surface_does_not_dismiss_search() {
         let mut m = Model::default();
         m.search();
-        // A menu/dialog owns focus, but Zephium is still the active application.
+        // A menu/dialog owns focus, but Sentinel is still the active application.
         let observed = m.record_focus_change();
         m.focus(observed, false, false, true);
         assert!(m.snapshot().visible);

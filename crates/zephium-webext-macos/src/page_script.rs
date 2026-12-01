@@ -24,7 +24,7 @@ const ID: &str = "zephium-page-script";
 const PROGRAM: &str = "program.js";
 const MANIFEST: &str = r#"{
   "manifest_version": 3,
-  "name": "Zephium",
+  "name": "Sentinel",
   "version": "1.0",
   "host_permissions": ["<all_urls>"],
   "content_scripts": [{
@@ -274,7 +274,7 @@ mod tests {
         assert_eq!(classify_unload_error(&error), Ok(()));
         let foreign = unsafe {
             NSError::errorWithDomain_code_userInfo(
-                &NSString::from_str("app.zephium.tests.not-webkit"),
+                &NSString::from_str("app.sentinel.tests.not-webkit"),
                 WKWebExtensionContextError::NotLoaded.0,
                 None,
             )

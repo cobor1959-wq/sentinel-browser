@@ -1,5 +1,5 @@
 //! Speech to text through a provider's audio transcription endpoint: the
-//! person's own OpenAI or Groq key, or Zephium Cloud's OpenAI passthrough.
+//! person's own OpenAI or Groq key, or Sentinel Cloud's OpenAI passthrough.
 //! The audio is sent once and never retried, so a hosted take is never
 //! charged twice; nothing of it is kept or logged.
 
@@ -57,7 +57,7 @@ impl TranscriptionTarget {
         })
     }
 
-    /// Zephium Cloud's `/openai/v1/audio/transcriptions` with a hosted
+    /// Sentinel Cloud's `/openai/v1/audio/transcriptions` with a hosted
     /// catalog model, held to the model's own request limit.
     pub fn cloud(
         base: &str,

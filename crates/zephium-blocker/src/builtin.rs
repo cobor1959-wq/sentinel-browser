@@ -1,4 +1,4 @@
-//! Zephium's own filter rules, compiled after every catalog's lists where
+//! Sentinel's own filter rules, compiled after every catalog's lists where
 //! requests carry their page. They are reviewed code shipped with the app,
 //! never fetched.
 

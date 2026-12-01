@@ -536,7 +536,7 @@ fn startup_section(results: &Results) -> String {
         })
         .collect();
     format!(
-        "## Launches\n\nMean ± sd in milliseconds. `startupMs` is the browser's own report of how long it took until it was ready; the Zephium protection app also reports when its window was shown, when its bootstrap finished and when its blocker policy was ready, all from Tauri setup. `sourcesSettledMs` is when its background list download and compile had finished, and is not part of `startupMs`; the measurement starts after it, and a launch whose lists were still updating after 120 s fails.\n\n{}\n",
+        "## Launches\n\nMean ± sd in milliseconds. `startupMs` is the browser's own report of how long it took until it was ready; the Sentinel protection app also reports when its window was shown, when its bootstrap finished and when its blocker policy was ready, all from Tauri setup. `sourcesSettledMs` is when its background list download and compile had finished, and is not part of `startupMs`; the measurement starts after it, and a launch whose lists were still updating after 120 s fails.\n\n{}\n",
         table(
             &["config", "phase", "launched", "failed", "startupMs", "windowMs", "bootstrapMs", "policyReadyMs", "sourcesSettledMs"],
             &rows
@@ -787,7 +787,7 @@ fn speedometer_section(results: &Results) -> String {
         };
         let _ = writeln!(
             out,
-            "Zephium on against off: score {}, CPU {}, memory {}.\n",
+            "Sentinel on against off: score {}, CPU {}, memory {}.\n",
             percent(0),
             percent(1),
             percent(2)
@@ -966,7 +966,7 @@ mod tests {
             visits.push(visit(ZEPHIUM_OFF, site, 10.0, 100.0, 5.0));
             visits.push(visit(ZEPHIUM_ON, site, 10.0, 60.0, 1.0));
         }
-        // Zephium never cleared the wall on "b", so its few ads are not a win.
+        // Sentinel never cleared the wall on "b", so its few ads are not a win.
         visits[3] = walled(visit(ZEPHIUM_ON, "b", 10.0, 5.0, 0.0));
         let tally = Tally::new(&results(visits));
         assert!(tally.flagged.contains("b"));

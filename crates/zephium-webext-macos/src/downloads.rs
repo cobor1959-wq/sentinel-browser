@@ -1,6 +1,6 @@
 //! `chrome.downloads` over the browser's download manager: a download an
 //! extension starts goes through the same admission, destination choice and
-//! dangerous-type hold as one the page in front starts. Zephium keeps a
+//! dangerous-type hold as one the page in front starts. Sentinel keeps a
 //! download's origin, never its full address, and doesn't hand extensions
 //! file paths, so `url` is that origin and `filename` the file's name.
 

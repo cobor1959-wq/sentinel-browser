@@ -322,7 +322,7 @@ test("interactive authentication retains the complete native redirect result", a
   const redirect = chrome.identity.getRedirectURL("cb") + "?code=synthetic&state=fixture#fragment";
   let request;
   chrome.runtime.sendNativeMessage = async (application, message) => {
-    assert.equal(application, "app.zephium.webext");
+    assert.equal(application, "app.sentinel.webext");
     request = message;
     return { url: redirect };
   };
@@ -349,7 +349,7 @@ test("browser events subscribe, acknowledge and answer over one port", async () 
   const states = [];
   chrome.idle.onStateChanged.addListener((state) => states.push(state));
   await new Promise((resolve) => setTimeout(resolve, 5));
-  const port = chrome.runtime.ports.find((p) => p.application === "app.zephium.events");
+  const port = chrome.runtime.ports.find((p) => p.application === "app.sentinel.events");
   assert.ok(port, "a port opens for the first listener");
   assert.equal(port.posted[0].op, "hello");
   port.deliver({ op: "hello" });

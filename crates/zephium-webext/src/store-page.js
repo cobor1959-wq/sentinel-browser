@@ -1,4 +1,4 @@
-// Zephium's own "Add to Zephium" stands where the store's "Add to Chrome"
+// Sentinel's own "Add to Sentinel" stands where the store's "Add to Chrome"
 // does, which WebKit shows disabled and WebView2 leaves live. The store also
 // asks other browsers to switch to Chrome, in a banner over listings and a
 // dialog under the header; both are hidden. Everything is found by its

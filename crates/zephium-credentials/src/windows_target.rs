@@ -3,9 +3,9 @@
 use crate::{isolated_identity, VaultError};
 
 pub(super) const MAX_TARGET_UNITS: usize = 32767;
-const TARGET_PREFIX: &str = "app.zephium.";
+const TARGET_PREFIX: &str = "app.sentinel.";
 // Keep scoped names outside the legacy family accepted from callers.
-const BUILD_PREFIX: &str = "app.zephium-build/";
+const BUILD_PREFIX: &str = "app.sentinel-build/";
 // Leave room for the identity delimiter and the shortest enumeration filter.
 const MAX_IDENTITY_BYTES: usize =
     (MAX_TARGET_UNITS - BUILD_PREFIX.len() - TARGET_PREFIX.len() - 2) / 2;
@@ -73,8 +73,8 @@ mod tests {
 
     #[test]
     fn windows_targets_share_legacy_names_only_for_shipped_and_dev() {
-        let target = "app.zephium.account|https://api.zephium.app";
-        for identity in ["app.zephium", "app.zephium.dev"] {
+        let target = "app.sentinel.account|https://api.zephium.app";
+        for identity in ["app.sentinel", "app.sentinel.dev"] {
             let namespace = TargetNamespace::new(identity).unwrap();
             assert_eq!(namespace.wide(target, false).unwrap(), terminated(target));
         }
@@ -83,9 +83,9 @@ mod tests {
         let name = qa.wide(target, false).unwrap();
         assert_eq!(
             name,
-            terminated("app.zephium-build/7161/app.zephium.account|https://api.zephium.app")
+            terminated("app.sentinel-build/7161/app.sentinel.account|https://api.zephium.app")
         );
-        for identity in ["QA", "qa-other", "zephium", "app.zephium.work-integration"] {
+        for identity in ["QA", "qa-other", "zephium", "app.sentinel.work-integration"] {
             let other = TargetNamespace::new(identity).unwrap();
             let other_name = other.wide(target, false).unwrap();
             assert_ne!(other_name, name);
@@ -95,14 +95,14 @@ mod tests {
 
     #[test]
     fn windows_list_filters_by_identity_and_returns_logical_targets() {
-        let prefix = "app.zephium.connection.profile.server/";
+        let prefix = "app.sentinel.connection.profile.server/";
         let target = format!("{prefix}ab/manifest");
         let qa = TargetNamespace::new("qa").unwrap();
-        let shipped = TargetNamespace::new("app.zephium").unwrap();
-        let qa_name = format!("app.zephium-build/7161/{target}");
+        let shipped = TargetNamespace::new("app.sentinel").unwrap();
+        let qa_name = format!("app.sentinel-build/7161/{target}");
         assert_eq!(
             qa.wide(prefix, true).unwrap(),
-            terminated(&format!("app.zephium-build/7161/{prefix}*"))
+            terminated(&format!("app.sentinel-build/7161/{prefix}*"))
         );
         assert_eq!(
             shipped.wide(prefix, true).unwrap(),
@@ -116,8 +116,8 @@ mod tests {
         assert_eq!(shipped.listed_target(prefix, &qa_name), None);
         for name in [
             target,
-            format!("app.zephium-build/71612d6f74686572/{prefix}ab/manifest"),
-            "app.zephium-build/7161/app.zephium.connection.profile.server2/ab/manifest".into(),
+            format!("app.sentinel-build/71612d6f74686572/{prefix}ab/manifest"),
+            "app.sentinel-build/7161/app.sentinel.connection.profile.server2/ab/manifest".into(),
         ] {
             assert_eq!(qa.listed_target(prefix, &name), None);
         }
@@ -126,18 +126,18 @@ mod tests {
     #[test]
     fn windows_target_validation_prevents_wildcards_nuls_and_external_namespaces() {
         let qa = TargetNamespace::new("qa").unwrap();
-        let shipped = TargetNamespace::new("app.zephium").unwrap();
-        let scoped_name = "app.zephium-build/7161/app.zephium.account";
+        let shipped = TargetNamespace::new("app.sentinel").unwrap();
+        let scoped_name = "app.sentinel-build/7161/app.sentinel.account";
         // A physical target cannot be supplied back as a logical target.
         assert_eq!(
-            qa.wide("app.zephium.account", false).unwrap(),
+            qa.wide("app.sentinel.account", false).unwrap(),
             terminated(scoped_name)
         );
         for namespace in [qa, shipped] {
             for name in [
                 "other.application",
-                "app.zephium.a*",
-                "app.zephium.a\0b",
+                "app.sentinel.a*",
+                "app.sentinel.a\0b",
                 scoped_name,
             ] {
                 assert_eq!(namespace.wide(name, false), Err(VaultError::Invalid));
@@ -149,7 +149,7 @@ mod tests {
     #[test]
     fn windows_target_limit_includes_scope_and_enumeration_wildcard() {
         let qa = TargetNamespace::new("qa").unwrap();
-        let shipped = TargetNamespace::new("app.zephium").unwrap();
+        let shipped = TargetNamespace::new("app.sentinel").unwrap();
         let target = format!(
             "{TARGET_PREFIX}{}",
             "é".repeat(MAX_TARGET_UNITS - TARGET_PREFIX.len())
@@ -164,7 +164,7 @@ mod tests {
         );
         let target = format!(
             "{TARGET_PREFIX}{}",
-            "é".repeat(MAX_TARGET_UNITS - TARGET_PREFIX.len() - "app.zephium-build/7161/".len())
+            "é".repeat(MAX_TARGET_UNITS - TARGET_PREFIX.len() - "app.sentinel-build/7161/".len())
         );
         assert_eq!(qa.wide(&target, false).unwrap().len(), MAX_TARGET_UNITS + 1);
         assert_eq!(qa.wide(&target, true), Err(VaultError::Invalid));
@@ -172,7 +172,7 @@ mod tests {
 
     #[test]
     fn windows_rejects_missing_or_malformed_identity() {
-        for identity in ["", "app.zephium*", "app.zephium\0", "app.zephium/qa"] {
+        for identity in ["", "app.sentinel*", "app.sentinel\0", "app.sentinel/qa"] {
             assert!(matches!(
                 TargetNamespace::new(identity),
                 Err(VaultError::Invalid)

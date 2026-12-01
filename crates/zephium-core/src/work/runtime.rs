@@ -16,7 +16,7 @@ pub const MAX_LEAD_STEPS: usize = 255;
 pub const MAX_LEAD_ARTIFACTS: usize = 128;
 pub const MAX_WORK_STEP_NOTE_BYTES: usize = 512;
 /// The note of a step that was running when the app closed.
-pub const WORK_STEP_INTERRUPTED: &str = "Zephium closed during this step";
+pub const WORK_STEP_INTERRUPTED: &str = "Sentinel closed during this step";
 pub const MAX_WORK_FOLLOWUPS: usize = 3;
 pub const MAX_WORK_FOLLOWUP_BYTES: usize = 120;
 /// A work's name: at most five words in one short line.
@@ -277,7 +277,7 @@ pub enum WorkCapability {
     /// Structured handoffs from completed plan dependencies only.
     Synthesize,
     /// Read one exact page with the profile's own signed-in session. The
-    /// approving user attests the account; Zephium cannot verify it.
+    /// approving user attests the account; Sentinel cannot verify it.
     AccountRead {
         scope: WorkAccountScope,
     },
@@ -447,7 +447,7 @@ pub const MAX_WORK_PAGE_GOAL_BYTES: usize = 600;
 /// an objective of at most 8 KiB, so it leaves room for the page rules.
 pub const MAX_WORK_PAGE_VERBATIM_BYTES: usize = 3_500;
 /// One origin read with the profile's signed-in session for one request.
-/// The person's approval attests the account; Zephium never infers it.
+/// The person's approval attests the account; Sentinel never infers it.
 #[cfg_attr(feature = "ipc-types", derive(specta::Type))]
 #[derive(Clone, Debug, Serialize, Deserialize, Eq, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -1020,9 +1020,9 @@ pub mod read_note {
     pub const WORK_STORAGE: &str =
         "Work storage needs attention: too many interrupted page runs are waiting for review";
     /// An earlier page's record was never confirmed saved, so no page can
-    /// open until Zephium restarts.
+    /// open until Sentinel restarts.
     pub const STORAGE_UNCONFIRMED: &str =
-        "Work storage did not confirm an earlier page; restart Zephium to read more pages";
+        "Work storage did not confirm an earlier page; restart Sentinel to read more pages";
 
     /// A page that ended behind a bot check or waiting on the person:
     /// "state.gov asks for a human check; its page was skipped", "Airbnb
@@ -1720,21 +1720,21 @@ pub enum WorkModelFaultV1 {
     ProviderCredit,
     /// The provider plan's per-minute limit is smaller than one request.
     PlanLimit,
-    /// The account's included Zephium AI usage, and any extra, is spent.
+    /// The account's included Sentinel AI usage, and any extra, is spent.
     HostedUsage,
-    /// The chosen Zephium AI model needs another plan.
+    /// The chosen Sentinel AI model needs another plan.
     PlanRequired,
-    /// The Zephium account is under billing review.
+    /// The Sentinel account is under billing review.
     BillingReview,
-    /// The account's daily Zephium AI limit is reached.
+    /// The account's daily Sentinel AI limit is reached.
     DailyLimit,
-    /// Free Zephium AI usage is paused for now; credits and keys still work.
+    /// Free Sentinel AI usage is paused for now; credits and keys still work.
     FreeUsagePaused,
-    /// Earlier Zephium AI requests are still being confirmed.
+    /// Earlier Sentinel AI requests are still being confirmed.
     HostedBusy,
-    /// Zephium AI is paused as a spending protection.
+    /// Sentinel AI is paused as a spending protection.
     HostedPaused,
-    /// The Zephium account's session ended.
+    /// The Sentinel account's session ended.
     SignedOut,
     RateLimited,
     ProviderDown,
@@ -2058,7 +2058,7 @@ pub enum WorkInterventionKindV1 {
     Challenge,
     /// A permission or operating-system boundary needs a person.
     Permission,
-    /// The page needs an interaction Zephium cannot automate safely.
+    /// The page needs an interaction Sentinel cannot automate safely.
     UnsupportedInteraction,
     /// The effect or its verification needs the user's review.
     Review,

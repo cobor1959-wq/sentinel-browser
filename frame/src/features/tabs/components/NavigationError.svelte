@@ -91,7 +91,7 @@
   <!--
     The filter lists refused this page before anything was requested. Going
     back is the way out; opening it anyway stays quiet and lasts until quit,
-    and is offered only where Zephium's own check refused it.
+    and is offered only where Sentinel's own check refused it.
   -->
   <div
     class="failed-page"

@@ -132,7 +132,7 @@ pub struct FullscreenObserverIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumFullscreenObserver"]
+    #[name = "SentinelFullscreenObserver"]
     #[ivars = FullscreenObserverIvars]
     pub struct FullscreenObserver;
     impl FullscreenObserver {
@@ -219,7 +219,7 @@ mod tests {
 
     define_class!(
         #[unsafe(super(NSObject))]
-        #[name = "ZephiumFullscreenStateStub"]
+        #[name = "SentinelFullscreenStateStub"]
         struct PresentingStub;
         impl PresentingStub {
             #[unsafe(method(fullscreenState))]

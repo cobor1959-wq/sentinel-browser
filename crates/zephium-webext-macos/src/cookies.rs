@@ -41,7 +41,7 @@ pub(crate) struct Ivars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumWebExtCookieObserver"]
+    #[name = "SentinelWebExtCookieObserver"]
     #[ivars = Ivars]
     pub(crate) struct Observer;
 

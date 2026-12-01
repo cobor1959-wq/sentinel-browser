@@ -1,4 +1,4 @@
-//! The optional Zephium account, as the frame sees it. The bearer stays in
+//! The optional Sentinel account, as the frame sees it. The bearer stays in
 //! native code; the frame gets the account's state and closed faults only.
 use super::*;
 use zephium_account::wire::{self, Billing, PlanChange, Purchase, Receipt, SignupMode, Usage};
@@ -297,7 +297,7 @@ pub(crate) struct AccountV1 {
     /// Purchases and the billing portal are offered here.
     pub(crate) billing: Option<bool>,
     pub(crate) signup_open: Option<bool>,
-    /// The server asks for a newer Zephium than this one.
+    /// The server asks for a newer Sentinel than this one.
     pub(crate) update_required: bool,
     pub(crate) signed_in: bool,
     /// Signed in, but the Keychain or Credential Manager will not give up the
@@ -389,7 +389,7 @@ fn device_label(app: &tauri::AppHandle) -> String {
     } else {
         "Linux"
     };
-    format!("Zephium {} · {system}", app.package_info().version)
+    format!("Sentinel {} · {system}", app.package_info().version)
 }
 
 /// Creates the account service after the app store exists. A session left in
@@ -591,7 +591,7 @@ fn available() -> bool {
 fn project(view: View) -> AccountV1 {
     let config = view.config.as_ref();
     let billing = view.billing.as_ref();
-    // Until Zephium's own server has been asked, what it offers is known.
+    // Until Sentinel's own server has been asked, what it offers is known.
     let ours = (!view.custom_server).then_some(true);
     // The signed-in account's own answers outrank the public hints.
     let hosted_models = view
@@ -1116,7 +1116,7 @@ pub(crate) async fn account_revoke_session(caller: WebviewWindow, id: String) ->
     reply(result)
 }
 
-/// Points accounts at another server, or back at Zephium's with null.
+/// Points accounts at another server, or back at Sentinel's with null.
 #[tauri::command]
 #[specta::specta]
 pub(crate) async fn account_set_server(
@@ -1274,7 +1274,7 @@ pub(crate) async fn account_export(caller: WebviewWindow) -> AccountExportV1 {
     let picked = tokio::task::spawn_blocking(move || {
         app.dialog()
             .file()
-            .set_file_name("Zephium account.json")
+            .set_file_name("Sentinel account.json")
             .add_filter("JSON", &["json"])
             .blocking_save_file()
     })

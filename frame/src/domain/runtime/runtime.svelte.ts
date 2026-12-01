@@ -19,7 +19,7 @@ export const status = () => state;
 let relaunching = $state(false);
 export const pendingRelaunch = () => relaunching;
 
-/** Closes Zephium as a quit does and starts it again, when a restart is due. */
+/** Closes Sentinel as a quit does and starts it again, when a restart is due. */
 export async function relaunch(): Promise<boolean> {
   if (relaunching || !state.restart_required) return false;
   relaunching = true;

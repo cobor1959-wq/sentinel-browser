@@ -234,7 +234,7 @@ pub enum TabFailureReason {
     Insecure,
     /// The page's process ended and it could not be brought back on its own.
     Crashed,
-    /// The profile's browser engine can be trusted again only after Zephium
+    /// The profile's browser engine can be trusted again only after Sentinel
     /// restarts; every tab in it says so.
     RestartRequired,
     /// The filter lists refused the page; `blocked` says why.
@@ -423,7 +423,7 @@ pub struct PagePermissionPromptEntryView {
     /// the page still on screen. Otherwise a window-modal sheet, with the
     /// page taken off screen until it is answered.
     pub in_sidebar: bool,
-    /// The operating system refuses Zephium this capability; chrome says
+    /// The operating system refuses Sentinel this capability; chrome says
     /// where to turn it on.
     pub blocked_by_system: bool,
 }
@@ -1317,10 +1317,10 @@ pub struct MiniView {
     #[specta(type = f64)]
     pub window: u64,
     pub tab: Option<TabView>,
-    /// Where "Open in Zephium" can put the page: its profile's spaces, in
+    /// Where "Open in Sentinel" can put the page: its profile's spaces, in
     /// sidebar order.
     pub spaces: Vec<MiniSpaceView>,
-    /// The space "Open in Zephium" uses unless the person picks another.
+    /// The space "Open in Sentinel" uses unless the person picks another.
     pub space: Option<String>,
     /// The window stays above other applications' windows.
     pub pinned: bool,
@@ -1496,7 +1496,7 @@ pub enum RuntimeSecurityAdvisoryKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum RuntimeSecurityUpdateTarget {
-    Zephium,
+    Sentinel,
     OperatingSystem,
     BrowserRuntime,
 }

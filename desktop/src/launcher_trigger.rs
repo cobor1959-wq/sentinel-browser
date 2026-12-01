@@ -96,7 +96,7 @@ pub fn validate(accelerator: &str) -> Result<Shortcut, Rejection> {
     }
     // The primary modifier with a character is how every app spells its own
     // commands: ⌘⇧Z is Redo, ⌘⇧T reopens a tab. Taking one globally breaks
-    // it in every app while Zephium runs.
+    // it in every app while Sentinel runs.
     let primary = if cfg!(target_os = "macos") {
         Modifiers::SUPER
     } else {

@@ -32,7 +32,7 @@ pub struct Ivars {
 define_class!(
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumSidebarEdge"]
+    #[name = "SentinelSidebarEdge"]
     #[ivars = Ivars]
     pub struct Edge;
 

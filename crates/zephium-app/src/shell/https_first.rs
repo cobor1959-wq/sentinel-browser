@@ -1,7 +1,7 @@
 //! Pages the browser opens over plain http are tried over https first where
 //! the engine does not do it itself, as Chrome's HTTPS upgrades do. One that
 //! fails over https loads over http, and its host is not tried again until
-//! Zephium quits.
+//! Sentinel quits.
 
 use super::*;
 

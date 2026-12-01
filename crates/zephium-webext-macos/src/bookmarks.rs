@@ -1,5 +1,5 @@
-//! `chrome.bookmarks` over Zephium's one tree of folders and links. Chrome's
-//! root "0" stands above Zephium's top level; Zephium has no bookmarks bar
+//! `chrome.bookmarks` over Sentinel's one tree of folders and links. Chrome's
+//! root "0" stands above Sentinel's top level; Sentinel has no bookmarks bar
 //! or other permanent folders, so its ids are shifted past the ones Chrome
 //! reserves for them, and an extension naming one hears it doesn't exist
 //! instead of writing into an unrelated folder.
@@ -35,7 +35,7 @@ fn parent_id(parent: Option<i64>) -> String {
     parent.map_or_else(|| ROOT.to_owned(), chrome_id)
 }
 
-/// Zephium's id for a Chrome id; `Ok(None)` is the root.
+/// Sentinel's id for a Chrome id; `Ok(None)` is the root.
 fn zephium_id(id: &str) -> Result<Option<i64>, String> {
     if id == ROOT {
         return Ok(None);
@@ -426,7 +426,7 @@ mod tests {
             request("getChildren", json!({ "id": "4" })),
             Ok(BookmarkRequest::ChildEntries { parent: Some(1) })
         );
-        // "1" is Chrome's bookmarks bar, which Zephium doesn't have.
+        // "1" is Chrome's bookmarks bar, which Sentinel doesn't have.
         assert_eq!(
             request(
                 "create",

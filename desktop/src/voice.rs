@@ -8,7 +8,7 @@ use super::*;
 #[serde(rename_all = "snake_case")]
 pub(crate) enum VoiceEngineV1 {
     OnDevice,
-    Zephium,
+    Sentinel,
     OpenAi,
     Groq,
 }
@@ -65,21 +65,21 @@ pub(crate) enum VoiceFaultV1 {
     KeyRefused,
     SignedOut,
     OutOfCredit,
-    /// The chosen Zephium AI speech model needs another plan.
+    /// The chosen Sentinel AI speech model needs another plan.
     PlanRequired,
-    /// The Zephium account is under billing review.
+    /// The Sentinel account is under billing review.
     BillingReview,
-    /// The account's daily Zephium AI limit is reached.
+    /// The account's daily Sentinel AI limit is reached.
     DailyLimit,
-    /// Free Zephium AI usage is paused for now.
+    /// Free Sentinel AI usage is paused for now.
     FreeUsagePaused,
-    /// Zephium AI is paused as a spending protection.
+    /// Sentinel AI is paused as a spending protection.
     HostedPaused,
     /// The server could not read the recording.
     InvalidAudio,
     /// The server does not take the recording's encoding.
     UnsupportedAudio,
-    /// The recording is longer than Zephium AI takes.
+    /// The recording is longer than Sentinel AI takes.
     AudioTooLong,
     RateLimited,
     Offline,
@@ -207,7 +207,7 @@ mod product {
     pub(super) fn engine_v1(engine: VoiceEngine) -> VoiceEngineV1 {
         match engine {
             VoiceEngine::OnDevice => VoiceEngineV1::OnDevice,
-            VoiceEngine::Zephium => VoiceEngineV1::Zephium,
+            VoiceEngine::Sentinel => VoiceEngineV1::Sentinel,
             VoiceEngine::OpenAi => VoiceEngineV1::OpenAi,
             VoiceEngine::Groq => VoiceEngineV1::Groq,
         }
@@ -216,7 +216,7 @@ mod product {
     pub(super) fn engine_of(engine: VoiceEngineV1) -> VoiceEngine {
         match engine {
             VoiceEngineV1::OnDevice => VoiceEngine::OnDevice,
-            VoiceEngineV1::Zephium => VoiceEngine::Zephium,
+            VoiceEngineV1::Sentinel => VoiceEngine::Sentinel,
             VoiceEngineV1::OpenAi => VoiceEngine::OpenAi,
             VoiceEngineV1::Groq => VoiceEngine::Groq,
         }
@@ -225,7 +225,7 @@ mod product {
     pub(super) fn cloud_fault(engine: VoiceEngine, error: WorkModelError) -> VoiceFaultV1 {
         match error {
             WorkModelError::Unauthorized | WorkModelError::MissingKey
-                if engine == VoiceEngine::Zephium =>
+                if engine == VoiceEngine::Sentinel =>
             {
                 VoiceFaultV1::SignedOut
             }
@@ -986,7 +986,7 @@ mod tests {
         use zephium_core::work::model::{HostedRefusal, WorkModelError};
         let fault = product::cloud_fault;
         assert_eq!(
-            fault(VoiceEngine::Zephium, WorkModelError::Unauthorized),
+            fault(VoiceEngine::Sentinel, WorkModelError::Unauthorized),
             VoiceFaultV1::SignedOut
         );
         assert_eq!(
@@ -998,7 +998,7 @@ mod tests {
             VoiceFaultV1::OutOfCredit
         );
         assert_eq!(
-            fault(VoiceEngine::Zephium, WorkModelError::ContextTooLong),
+            fault(VoiceEngine::Sentinel, WorkModelError::ContextTooLong),
             VoiceFaultV1::TooLong
         );
         let hosted = |refusal| WorkModelError::Hosted {
@@ -1027,11 +1027,11 @@ mod tests {
             (HostedRefusal::AudioTooLong, VoiceFaultV1::AudioTooLong),
             (HostedRefusal::AlreadySent, VoiceFaultV1::Unavailable),
         ] {
-            assert_eq!(fault(VoiceEngine::Zephium, hosted(refusal)), expected);
+            assert_eq!(fault(VoiceEngine::Sentinel, hosted(refusal)), expected);
         }
         for engine in [
             VoiceEngineV1::OnDevice,
-            VoiceEngineV1::Zephium,
+            VoiceEngineV1::Sentinel,
             VoiceEngineV1::OpenAi,
             VoiceEngineV1::Groq,
         ] {

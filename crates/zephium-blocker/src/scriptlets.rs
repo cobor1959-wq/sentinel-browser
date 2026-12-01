@@ -24,7 +24,7 @@ mod object_query;
 
 /// The permission `trusted-*` scriptlets need and only uBO's lists grant.
 const TRUSTED: PermissionMask = PermissionMask::from_bits(1);
-/// The permission Zephium's own scriptlets need and only its built-in rules
+/// The permission Sentinel's own scriptlets need and only its built-in rules
 /// grant; those rules never hold [`TRUSTED`].
 const ZEPHIUM: PermissionMask = PermissionMask::from_bits(2);
 /// The scriptlet that marks YouTube's client for uBO's player-request edits.
@@ -214,7 +214,7 @@ fn function_text(source: &str) -> String {
     format!("{}\n{END}", body.join("\n").trim_end())
 }
 
-/// Zephium's own scriptlets, which only its built-in rules can call.
+/// Sentinel's own scriptlets, which only its built-in rules can call.
 const ZEPHIUM_SCRIPTLETS: &[Scriptlet] = &[Scriptlet {
     name: "zephium-player-marker.js",
     aliases: &[],
@@ -302,8 +302,8 @@ pub enum ScriptletTrust {
     Plain,
     /// uBlock Origin's own lists: `trusted-*` scriptlets too.
     Trusted,
-    /// Zephium's built-in rules: Zephium's scriptlets too, never `trusted-*`.
-    Zephium,
+    /// Sentinel's built-in rules: Sentinel's scriptlets too, never `trusted-*`.
+    Sentinel,
 }
 
 impl ScriptletTrust {
@@ -311,7 +311,7 @@ impl ScriptletTrust {
         match self {
             Self::Plain => PermissionMask::from_bits(0),
             Self::Trusted => TRUSTED,
-            Self::Zephium => ZEPHIUM,
+            Self::Sentinel => ZEPHIUM,
         }
     }
 }
@@ -402,7 +402,7 @@ pub(crate) fn classify(line: &str) -> Kind {
     }
 }
 
-/// Keeps in Zephium's marker rules only markers uBO's admitted edit rules
+/// Keeps in Sentinel's marker rules only markers uBO's admitted edit rules
 /// both key an edit on and strip from comment requests, on every host the
 /// marker rule runs on, and drops a marker rule left with none, so a marker
 /// uBO has renamed or scoped elsewhere is never sent. An exception that turns
@@ -413,7 +413,7 @@ pub(crate) fn keep_edited_markers(rules: &mut Vec<ScriptletRule>) -> usize {
     let mut exceptions = Vec::new();
     for rule in rules
         .iter()
-        .filter(|rule| rule.trust != ScriptletTrust::Zephium)
+        .filter(|rule| rule.trust != ScriptletTrust::Sentinel)
     {
         let Some((exception, domains, body)) = split(&rule.line) else {
             continue;
@@ -436,7 +436,7 @@ pub(crate) fn keep_edited_markers(rules: &mut Vec<ScriptletRule>) -> usize {
     }
     let mut dropped = 0;
     rules.retain_mut(|rule| {
-        if rule.trust != ScriptletTrust::Zephium {
+        if rule.trust != ScriptletTrust::Sentinel {
             return true;
         }
         let Some(mut arguments) = rule_arguments(&rule.line, PLAYER_MARKER) else {
@@ -1090,7 +1090,7 @@ mod tests {
                 )
             })
             .collect();
-        rules.push(marker_rule(ScriptletTrust::Zephium));
+        rules.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut rules), 0);
     }
 
@@ -1281,12 +1281,12 @@ mod tests {
                 .unwrap()
                 .is_some_and(|program| program.script.contains("zephiumPlayerMarker(\"channel"))
         };
-        assert!(marked(&[marker_rule(ScriptletTrust::Zephium)]));
+        assert!(marked(&[marker_rule(ScriptletTrust::Sentinel)]));
         assert!(!marked(&[marker_rule(ScriptletTrust::Trusted)]));
         assert!(!marked(&[marker_rule(ScriptletTrust::Plain)]));
         let edit = ScriptletRule {
             line: YOUTUBE_EDITS[1].to_owned(),
-            trust: ScriptletTrust::Zephium,
+            trust: ScriptletTrust::Sentinel,
         };
         assert!(build(&[edit]).unwrap().is_none());
         assert!(matches!(
@@ -1304,14 +1304,14 @@ mod tests {
         let markers = |rules: &[ScriptletRule]| -> Option<String> {
             let marker = rules
                 .iter()
-                .find(|rule| rule.trust == ScriptletTrust::Zephium)?;
+                .find(|rule| rule.trust == ScriptletTrust::Sentinel)?;
             rule_arguments(&marker.line, PLAYER_MARKER)?
                 .into_iter()
                 .nth(1)
         };
         let mut rules: Vec<ScriptletRule> =
             YOUTUBE_EDITS.iter().map(|line| trusted(line)).collect();
-        rules.push(marker_rule(ScriptletTrust::Zephium));
+        rules.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut rules), 0);
         assert_eq!(
             markers(&rules).as_deref(),
@@ -1325,7 +1325,7 @@ mod tests {
             .filter(|line| !line.contains(r#"*="yahi""#))
             .map(|line| trusted(&line.replace("|yahi", "")))
             .collect();
-        rules.push(marker_rule(ScriptletTrust::Zephium));
+        rules.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut rules), 1);
         assert_eq!(markers(&rules).as_deref(), Some("channel lactmilli inline"));
         let program = build(&rules).unwrap().unwrap();
@@ -1338,10 +1338,10 @@ mod tests {
             .iter()
             .map(|line| trusted(line))
             .collect();
-        rules.push(marker_rule(ScriptletTrust::Zephium));
+        rules.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut rules), 4);
         assert_eq!(markers(&rules), None);
-        let mut alone = vec![marker_rule(ScriptletTrust::Zephium)];
+        let mut alone = vec![marker_rule(ScriptletTrust::Sentinel)];
         assert_eq!(keep_edited_markers(&mut alone), 4);
         assert!(alone.is_empty());
 
@@ -1350,7 +1350,7 @@ mod tests {
             .iter()
             .map(|line| trusted(&line.replace("lactmilli", "lactmilli-v2")))
             .collect();
-        rules.push(marker_rule(ScriptletTrust::Zephium));
+        rules.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut rules), 1);
         assert_eq!(markers(&rules).as_deref(), Some("channel yahi inline"));
 
@@ -1372,7 +1372,7 @@ mod tests {
                 "channel lactmilli yahi inline",
                 "Channel lact-milli -yahi inline",
             ),
-            trust: ScriptletTrust::Zephium,
+            trust: ScriptletTrust::Sentinel,
         });
         assert_eq!(keep_edited_markers(&mut rules), 2);
         assert_eq!(markers(&rules).as_deref(), Some("lact-milli inline"));
@@ -1388,7 +1388,7 @@ mod tests {
                 .iter()
                 .map(|line| trusted(&line.replacen("www.youtube.com", hosts, 1)))
                 .collect();
-            rules.push(marker_rule(ScriptletTrust::Zephium));
+            rules.push(marker_rule(ScriptletTrust::Sentinel));
             assert_eq!(keep_edited_markers(&mut rules), 4, "{hosts}");
         }
         // Edits for a parent domain, or the host's entity, run on it.
@@ -1397,7 +1397,7 @@ mod tests {
                 .iter()
                 .map(|line| trusted(&line.replacen("www.youtube.com", hosts, 1)))
                 .collect();
-            rules.push(marker_rule(ScriptletTrust::Zephium));
+            rules.push(marker_rule(ScriptletTrust::Sentinel));
             assert_eq!(keep_edited_markers(&mut rules), 0, "{hosts}");
         }
         // An exception that turns the edits, or every scriptlet, off there
@@ -1412,7 +1412,7 @@ mod tests {
             let mut rules: Vec<ScriptletRule> =
                 YOUTUBE_EDITS.iter().map(|line| trusted(line)).collect();
             rules.push(rule(exception, false));
-            rules.push(marker_rule(ScriptletTrust::Zephium));
+            rules.push(marker_rule(ScriptletTrust::Sentinel));
             assert_eq!(keep_edited_markers(&mut rules), 4, "{exception}");
         }
         // Exceptions elsewhere, or that leave the marker's host out, leave
@@ -1424,7 +1424,7 @@ mod tests {
             let mut rules: Vec<ScriptletRule> =
                 YOUTUBE_EDITS.iter().map(|line| trusted(line)).collect();
             rules.push(rule(exception, false));
-            rules.push(marker_rule(ScriptletTrust::Zephium));
+            rules.push(marker_rule(ScriptletTrust::Sentinel));
             assert_eq!(keep_edited_markers(&mut rules), 0, "{exception}");
         }
         // A host the marker rule leaves out needs no edits.
@@ -1440,7 +1440,7 @@ mod tests {
             .collect();
         rules.push(ScriptletRule {
             line: MARKER.replacen("www.youtube.com", "www.youtube.com,~sub.www.youtube.com", 1),
-            trust: ScriptletTrust::Zephium,
+            trust: ScriptletTrust::Sentinel,
         });
         assert_eq!(keep_edited_markers(&mut rules), 0);
 
@@ -1452,7 +1452,7 @@ mod tests {
                 trust: ScriptletTrust::Plain,
             })
             .collect();
-        untrusted.push(marker_rule(ScriptletTrust::Zephium));
+        untrusted.push(marker_rule(ScriptletTrust::Sentinel));
         assert_eq!(keep_edited_markers(&mut untrusted), 4);
     }
 

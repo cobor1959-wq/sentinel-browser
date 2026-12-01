@@ -33,7 +33,7 @@ pub const MAX_AGENT_PROVIDER_EXACT_COUNTED_INPUT_TOKENS: u64 = 272_000;
 /// Hard ceiling for one token-class rate in micro-USD per million tokens.
 ///
 /// At this rate a single token consumes the complete hard per-run cost ceiling,
-/// so a higher rate cannot produce an admissible Zephium call.
+/// so a higher rate cannot produce an admissible Sentinel call.
 pub const MAX_AGENT_PROVIDER_RATE_MICRO_USD_PER_MILLION_TOKENS: u64 =
     MAX_AGENT_RUN_COST_MICRO_USD * 1_000_000;
 

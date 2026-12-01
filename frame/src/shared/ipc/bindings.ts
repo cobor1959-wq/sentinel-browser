@@ -195,7 +195,7 @@ export const commands = {
 	accountPlanDismiss: () => __TAURI_INVOKE<AccountReplyV1>("account_plan_dismiss"),
 	accountSessions: () => __TAURI_INVOKE<AccountSessionsV1>("account_sessions"),
 	accountRevokeSession: (id: string) => __TAURI_INVOKE<AccountReplyV1>("account_revoke_session", { id }),
-	/**  Points accounts at another server, or back at Zephium's with null. */
+	/**  Points accounts at another server, or back at Sentinel's with null. */
 	accountSetServer: (server: string | null) => __TAURI_INVOKE<AccountReplyV1>("account_set_server", { server }),
 	accountDeletionCode: () => __TAURI_INVOKE<AccountReplyV1>("account_deletion_code"),
 	accountDelete: (code: string) => __TAURI_INVOKE<AccountReplyV1>("account_delete", { code }),
@@ -301,7 +301,7 @@ export const commands = {
 	tabsContinuePastBlock: (id: string, url: string) => __TAURI_INVOKE<OperationAdmission>("tabs_continue_past_block", { id, url }),
 	/**  Leaves the page the filter lists refused. */
 	tabsLeaveBlockedPage: (id: string) => __TAURI_INVOKE<OperationAdmission>("tabs_leave_blocked_page", { id }),
-	/**  Shows the folder with Zephium's local log and crash report. */
+	/**  Shows the folder with Sentinel's local log and crash report. */
 	diagnosticsShowLogs: () => __TAURI_INVOKE<boolean>("diagnostics_show_logs"),
 	/**  The text for a bug report: version, system and the redacted recent log. */
 	diagnosticsReport: () => __TAURI_INVOKE<string | null>("diagnostics_report"),
@@ -619,7 +619,7 @@ export const commands = {
 	updateCheck: () => __TAURI_INVOKE<({ state: "unavailable" }) & { retry_reason?: never; version?: never } | ({ state: "idle" }) & { retry_reason?: never; version?: never } | ({ state: "checking" }) & { retry_reason?: never; version?: never } | ({ state: "upToDate" }) & { retry_reason?: never; version?: never } | ({ state: "downloading" }) & { retry_reason?: never; version?: never } | { state: "ready"; version: string; retry_reason?: UpdateRetryReason | null } | ({ state: "manualInstall"; version: string }) & { retry_reason?: never } | ({ state: "installing" }) & { retry_reason?: never; version?: never } | ({ state: "failed" }) & { retry_reason?: never; version?: never } | null>("update_check"),
 	/**  Installs the parked update and relaunches through the orderly shutdown. */
 	updateRelaunch: () => __TAURI_INVOKE<boolean>("update_relaunch"),
-	/**  Closes Zephium as a quit does, then starts it again. */
+	/**  Closes Sentinel as a quit does, then starts it again. */
 	appRelaunch: () => __TAURI_INVOKE<boolean>("app_relaunch"),
 	/**  What the release now running brought, when it arrived as an update. */
 	updateHighlights: () => __TAURI_INVOKE<{
@@ -656,7 +656,7 @@ export const commands = {
 	can_request: boolean,
 } | null>("default_browser_status"),
 	/**
-	 *  Asks the system to make Zephium the default browser, then reports what is
+	 *  Asks the system to make Sentinel the default browser, then reports what is
 	 *  true afterwards. On Windows the answer arrives later, from Settings; chrome
 	 *  reads the status again when the window regains focus.
 	 */
@@ -724,7 +724,7 @@ export const commands = {
 	miniReady: () => __TAURI_INVOKE<boolean>("mini_ready"),
 	miniAction: (action: MiniIntent) => __TAURI_INVOKE<OperationAdmission>("mini_action", { action }),
 	/**
-	 *  Pops the spaces "Open in Zephium" can put the page in, under the
+	 *  Pops the spaces "Open in Sentinel" can put the page in, under the
 	 *  toolbar's button at `x`, `y`.
 	 */
 	miniSpaceMenu: (x: number | null, y: number | null) => __TAURI_INVOKE<boolean>("mini_space_menu", { x, y }),
@@ -1001,7 +1001,7 @@ export type AccountV1 = {
 	/**  Purchases and the billing portal are offered here. */
 	billing: boolean | null,
 	signup_open: boolean | null,
-	/**  The server asks for a newer Zephium than this one. */
+	/**  The server asks for a newer Sentinel than this one. */
 	update_required: boolean,
 	signed_in: boolean,
 	/**
@@ -1741,7 +1741,7 @@ export type ImportKindView =
 export type ImportProblemView =
 /**  The browser holds its files locked; quitting it lets the import run. */
 "busy" | "permission" | "unreadable" | "missing" |
-/**  Zephium could not keep what was read. */
+/**  Sentinel could not keep what was read. */
 "storage";
 
 export type ImportProfileView = {
@@ -1955,11 +1955,11 @@ export type MiniView = {
 	window: number | null,
 	tab: TabView | null,
 	/**
-	 *  Where "Open in Zephium" can put the page: its profile's spaces, in
+	 *  Where "Open in Sentinel" can put the page: its profile's spaces, in
 	 *  sidebar order.
 	 */
 	spaces: MiniSpaceView[],
-	/**  The space "Open in Zephium" uses unless the person picks another. */
+	/**  The space "Open in Sentinel" uses unless the person picks another. */
 	space: string | null,
 	/**  The window stays above other applications' windows. */
 	pinned: boolean,
@@ -2171,7 +2171,7 @@ export type PageAssistAvailabilityV1 = "ready" |
 "not_web" |
 /**  Banks, payments, health and government sites are never read. */
 "sensitive" |
-/**  No model is set up: no Zephium account and no key. */
+/**  No model is set up: no Sentinel account and no key. */
 "no_model" |
 /**  The page is still loading; ask again when it settles. */
 "loading" |
@@ -2198,7 +2198,7 @@ export type PageAssistBringKindV1 = "task" | "note" | "tab" | "repository" | "fo
 export type PageAssistBringV1 = {
 	kind: PageAssistBringKindV1,
 	/**
-	 *  Such as "Set up status.zephium.app", "zephium-browser/Zephium" or
+	 *  Such as "Set up status.zephium.app", "zephium-browser/Sentinel" or
 	 *  "~/Dev/zephium-infra".
 	 */
 	label: string,
@@ -2258,7 +2258,7 @@ export type PageAssistConversationV1 = {
 /**  What a reply cost. */
 export type PageAssistCostV1 =
 /**
- *  Zephium AI. `credits` is a decimal string such as "0.3"; null while
+ *  Sentinel AI. `credits` is a decimal string such as "0.3"; null while
  *  the charge is being confirmed.
  */
 { kind: "hosted"; model: string; credits: string | null } |
@@ -2377,7 +2377,7 @@ export type PageAssistModelV1 = {
 	id: string,
 	/**  Display name, such as GPT-6 Luna. */
 	name: string,
-	/**  Zephium AI (credits) rather than the person's own key. */
+	/**  Sentinel AI (credits) rather than the person's own key. */
 	hosted: boolean,
 	/**  The effort it runs at, such as "high"; null when it has none. */
 	effort: string | null,
@@ -2556,7 +2556,7 @@ export type PagePermissionPromptEntryView = {
 	 */
 	in_sidebar: boolean,
 	/**
-	 *  The operating system refuses Zephium this capability; chrome says
+	 *  The operating system refuses Sentinel this capability; chrome says
 	 *  where to turn it on.
 	 */
 	blocked_by_system: boolean,
@@ -3392,7 +3392,7 @@ export type TabFailureReason = "offline" | "host_not_found" | "unreachable" | "t
 /**  The page's process ended and it could not be brought back on its own. */
 "crashed" |
 /**
- *  The profile's browser engine can be trusted again only after Zephium
+ *  The profile's browser engine can be trusted again only after Sentinel
  *  restarts; every tab in it says so.
  */
 "restart_required" |
@@ -3662,21 +3662,21 @@ export type VoiceFaultV1 = "microphone_denied" | "recognition_denied" | "no_micr
 "dictation_off" |
 /**  No engine can run: nothing on this device and no account or key. */
 "no_engine" | "key_refused" | "signed_out" | "out_of_credit" |
-/**  The chosen Zephium AI speech model needs another plan. */
+/**  The chosen Sentinel AI speech model needs another plan. */
 "plan_required" |
-/**  The Zephium account is under billing review. */
+/**  The Sentinel account is under billing review. */
 "billing_review" |
-/**  The account's daily Zephium AI limit is reached. */
+/**  The account's daily Sentinel AI limit is reached. */
 "daily_limit" |
-/**  Free Zephium AI usage is paused for now. */
+/**  Free Sentinel AI usage is paused for now. */
 "free_usage_paused" |
-/**  Zephium AI is paused as a spending protection. */
+/**  Sentinel AI is paused as a spending protection. */
 "hosted_paused" |
 /**  The server could not read the recording. */
 "invalid_audio" |
 /**  The server does not take the recording's encoding. */
 "unsupported_audio" |
-/**  The recording is longer than Zephium AI takes. */
+/**  The recording is longer than Sentinel AI takes. */
 "audio_too_long" | "rate_limited" | "offline" | "provider_down" | "too_long" | "busy" | "unavailable";
 
 /**
@@ -3848,13 +3848,13 @@ export type WorkAccountEffectV1_Serialize = ({ kind: "read" }) & { update?: neve
 
 /**
  *  One origin read with the profile's signed-in session for one request.
- *  The person's approval attests the account; Zephium never infers it.
+ *  The person's approval attests the account; Sentinel never infers it.
  */
 export type WorkAccountGrantV1 = WorkAccountGrantV1_Serialize | WorkAccountGrantV1_Deserialize;
 
 /**
  *  One origin read with the profile's signed-in session for one request.
- *  The person's approval attests the account; Zephium never infers it.
+ *  The person's approval attests the account; Sentinel never infers it.
  */
 export type WorkAccountGrantV1_Deserialize = {
 	/**  Exact HTTPS origin. */
@@ -3869,7 +3869,7 @@ export type WorkAccountGrantV1_Deserialize = {
 
 /**
  *  One origin read with the profile's signed-in session for one request.
- *  The person's approval attests the account; Zephium never infers it.
+ *  The person's approval attests the account; Sentinel never infers it.
  */
 export type WorkAccountGrantV1_Serialize = {
 	/**  Exact HTTPS origin. */
@@ -4401,7 +4401,7 @@ export type WorkCapability_Deserialize =
 ({ kind: "synthesize" }) & { grant?: never; max_hops?: never; model?: never; provider?: never; scope?: never; update?: never } |
 /**
  *  Read one exact page with the profile's own signed-in session. The
- *  approving user attests the account; Zephium cannot verify it.
+ *  approving user attests the account; Sentinel cannot verify it.
  */
 ({ kind: "account_read"; scope: WorkAccountScope }) & { grant?: never; max_hops?: never; model?: never; provider?: never; update?: never } |
 /**
@@ -4438,7 +4438,7 @@ export type WorkCapability_Serialize =
 ({ kind: "synthesize" }) & { grant?: never; max_hops?: never; model?: never; provider?: never; scope?: never; update?: never } |
 /**
  *  Read one exact page with the profile's own signed-in session. The
- *  approving user attests the account; Zephium cannot verify it.
+ *  approving user attests the account; Sentinel cannot verify it.
  */
 ({ kind: "account_read"; scope: WorkAccountScope }) & { grant?: never; max_hops?: never; model?: never; provider?: never; update?: never } |
 /**
@@ -5713,7 +5713,7 @@ export type WorkInterventionKindV1 =
 "challenge" |
 /**  A permission or operating-system boundary needs a person. */
 "permission" |
-/**  The page needs an interaction Zephium cannot automate safely. */
+/**  The page needs an interaction Sentinel cannot automate safely. */
 "unsupported_interaction" |
 /**  The effect or its verification needs the user's review. */
 "review" |
@@ -5870,7 +5870,7 @@ export type WorkMemoryKindV1 =
 "preference" |
 /**  "Anna is the design lead", "My manager is Tom". */
 "person" |
-/**  "Zephium ships from the work-mode-integration branch". */
+/**  "Sentinel ships from the work-mode-integration branch". */
 "project" | "fact";
 
 /**  Which memories to list: the words to look for, or one work's. */
@@ -5988,21 +5988,21 @@ export type WorkModelFaultV1 =
 "provider_credit" |
 /**  The provider plan's per-minute limit is smaller than one request. */
 "plan_limit" |
-/**  The account's included Zephium AI usage, and any extra, is spent. */
+/**  The account's included Sentinel AI usage, and any extra, is spent. */
 "hosted_usage" |
-/**  The chosen Zephium AI model needs another plan. */
+/**  The chosen Sentinel AI model needs another plan. */
 "plan_required" |
-/**  The Zephium account is under billing review. */
+/**  The Sentinel account is under billing review. */
 "billing_review" |
-/**  The account's daily Zephium AI limit is reached. */
+/**  The account's daily Sentinel AI limit is reached. */
 "daily_limit" |
-/**  Free Zephium AI usage is paused for now; credits and keys still work. */
+/**  Free Sentinel AI usage is paused for now; credits and keys still work. */
 "free_usage_paused" |
-/**  Earlier Zephium AI requests are still being confirmed. */
+/**  Earlier Sentinel AI requests are still being confirmed. */
 "hosted_busy" |
-/**  Zephium AI is paused as a spending protection. */
+/**  Sentinel AI is paused as a spending protection. */
 "hosted_paused" |
-/**  The Zephium account's session ended. */
+/**  The Sentinel account's session ended. */
 "signed_out" | "rate_limited" | "provider_down" | "unreachable" | "too_large";
 
 /**  Per million tokens, in millionths of a US dollar. */
@@ -6015,7 +6015,7 @@ export type WorkModelPrice = {
 export type WorkModelProvider = "open_ai" | "anthropic" | "google" | "deep_seek" | "open_router" | "xai" | "mistral" | "groq" | "cerebras" |
 /**  Any OpenAI-compatible chat endpoint the person configured. */
 "compatible" |
-/**  Zephium Cloud: the upstream's native body, our base URL and bearer. */
+/**  Sentinel Cloud: the upstream's native body, our base URL and bearer. */
 "cloud";
 
 export type WorkModelReasoning = "low" | "medium" | "high" | "xhigh" | "max";
@@ -7445,7 +7445,7 @@ export type WorkSiteAccessResponseV1 = {
 export type WorkSiteAccessV1 =
 /**  Work in the person's session without asking. */
 "always" |
-/**  Ask once per run, including on a site Zephium treats as sensitive. */
+/**  Ask once per run, including on a site Sentinel treats as sensitive. */
 "ask" |
 /**  Never use the person's session here; pages open privately. */
 "never";

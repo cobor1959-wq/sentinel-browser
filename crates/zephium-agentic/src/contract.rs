@@ -178,7 +178,7 @@ pub enum InputEventKind {
 pub enum FocusOwner {
     /// No focus owner was observable.
     None,
-    /// Zephium Browse/chrome retained focus.
+    /// Sentinel Browse/chrome retained focus.
     Browse,
     /// The dedicated probe host window owned focus.
     ProbeHost,

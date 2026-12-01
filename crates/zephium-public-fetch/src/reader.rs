@@ -30,8 +30,8 @@ use crate::types::{
     TimeoutPhase, Timings,
 };
 
-/// The one identity every anonymous Zephium request presents.
-pub const USER_AGENT: &str = "Zephium-Agent-Browser/0.1";
+/// The one identity every anonymous Sentinel request presents.
+pub const USER_AGENT: &str = "Sentinel-Agent-Browser/0.1";
 const ACCEPTED_CODINGS: &str = "gzip, br";
 
 pub(crate) enum Policy {

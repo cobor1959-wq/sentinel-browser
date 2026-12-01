@@ -433,7 +433,7 @@ impl Shell {
         }
     }
 
-    /// The space "Open in Zephium" uses by default: the one the main window
+    /// The space "Open in Sentinel" uses by default: the one the main window
     /// shows when it is the page's profile, else the one the window opened
     /// from.
     fn mini_target(&self, window: WindowId) -> Option<SpaceId> {

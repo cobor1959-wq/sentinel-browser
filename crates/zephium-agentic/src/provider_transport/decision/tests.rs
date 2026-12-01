@@ -2668,7 +2668,7 @@ fn cloud_endpoint_and_credentials_are_bound_independently_of_page_data() {
         assert!(cloud_endpoint(base).is_err());
     }
     let credential = AgentProviderCredential::try_new(
-        DecisionCredentialProvider::ZephiumCloud,
+        DecisionCredentialProvider::SentinelCloud,
         "fixture-secret".into(),
     )
     .unwrap();

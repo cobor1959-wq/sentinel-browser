@@ -86,7 +86,7 @@ impl fmt::Debug for SemanticActionNativeTargetId {
 /// platform policy must choose only from separately qualified routes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SemanticActionExecutionBackend {
-    /// One fixed semantic recipe in Zephium's immutable isolated runtime.
+    /// One fixed semantic recipe in Sentinel's immutable isolated runtime.
     FixedSemanticRecipe,
     /// Fixed owned-view page-world compatibility recipe for form value updates.
     ///

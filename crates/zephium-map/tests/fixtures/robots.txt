@@ -2,7 +2,7 @@ User-agent: *
 Disallow: /
 
 User-agent: Other
-User-agent: Zephium
+User-agent: Sentinel
 Disallow: /draft
 Allow: /draft/public
 Disallow: /*.pdf$
@@ -11,6 +11,6 @@ Disallow: /draft/same
 Disallow: /admin/*/edit$
 Disallow:
 
-User-agent: Zephium
+User-agent: Sentinel
 Disallow: /more
 Sitemap: https://workshop.example/index.xml # primary

@@ -541,7 +541,7 @@ pub enum ContextNativePlatform {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ContextConstructionProof {
     /// Selected macOS profile data store, no extension controller, extension,
-    /// or ordinary Zephium script principal attached; the sole user script is
+    /// or ordinary Sentinel script principal attached; the sole user script is
     /// the exact private semantic-runtime program in its dedicated world.
     MacOsOwnedSelectedProfileExtensionFree,
     /// Selected Windows profile used only after its extension inventory was

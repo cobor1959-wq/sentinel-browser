@@ -100,7 +100,7 @@ async function open(next: PageAssistStatusV1) {
   await page.viewport(400, 820);
   const onclose = vi.fn();
   const screen = await render(PanelStage, { profile: PROFILE, onclose });
-  const field = screen.getByRole("textbox", { name: "Ask Zephium…" });
+  const field = screen.getByRole("textbox", { name: "Ask Sentinel…" });
   await expect.element(field).toBeVisible();
   await expect.poll(() => native.statusCalls).toBeGreaterThan(0);
   return { screen, field, onclose };
@@ -186,7 +186,7 @@ test("while a reply works, Send is Stop, and Escape stops it before closing anyt
   native.status = status([person(1, "Summarize"), reply(2, [], { state: "working", cost: null })]);
   await page.viewport(400, 820);
   const screen = await render(PanelStage, { profile: PROFILE, onclose });
-  const field = screen.getByRole("textbox", { name: "Ask Zephium…" });
+  const field = screen.getByRole("textbox", { name: "Ask Sentinel…" });
   await expect.element(screen.getByRole("button", { name: "Stop" })).toBeVisible();
   await field.click();
   await userEvent.keyboard("{Escape}");
@@ -213,7 +213,7 @@ test("an idle empty field parks its caret, and Escape still stops a working repl
   native.status = status([person(1, "Summarize"), reply(2, [], { state: "working", cost: null })]);
   await page.viewport(400, 820);
   const screen = await render(PanelStage, { profile: PROFILE, onclose });
-  const field = screen.getByRole("textbox", { name: "Ask Zephium…" });
+  const field = screen.getByRole("textbox", { name: "Ask Sentinel…" });
   await expect.element(screen.getByRole("button", { name: "Stop" })).toBeVisible();
   await field.click();
   await expect.poll(() => field.element().dataset.caretParked, { timeout: 6000 }).toBe("");
@@ -252,7 +252,7 @@ test("+ attaches another tab of the Space alongside the page in front", async ()
   setTabs({
     tabs: [
       tab(TAB, "https://news.ycombinator.com/", "Hacker News"),
-      tab("tab-2", "https://github.com/zephium", "Zephium · GitHub"),
+      tab("tab-2", "https://github.com/zephium", "Sentinel · GitHub"),
       tab("tab-3", "about:blank", ""),
     ],
   });
@@ -262,7 +262,7 @@ test("+ attaches another tab of the Space alongside the page in front", async ()
   await expect
     .element(page.getByRole("menuitem", { name: /about:blank/u }))
     .not.toBeInTheDocument();
-  await page.getByRole("menuitem", { name: /Zephium · GitHub/u }).click();
+  await page.getByRole("menuitem", { name: /Sentinel · GitHub/u }).click();
   await expect.element(screen.getByRole("button", { name: "Remove github.com" })).toBeVisible();
   await field.fill("Compare these");
   await userEvent.keyboard("{Enter}");
@@ -423,7 +423,7 @@ test("history lists past conversations, opens one and deletes one", async () => 
   const row = screen.getByRole("button", { name: /^Pricing on the Pro plan/u });
   await expect.element(row).toBeVisible();
   await expect
-    .element(screen.getByText("Zephium keeps your 200 most recent conversations."))
+    .element(screen.getByText("Sentinel keeps your 200 most recent conversations."))
     .toBeVisible();
   await screen.getByRole("button", { name: "Delete “Pricing on the Pro plan”" }).click();
   await expect.poll(() => native.remove.mock.calls.at(-1)).toEqual([SPACE, "c0"]);

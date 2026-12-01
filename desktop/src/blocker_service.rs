@@ -208,7 +208,7 @@ mod tests {
         };
         assert!(rules.enabled());
         assert!(rules.coverage().has_blocking_entries());
-        // Zephium's own eight exceptions compile with the lists where requests
+        // Sentinel's own eight exceptions compile with the lists where requests
         // carry their page; on Windows that is the view's main document. The
         // Windows matcher drops the regex rules its regex engine cannot compile.
         // Its YouTube marker rule is a source rule the network matcher does not

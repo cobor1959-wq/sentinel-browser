@@ -67,7 +67,7 @@ fn owns_clip(window: windows::Win32::Foundation::HWND) -> bool {
     !unsafe {
         windows::Win32::UI::WindowsAndMessaging::GetPropW(
             window,
-            windows_core::w!("ZephiumWorkObservationClipOwner"),
+            windows_core::w!("SentinelWorkObservationClipOwner"),
         )
     }
     .0

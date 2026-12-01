@@ -1,4 +1,4 @@
-//! `chrome.history` over Zephium's history, which keeps one row per visit:
+//! `chrome.history` over Sentinel's history, which keeps one row per visit:
 //! an address is named by its oldest visit still kept, and a visit records
 //! no transition or typing, so each reads as a link and nothing as typed.
 

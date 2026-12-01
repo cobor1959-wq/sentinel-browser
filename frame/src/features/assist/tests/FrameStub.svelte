@@ -30,7 +30,7 @@
 
 <section class="frame">
   <header>
-    <h2>Zephium AI</h2>
+    <h2>Sentinel AI</h2>
     {#if actions}{@render actions()}{/if}
     <Menu
       label={moreLabel}

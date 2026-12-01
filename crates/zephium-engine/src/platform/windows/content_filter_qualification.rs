@@ -95,7 +95,7 @@ impl Host {
             let class = WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
                 hInstance: module.into(),
-                lpszClassName: windows_core::w!("ZephiumProtectionQualification"),
+                lpszClassName: windows_core::w!("SentinelProtectionQualification"),
                 ..Default::default()
             };
             RegisterClassW(&class);
@@ -103,7 +103,7 @@ impl Host {
                 CreateWindowExW(
                     WS_EX_TOOLWINDOW,
                     class.lpszClassName,
-                    windows_core::w!("Zephium Protection Qualification"),
+                    windows_core::w!("Sentinel Protection Qualification"),
                     WS_OVERLAPPEDWINDOW,
                     0,
                     0,

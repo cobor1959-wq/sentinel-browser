@@ -18,7 +18,7 @@ pub(crate) fn ensure_available() -> Result<(), &'static str> {
 const PROBE_TIMEOUT: Duration = Duration::from_secs(8);
 const MAX_OUTPUT_BYTES: usize = 2 * 1024 * 1024;
 
-/// The tools Zephium knows how to use, in the order Settings lists them.
+/// The tools Sentinel knows how to use, in the order Settings lists them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum Cli {
     Gh,

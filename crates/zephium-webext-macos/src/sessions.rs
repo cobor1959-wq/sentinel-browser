@@ -1,4 +1,4 @@
-//! `chrome.sessions` over the browser's recently closed tabs. Zephium
+//! `chrome.sessions` over the browser's recently closed tabs. Sentinel
 //! reopens tabs, not whole windows, and syncs no devices.
 
 use serde_json::{json, Value};

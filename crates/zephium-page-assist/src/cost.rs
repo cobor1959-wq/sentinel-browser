@@ -1,6 +1,6 @@
 //! The cost line under an answer, as decimal strings the panel shows as is.
 
-/// Zephium AI credits from charged units: hundredths below one credit, tenths
+/// Sentinel AI credits from charged units: hundredths below one credit, tenths
 /// above, rounded up so a small charge never reads as free.
 pub fn credits(charged_units: u64, units_per_credit: u64) -> Option<String> {
     if units_per_credit == 0 {

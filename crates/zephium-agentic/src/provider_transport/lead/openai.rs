@@ -104,7 +104,7 @@ pub(super) fn body(
     body.insert("input".into(), Value::Array(input));
     body.insert("stream".into(), json!(true));
     body.insert("store".into(), json!(false));
-    // OpenAI, directly or through Zephium Cloud; xAI speaks this wire without the key.
+    // OpenAI, directly or through Sentinel Cloud; xAI speaks this wire without the key.
     if matches!(
         request.model.provider,
         WorkModelProvider::OpenAi | WorkModelProvider::Cloud

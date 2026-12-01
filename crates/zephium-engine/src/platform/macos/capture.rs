@@ -36,7 +36,7 @@ pub(crate) fn sample(view: &WKWebView) -> MediaCaptureState {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumCaptureObserver"]
+    #[name = "SentinelCaptureObserver"]
     #[ivars = CaptureObserverIvars]
     pub struct CaptureObserver;
     impl CaptureObserver {

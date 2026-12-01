@@ -1638,7 +1638,7 @@ struct SemanticMessageHandlerIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumSemanticRuntimeMessageHandler"]
+    #[name = "SentinelSemanticRuntimeMessageHandler"]
     #[ivars = SemanticMessageHandlerIvars]
     struct SemanticMessageHandler;
 

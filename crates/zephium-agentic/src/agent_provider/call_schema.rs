@@ -1,6 +1,6 @@
 //! Where a tool call's arguments leave the JSON schema the model was given.
 //!
-//! Only the keywords Zephium's own browser tool schemas use are read (`$ref`
+//! Only the keywords Sentinel's own browser tool schemas use are read (`$ref`
 //! into `$defs`, `anyOf`, `type`, `enum`, `properties`, `required`,
 //! `additionalProperties`, `items`, `minItems`, `maxItems`, `minLength`,
 //! `maxLength`, `minimum`, `maximum`); any other keyword is not checked. The

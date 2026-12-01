@@ -1471,7 +1471,7 @@ fn transcript(reply: &Reply) -> String {
     };
     let mut lines: Vec<String> = prompt::history(&messages)
         .into_iter()
-        .map(|exchange| format!("Person: {}\nZephium: {}", exchange.person, exchange.reply))
+        .map(|exchange| format!("Person: {}\nSentinel: {}", exchange.person, exchange.reply))
         .collect();
     lines.push(format!(
         "Person: {}",

@@ -509,7 +509,7 @@ fn republish_for_depth(packages: &Path, package: &str, longest: usize) -> Result
 fn a_package_past_the_path_limit_is_republished_only_where_a_short_name_fits() {
     use zephium_webext::package::publication_identity;
     use zephium_webext::windows::MAX_LOADABLE_PATH;
-    let packages = Path::new(r"C:\Users\user\AppData\Roaming\app.zephium\webext\packages\ext");
+    let packages = Path::new(r"C:\Users\user\AppData\Roaming\app.sentinel\webext\packages\ext");
     let short = publication_identity("crx-a", "windows-1", "digest");
     let long = format!("pkg-{}", "0".repeat(64));
     let root_len = |name: &str| packages.join(name).to_string_lossy().encode_utf16().count();

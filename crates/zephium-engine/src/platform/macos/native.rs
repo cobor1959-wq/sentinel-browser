@@ -109,7 +109,7 @@ struct PrincipalMessageHandlerIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumPrincipalMessageHandler"]
+    #[name = "SentinelPrincipalMessageHandler"]
     #[ivars = PrincipalMessageHandlerIvars]
     struct PrincipalMessageHandler;
 

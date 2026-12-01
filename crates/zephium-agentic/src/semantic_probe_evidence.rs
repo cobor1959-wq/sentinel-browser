@@ -184,7 +184,7 @@ pub struct WindowsSemanticProbeEvidence {
     pub redirect_chain_verified: bool,
     /// Exact redirect events observed for the allowed fixed chain.
     pub redirect_chain_hops_observed: u8,
-    /// The fixed loop was refused by Zephium's own redirect ceiling.
+    /// The fixed loop was refused by Sentinel's own redirect ceiling.
     pub redirect_limit_refused: bool,
     /// Exact admitted redirect events retained before the loop refusal.
     pub redirect_limit_hops_observed: u8,

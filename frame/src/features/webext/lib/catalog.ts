@@ -45,7 +45,7 @@ import iconWappalyzer from "../icons/wappalyzer.png";
 import iconWaybackMachine from "../icons/wayback-machine.png";
 import iconZoteroConnector from "../icons/zotero-connector.png";
 
-/** Extensions verified to work well in Zephium: in daily use, and in the
+/** Extensions verified to work well in Sentinel: in daily use, and in the
  *  real-extension suite (`cargo xtask webext-suite`), which also checks the
  *  ones that act on pages really do. "Get" opens their Chrome Web Store page. */
 export type CatalogEntry = {

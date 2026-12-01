@@ -474,7 +474,7 @@ fn metadata_and_section_page_boundaries() {
         );
     }
     let p = Robots::parse(
-        "User-agent: Zephium\nDisallow: /draft\nDisallow: /café\nDisallow: /%2fprivate",
+        "User-agent: Sentinel\nDisallow: /draft\nDisallow: /café\nDisallow: /%2fprivate",
     );
     for path in ["/%64raft", "/caf%C3%A9", "/%2Fprivate"] {
         assert!(!p.allows(path));

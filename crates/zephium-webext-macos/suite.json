@@ -208,7 +208,7 @@
     "name": "Google Keep",
     "id": "lpcaedmchfhocbbapmcbpinfpgnhiddi",
     "popup": true,
-    "known": "needs a Google account sign-in (identity.getAuthToken), which Zephium doesn't have"
+    "known": "needs a Google account sign-in (identity.getAuthToken), which Sentinel doesn't have"
   },
   {
     "name": "Google Translate",

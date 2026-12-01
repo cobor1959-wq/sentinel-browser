@@ -7,7 +7,7 @@ use std::process::Command;
 
 use serde_json::Value;
 
-/// Coding agents Zephium can hand work to.
+/// Coding agents Sentinel can hand work to.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum Delegate {
     Codex,

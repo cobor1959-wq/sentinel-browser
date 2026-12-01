@@ -314,7 +314,7 @@ pub(crate) fn error(message: &str) -> Retained<NSError> {
     }
     unsafe {
         NSError::errorWithDomain_code_userInfo(
-            &NSString::from_str("app.zephium.webext"),
+            &NSString::from_str("app.sentinel.webext"),
             1,
             Some(&info),
         )
@@ -327,7 +327,7 @@ mod tests {
 
     #[test]
     fn extension_constants_resolve_on_supported_hosts_and_missing_names_do_not() {
-        assert!(webkit_string(c"WKZephiumMadeUpConstant").is_none());
+        assert!(webkit_string(c"WKSentinelMadeUpConstant").is_none());
         if !supported() {
             return;
         }

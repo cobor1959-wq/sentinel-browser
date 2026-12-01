@@ -1,4 +1,4 @@
-//! Bounded domain contracts for Zephium's browser-execution proof.
+//! Bounded domain contracts for Sentinel's browser-execution proof.
 //!
 //! The default contract deliberately contains no browser engine, native
 //! object, page script, selector, navigable page URL, profile path, provider

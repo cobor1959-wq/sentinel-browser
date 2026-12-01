@@ -370,8 +370,8 @@ pub fn canonical_user_data_directory(path: &Path) -> io::Result<PathBuf> {
 /// under this root, and [`canonical_user_data_directory`] refuses any
 /// redirecting component, so the root is resolved through what redirects
 /// above it here, once, and everything below is built on the resolved
-/// directory: a junction retargeted later no longer leads anywhere Zephium
-/// uses. The root itself is Zephium's own directory and must not redirect,
+/// directory: a junction retargeted later no longer leads anywhere Sentinel
+/// uses. The root itself is Sentinel's own directory and must not redirect,
 /// and the resolved root passes the same walk as every user-data path, so
 /// nothing at or below it can redirect either.
 ///
@@ -440,7 +440,7 @@ fn win32_spelling(path: &Path) -> Option<PathBuf> {
 }
 
 /// Compare the actual directory reported by `ICoreWebView2Environment7`
-/// against the directory Zephium assigned to the environment. Both operands
+/// against the directory Sentinel assigned to the environment. Both operands
 /// are resolved independently so spelling, relative components, and Windows
 /// long-path prefixes cannot make different filesystem objects appear equal.
 pub fn user_data_directory_matches(expected: &Path, actual: &Path) -> io::Result<bool> {
@@ -915,11 +915,11 @@ mod tests {
         let temp_root = temp.path().canonicalize().unwrap();
         // `C:\Users\name` → `D:\Users\name`, as in #447.
         let real = temp_root.join("moved").join("name");
-        let real_root = real.join("AppData").join("Roaming").join("app.zephium");
+        let real_root = real.join("AppData").join("Roaming").join("app.sentinel");
         std::fs::create_dir_all(&real_root).unwrap();
         let profile = temp_root.join("name");
         junction(&profile, &real);
-        let root = profile.join("AppData").join("Roaming").join("app.zephium");
+        let root = profile.join("AppData").join("Roaming").join("app.sentinel");
 
         // The user-data walk still refuses the junction: that is the report.
         assert_eq!(
@@ -944,7 +944,8 @@ mod tests {
 
         // Retargeting the profile junction afterwards changes nothing in use.
         let other = temp_root.join("other").join("name");
-        std::fs::create_dir_all(other.join("AppData").join("Roaming").join("app.zephium")).unwrap();
+        std::fs::create_dir_all(other.join("AppData").join("Roaming").join("app.sentinel"))
+            .unwrap();
         std::fs::remove_dir(&profile).unwrap();
         junction(&profile, &other);
         assert_eq!(
@@ -973,7 +974,7 @@ mod tests {
         let temp_root = temp.path().canonicalize().unwrap();
         let elsewhere = temp_root.join("elsewhere");
         std::fs::create_dir(&elsewhere).unwrap();
-        let root = temp_root.join("app.zephium");
+        let root = temp_root.join("app.sentinel");
         junction(&root, &elsewhere);
         assert_eq!(
             resolve_data_root(&root).unwrap_err().kind(),

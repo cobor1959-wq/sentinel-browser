@@ -60,7 +60,7 @@ impl Visit {
 pub(super) struct Launch {
     pub(super) config: String,
     pub(super) run: usize,
-    /// `run` for a measured run, `cold` and `warm` for a Zephium session's
+    /// `run` for a measured run, `cold` and `warm` for a Sentinel session's
     /// first and later launches, `fresh` for a startup launch elsewhere.
     pub(super) phase: String,
     pub(super) ready: Option<Value>,

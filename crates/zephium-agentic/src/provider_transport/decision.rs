@@ -424,7 +424,7 @@ impl JevDecisionClient {
         credential: AgentProviderCredential<DecisionCredentialProvider>,
         base_url: &str,
     ) -> Result<Self, DecisionCallFailure> {
-        if credential.provider() != DecisionCredentialProvider::ZephiumCloud {
+        if credential.provider() != DecisionCredentialProvider::SentinelCloud {
             return Err(DecisionCallFailure::Unauthorized);
         }
         Self::new(

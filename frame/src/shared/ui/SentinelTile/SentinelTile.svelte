@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** Zephium's app icon itself, its own squircle and shadow included, the
+  /** Sentinel's app icon itself, its own squircle and shadow included, the
    *  same in either theme. */
   let { size = 16 }: { size?: number } = $props();
 </script>

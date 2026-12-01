@@ -176,7 +176,7 @@ fn validate_records(fork_source: &str, inventory_source: &str) -> Result<Reviewe
     require_string(
         production,
         "default_features",
-        "not used by Zephium production builds",
+        "not used by Sentinel production builds",
     )?;
     require_string(
         production,
@@ -192,7 +192,7 @@ fn validate_records(fork_source: &str, inventory_source: &str) -> Result<Reviewe
     require_string(
         lock_alignment,
         "policy",
-        "every registry package reachable from the union of Zephium production graphs must have the same version, source, and checksum in the standalone and application lockfiles",
+        "every registry package reachable from the union of Sentinel production graphs must have the same version, source, and checksum in the standalone and application lockfiles",
     )?;
     require_string(
         lock_alignment,
@@ -1576,7 +1576,7 @@ fn validate_blocker_fuzz_layout(root: &Path) -> Result<(), String> {
             .map_err(|_| format!("blocker corpus {} is not UTF-8", path.display()))?;
         if !text.contains(".invalid") || sha256_file(&path)? != expected_digest {
             return Err(format!(
-                "blocker corpus {} is not the reviewed Zephium-authored seed",
+                "blocker corpus {} is not the reviewed Sentinel-authored seed",
                 path.display()
             ));
         }

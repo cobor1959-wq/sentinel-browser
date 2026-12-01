@@ -1,7 +1,7 @@
-! Zephium's own filter rules, reviewed and shipped with the app and compiled
+! Sentinel's own filter rules, reviewed and shipped with the app and compiled
 ! after the downloaded lists wherever requests carry their page; see
 ! docs/adblock.md. This list never adds a block: it holds exceptions, and
-! calls to Zephium's own scriptlets, which no downloaded list can make.
+! calls to Sentinel's own scriptlets, which no downloaded list can make.
 
 ! Ad recovery. These sites probe AdSense's loader, as a script and with fetch;
 ! when it is blocked they start a recovery that re-serves the same ads through
@@ -28,7 +28,7 @@
 ! Ad-Shield, on mirror and tomsguide, also fetches criteo's prebid tag beside
 ! the loader, and EasyPrivacy blocks it as third party; that starts the same
 ! recovery. Letting the fetch through, never the tag as a script, keeps it idle.
-! Evidence: recovery-host requests in 16 s of the home page in Zephium on
+! Evidence: recovery-host requests in 16 s of the home page in Sentinel on
 ! Windows with the bundled lists, without and with the exception.
 
 ! mirror.co.uk, 2026-11-04: 47 and 36 recovery requests, 2 with the exception.
@@ -48,7 +48,7 @@
 ! and the player event that announces a hold, which ends the wait at once.
 ! A marker no admitted quick fix edits on and strips is left out when compiling.
 ! Evidence, 2026-11-06, 5 videos x 5 runs, macOS: Brave marked 18/18 not held,
-! unmarked 7/7 held; Zephium unmarked 25/25 held, stall median 8.5 s. On a
+! unmarked 7/7 held; Sentinel unmarked 25/25 held, stall median 8.5 s. On a
 ! direct load the first quick-fix marker, channel, was held in every run and
 ! lactmilli never (Brave 28/28 runs ended on lactmilli), so lactmilli comes
 ! first. The player raised onSnackbarMessage at every hold the listener was on

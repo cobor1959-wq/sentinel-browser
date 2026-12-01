@@ -212,7 +212,7 @@ impl FilterSource {
         }
     }
 
-    /// Zephium's built-in rules: they may call Zephium's own scriptlets.
+    /// Sentinel's built-in rules: they may call Sentinel's own scriptlets.
     pub(crate) const fn zephium_rules(mut self) -> Self {
         self.zephium = true;
         self
@@ -697,7 +697,7 @@ fn prepare_source(
         id: source.id,
         format: source.format,
         trust: if source.zephium {
-            crate::ScriptletTrust::Zephium
+            crate::ScriptletTrust::Sentinel
         } else if source.trusted {
             crate::ScriptletTrust::Trusted
         } else {
@@ -838,7 +838,7 @@ fn webkit_equivalent_without_resource_semantics(
     mut filter: adblock::filters::network::NetworkFilter<'_>,
 ) -> Result<CbRuleEquivalent, CbRuleCreationFailure> {
     // The upstream converter targets an older Safari resource vocabulary.
-    // Zephium serializes the current WebKit resource tokens itself, so use one
+    // Sentinel serializes the current WebKit resource tokens itself, so use one
     // harmless legacy type only to obtain the audited URL/domain/load/action
     // conversion and replace its resource set before serialization.
     filter.mask.remove(NetworkFilterMask::FROM_ALL_TYPES);
@@ -1932,7 +1932,7 @@ pub enum CompileError {
     /// Upstream violated a debug-mode invariant required for conversion.
     #[error("adblock-rust violated a content-conversion invariant")]
     UpstreamInvariant,
-    /// A forbidden action passed Zephium's admission classifier.
+    /// A forbidden action passed Sentinel's admission classifier.
     #[error("a forbidden rule action passed compiler admission")]
     AdmissionInvariant,
 }

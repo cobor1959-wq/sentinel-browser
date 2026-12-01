@@ -1192,7 +1192,7 @@ struct BootIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumPageAssistBootHandler"]
+    #[name = "SentinelPageAssistBootHandler"]
     #[ivars = BootIvars]
     struct BootHandler;
 

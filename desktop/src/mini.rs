@@ -208,7 +208,7 @@ fn content_size(window: &WebviewWindow) -> Option<Size> {
     }
 }
 
-/// Pops the spaces "Open in Zephium" can put the page in, under the
+/// Pops the spaces "Open in Sentinel" can put the page in, under the
 /// toolbar's button at `x`, `y`.
 #[tauri::command]
 #[specta::specta]
@@ -339,7 +339,7 @@ fn build(app: &tauri::AppHandle, opened: MiniOpenedView) -> bool {
     let min = zephium_app::MINI_WINDOW_MIN_SIZE;
     let builder =
         tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::External(bootstrap))
-            .title("Zephium")
+            .title("Sentinel")
             .incognito(true)
             .devtools(cfg!(debug_assertions))
             .general_autofill_enabled(false)

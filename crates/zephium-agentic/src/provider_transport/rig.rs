@@ -1,4 +1,4 @@
-//! Pinned Rig provider mapping, before Zephium's byte admission boundary.
+//! Pinned Rig provider mapping, before Sentinel's byte admission boundary.
 //!
 //! Deliberately use the pure request conversion, not Rig's HTTP/agent drivers:
 //! those regenerate bodies, retain raw responses, and have different logging,
@@ -58,7 +58,7 @@ pub(super) fn structured_request(
     wire = wire.with_structured_outputs(name, schema);
     let mut body = serde_json::to_value(wire).map_err(|_| WorkPlanningError::Invalid)?;
     // Rig omits an empty tools list. Keep an explicit empty list as part of
-    // Zephium's closed capability declaration and token-count request identity.
+    // Sentinel's closed capability declaration and token-count request identity.
     body.as_object_mut()
         .ok_or(WorkPlanningError::Invalid)?
         .insert("tools".to_owned(), json!([]));

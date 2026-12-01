@@ -273,7 +273,7 @@ struct PaintCover {
 define_class!(
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumNavigationPaintCover"]
+    #[name = "SentinelNavigationPaintCover"]
     struct PaintCoverView;
 
     impl PaintCoverView {
@@ -351,7 +351,7 @@ impl Drop for DragObservers {
 define_class!(
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumDividerFeedback"]
+    #[name = "SentinelDividerFeedback"]
     struct DividerFeedbackView;
     impl DividerFeedbackView {
         #[unsafe(method(hitTest:))]
@@ -444,7 +444,7 @@ pub struct StageIvars {
 define_class!(
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumContentStage"]
+    #[name = "SentinelContentStage"]
     #[ivars = StageIvars]
     pub struct ContentStage;
 

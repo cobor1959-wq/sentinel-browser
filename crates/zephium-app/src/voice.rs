@@ -13,7 +13,7 @@ pub enum VoiceEngine {
     /// Apple's recognizer on this Mac.
     OnDevice,
     /// The signed-in account's hosted transcription.
-    Zephium,
+    Sentinel,
     /// The person's own OpenAI key.
     OpenAi,
     /// The person's own Groq key.
@@ -23,21 +23,24 @@ pub enum VoiceEngine {
 const ENGINE_KEY: &str = "voice.engine";
 const LANGUAGE_KEY: &str = "voice.language";
 /// The order a fallback tries the cloud: the account first, then the keys.
-const CLOUD_ORDER: [VoiceEngine; 3] =
-    [VoiceEngine::Zephium, VoiceEngine::OpenAi, VoiceEngine::Groq];
+const CLOUD_ORDER: [VoiceEngine; 3] = [
+    VoiceEngine::Sentinel,
+    VoiceEngine::OpenAi,
+    VoiceEngine::Groq,
+];
 
 impl VoiceEngine {
     fn id(self) -> &'static str {
         match self {
             Self::OnDevice => "on_device",
-            Self::Zephium => "zephium",
+            Self::Sentinel => "zephium",
             Self::OpenAi => "openai",
             Self::Groq => "groq",
         }
     }
 
     fn from_id(id: &str) -> Option<Self> {
-        [Self::OnDevice, Self::Zephium, Self::OpenAi, Self::Groq]
+        [Self::OnDevice, Self::Sentinel, Self::OpenAi, Self::Groq]
             .into_iter()
             .find(|engine| engine.id() == id)
     }
@@ -89,7 +92,7 @@ pub async fn cloud_engines() -> Vec<VoiceEngine> {
     let mut usable = Vec::new();
     for engine in CLOUD_ORDER {
         let ready = match engine {
-            VoiceEngine::Zephium => work_models::hosted_transcriber().await.is_some(),
+            VoiceEngine::Sentinel => work_models::hosted_transcriber().await.is_some(),
             VoiceEngine::OpenAi => work_models::key_usable(WorkModelProvider::OpenAi).await,
             VoiceEngine::Groq => work_models::key_usable(WorkModelProvider::Groq).await,
             VoiceEngine::OnDevice => false,
@@ -129,7 +132,7 @@ pub async fn transcribe(
 ) -> Result<String, WorkModelError> {
     let provider = match engine {
         VoiceEngine::OnDevice => return Err(WorkModelError::BadRequest),
-        VoiceEngine::Zephium => {
+        VoiceEngine::Sentinel => {
             let (session, transcriber) = work_models::hosted_transcriber()
                 .await
                 .ok_or(WorkModelError::MissingKey)?;
@@ -177,9 +180,9 @@ mod tests {
 
     #[test]
     fn this_device_comes_first_and_the_cloud_only_when_it_cannot() {
-        assert_eq!(effective(None, true, &[Zephium, OpenAi]), Some(OnDevice));
+        assert_eq!(effective(None, true, &[Sentinel, OpenAi]), Some(OnDevice));
         assert_eq!(effective(Some(OnDevice), true, &[OpenAi]), Some(OnDevice));
-        assert_eq!(effective(None, false, &[OpenAi, Zephium]), Some(Zephium));
+        assert_eq!(effective(None, false, &[OpenAi, Sentinel]), Some(Sentinel));
         assert_eq!(effective(Some(OnDevice), false, &[Groq]), Some(Groq));
         assert_eq!(effective(None, false, &[]), None);
     }
@@ -188,16 +191,16 @@ mod tests {
     fn a_chosen_cloud_engine_wins_while_it_is_usable() {
         assert_eq!(effective(Some(Groq), true, &[OpenAi, Groq]), Some(Groq));
         assert_eq!(effective(Some(Groq), true, &[OpenAi]), Some(OnDevice));
-        assert_eq!(effective(Some(Zephium), false, &[OpenAi]), Some(OpenAi));
+        assert_eq!(effective(Some(Sentinel), false, &[OpenAi]), Some(OpenAi));
     }
 
     #[test]
     fn engine_ids_round_trip_and_unknown_ones_read_as_unset() {
-        for engine in [OnDevice, Zephium, OpenAi, Groq] {
+        for engine in [OnDevice, Sentinel, OpenAi, Groq] {
             assert_eq!(VoiceEngine::from_id(engine.id()), Some(engine));
         }
         assert_eq!(VoiceEngine::from_id("whisper"), None);
-        assert!(!OnDevice.cloud() && Zephium.cloud());
+        assert!(!OnDevice.cloud() && Sentinel.cloud());
     }
 
     #[test]

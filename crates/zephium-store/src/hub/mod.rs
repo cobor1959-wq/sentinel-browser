@@ -289,7 +289,7 @@ impl Hub {
                 Some("started") => hub.import_legacy(&source)?,
                 Some("complete") => remove_legacy_source(&source)?,
                 None if hub.registry.is_empty() => hub.import_legacy(&source)?,
-                // Older Zephium builds left a `.bak` after a fully committed
+                // Older Sentinel builds left a `.bak` after a fully committed
                 // authoritative import. Retire that duplicate once the meta
                 // snapshot proves the new copy exists.
                 None if authoritative => {

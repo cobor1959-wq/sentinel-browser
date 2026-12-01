@@ -1,5 +1,5 @@
 //! Where the person's day lives: their connections, the daily apps they use
-//! signed in, and Zephium's own tasks and notes. The first time, one question
+//! signed in, and Sentinel's own tasks and notes. The first time, one question
 //! offers what was found; the answer is remembered and every later day plan
 //! reads the same sources without asking.
 use serde_json::{json, Value};
@@ -57,12 +57,12 @@ pub(crate) const APPS: [DayApp; 6] = [
         read: "review requests, assigned issues and mentions",
     },
 ];
-/// Zephium's own tasks and notes, as the person sees the choice.
-const ZEPHIUM: &str = "Zephium tasks and notes";
+/// Sentinel's own tasks and notes, as the person sees the choice.
+const ZEPHIUM: &str = "Sentinel tasks and notes";
 /// How a remembered answer begins; the lead reads it in its memory too.
 const REMEMBERED: &str = "Plans the day from";
 const USE_THESE: &str = "Use these";
-const ONLY_ZEPHIUM: &str = "Only my Zephium tasks";
+const ONLY_ZEPHIUM: &str = "Only my Sentinel tasks";
 /// Visits older than this don't make an app a daily one.
 const RECENT_DAYS: i64 = 30;
 
@@ -74,7 +74,7 @@ pub(crate) enum DaySource {
         key: &'static str,
         connection: Option<String>,
     },
-    Zephium,
+    Sentinel,
 }
 
 fn app(key: &str) -> Option<&'static DayApp> {
@@ -96,7 +96,7 @@ pub(crate) fn named(text: &str) -> (Vec<&'static str>, bool) {
     (apps, lower.contains("zephium") || lower.contains("tasks"))
 }
 
-/// "Gmail, Google Calendar and Zephium tasks and notes".
+/// "Gmail, Google Calendar and Sentinel tasks and notes".
 fn listed(names: &[String]) -> String {
     match names {
         [] => String::new(),
@@ -117,7 +117,7 @@ fn source_name(source: &DaySource) -> String {
                 None => name.to_owned(),
             }
         }
-        DaySource::Zephium => ZEPHIUM.to_owned(),
+        DaySource::Sentinel => ZEPHIUM.to_owned(),
     }
 }
 
@@ -164,7 +164,7 @@ async fn detect(context: &LeadToolContext<'_>) -> Vec<DaySource> {
             });
         }
     }
-    found.push(DaySource::Zephium);
+    found.push(DaySource::Sentinel);
     found
 }
 
@@ -219,7 +219,7 @@ pub(crate) async fn day_sources(
                 {
                     Ok(Some(answer)) => answer,
                     _ => return LeadToolOutcome::ok(
-                        "The person didn't answer; plan from their Zephium tasks and notes only.",
+                        "The person didn't answer; plan from their Sentinel tasks and notes only.",
                     ),
                 };
             let answer = answer.trim();
@@ -229,7 +229,7 @@ pub(crate) async fn day_sources(
                         .iter()
                         .filter_map(|source| match source {
                             DaySource::App { key, .. } => Some(*key),
-                            DaySource::Zephium => None,
+                            DaySource::Sentinel => None,
                         })
                         .collect(),
                     true,
@@ -261,7 +261,7 @@ pub(crate) async fn day_sources(
         }
     };
     if zephium {
-        // Choosing Zephium's tasks and notes answers the notes question.
+        // Choosing Sentinel's tasks and notes answers the notes question.
         let _ = super::consent(
             context.handle(),
             context.profile(),
@@ -305,7 +305,7 @@ pub(crate) async fn day_sources(
     LeadToolOutcome::ok(
         json!({
             "sources": sources,
-            "how": "Start one part per app in one turn, with the part given, and read Zephium's tasks yourself meanwhile. Never ask about these sources again."
+            "how": "Start one part per app in one turn, with the part given, and read Sentinel's tasks yourself meanwhile. Never ask about these sources again."
         })
         .to_string(),
     )
@@ -385,12 +385,12 @@ mod tests {
             (vec!["calendar", "gmail", "linear"], false)
         );
         assert_eq!(
-            named("Plans the day from Slack and Zephium tasks and notes"),
+            named("Plans the day from Slack and Sentinel tasks and notes"),
             (vec!["slack"], true)
         );
         assert_eq!(
             listed(&["Gmail".into(), "Slack".into(), ZEPHIUM.into()]),
-            "Gmail, Slack and Zephium tasks and notes"
+            "Gmail, Slack and Sentinel tasks and notes"
         );
         assert_eq!(
             source_name(&DaySource::App {

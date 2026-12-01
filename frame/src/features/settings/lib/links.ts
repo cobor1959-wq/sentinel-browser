@@ -12,7 +12,7 @@ export const links = [
     url: `${WEBSITE}/docs`,
     label: () => (IS_MAC ? m.about_link_docs() : m.native_help()),
   },
-  { id: "github", url: "https://github.com/zephium-browser/Zephium", label: () => "GitHub" },
+  { id: "github", url: "https://github.com/zephium-browser/Sentinel", label: () => "GitHub" },
   { id: "discord", url: "https://discord.gg/tyveTUyEp7", label: () => "Discord" },
   { id: "youtube", url: "https://www.youtube.com/@crynta", label: () => "YouTube" },
 ] as const;

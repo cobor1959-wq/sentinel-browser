@@ -15,7 +15,7 @@
   } from "../../lib/account";
 
   /** What the page has to say before anyone signs in: a session that ended, an
-   *  address that moved, a server that wants a newer Zephium. */
+   *  address that moved, a server that wants a newer Sentinel. */
   let { notices = [] }: { notices?: { text: string; tone?: "warning" }[] } = $props();
 
   const uid = $props.id();

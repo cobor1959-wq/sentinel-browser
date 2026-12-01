@@ -2,7 +2,7 @@
 //!
 //! One [`LeadClient`] speaks one wire (OpenAI Responses, Anthropic Messages,
 //! Gemini, OpenAI-compatible chat) to one endpoint, directly with the person's
-//! key or through Zephium Cloud with a bearer. Every failure leaves as a closed
+//! key or through Sentinel Cloud with a bearer. Every failure leaves as a closed
 //! [`WorkModelError`]; provider text never crosses.
 
 mod anthropic;
@@ -47,10 +47,10 @@ const XAI_BASE: &str = "https://api.x.ai/v1";
 const MISTRAL_BASE: &str = "https://api.mistral.ai/v1";
 const GROQ_BASE: &str = "https://api.groq.com/openai/v1";
 const CEREBRAS_BASE: &str = "https://api.cerebras.ai/v1";
-/// Zephium Cloud's production base; each wire appends its provider's own path.
+/// Sentinel Cloud's production base; each wire appends its provider's own path.
 pub const ZEPHIUM_CLOUD_BASE: &str = "https://api.zephium.app";
 const ANTHROPIC_VERSION: &str = "2023-06-01";
-const USER_AGENT: &str = "Zephium/1 (lead)";
+const USER_AGENT: &str = "Sentinel/1 (lead)";
 
 const MAX_RETRIES: u32 = 2;
 /// A longer Retry-After goes back to the caller instead of holding the call.
@@ -184,7 +184,7 @@ impl LeadTarget {
         })
     }
 
-    /// Zephium Cloud proxying `upstream`'s native wire under `base`.
+    /// Sentinel Cloud proxying `upstream`'s native wire under `base`.
     pub fn cloud(base: &str, upstream: WorkModelProvider) -> Result<Self, WorkModelError> {
         let root = Url::parse(base).map_err(|_| WorkModelError::BadRequest)?;
         if root.scheme() != "https" && !is_loopback(&root) {
@@ -298,7 +298,7 @@ impl LeadTarget {
             }
         }
         if self.upstream == WorkModelProvider::OpenRouter {
-            headers.insert("x-title", HeaderValue::from_static("Zephium"));
+            headers.insert("x-title", HeaderValue::from_static("Sentinel"));
             headers.insert(
                 "http-referer",
                 HeaderValue::from_static("https://zephium.app"),

@@ -1,4 +1,4 @@
-//! The optional Zephium account: passwordless email sign-in, the session
+//! The optional Sentinel account: passwordless email sign-in, the session
 //! bearer in the OS vault, and the plan, usage and billing a signed-in person
 //! sees.
 //!

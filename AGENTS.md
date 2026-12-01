@@ -1,6 +1,6 @@
 # Engineering instructions
 
-Zephium is a native Rust browser with a Tauri + Svelte interface. Treat Windows
+Sentinel is a native Rust browser with a Tauri + Svelte interface. Treat Windows
 and macOS as equally supported. Linux is not supported. This is the only
 contributor-agent instruction file; do not create tool-specific copies.
 
@@ -120,7 +120,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 - Use scoped conventional commits and PR titles. Include the problem, change,
   validation and any missing platform evidence; add no authorship trailers or
   tool attribution. Merge latest main before the PR and reverify affected work.
-- Never launch/modify an installed Zephium app or use its personal profile for
+- Never launch/modify an installed Sentinel app or use its personal profile for
   checks. Do not change system settings, sign in or run password-prompting steps
   in automated work. Stop a check that requires those actions and report the gap.
 - Preserve security/audit evidence, licenses/notices and fork provenance. During

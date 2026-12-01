@@ -115,7 +115,7 @@ pub struct RuntimeFingerprint {
     pub engine: EvidenceLabel,
     /// Loaded browser-engine runtime version.
     pub engine_version: EvidenceLabel,
-    /// Zephium adapter revision or reviewed capability-map revision.
+    /// Sentinel adapter revision or reviewed capability-map revision.
     pub adapter_revision: EvidenceLabel,
 }
 

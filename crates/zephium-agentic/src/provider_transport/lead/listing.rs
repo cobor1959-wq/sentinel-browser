@@ -126,7 +126,7 @@ pub struct LocalServer {
     pub models: usize,
 }
 
-/// The local model servers Zephium recognises.
+/// The local model servers Sentinel recognises.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LocalServerKind {
     /// Ollama, on port 11434.
@@ -214,7 +214,7 @@ pub struct CloudCatalog {
     pub transcriber: Option<super::models::CloudTranscriber>,
 }
 
-/// Fetches Zephium Cloud's `GET /v1/models` for a signed-in session.
+/// Fetches Sentinel Cloud's `GET /v1/models` for a signed-in session.
 pub async fn fetch_cloud_catalog(
     base: &str,
     secret: &LeadSecret,

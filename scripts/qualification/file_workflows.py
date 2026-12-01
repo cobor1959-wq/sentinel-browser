@@ -20,13 +20,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 FILES = {
-    "zephium-upload.txt": b"Zephium native upload fixture\n\x00exact bytes\n",
+    "zephium-upload.txt": b"Sentinel native upload fixture\n\x00exact bytes\n",
     "second-α.txt": "Second file: Unicode α\n".encode(),
     "folder/nested/third.txt": b"Nested directory fixture\n",
 }
 MAX_BODY = 1024 * 1024
-RESUME_BYTES = b"Zephium resumable fixture\n" * 32768
-GZIP_BYTES = b"Zephium decoded attachment fixture\n" * 8192
+RESUME_BYTES = b"Sentinel resumable fixture\n" * 32768
+GZIP_BYTES = b"Sentinel decoded attachment fixture\n" * 8192
 
 
 def verify_upload(content_type, body):
@@ -146,7 +146,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 return
             slow = self.path.endswith("/slow")
-            data = b"Zephium native download fixture\n"
+            data = b"Sentinel native download fixture\n"
             data = (data * (65536 // len(data) + 1))[:65536] if slow else data
             count = 512 if slow else 1
             self.send_response(200)
@@ -171,7 +171,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
             return
         frame = self.path.endswith("/frame")
         nested = "" if frame else f'<iframe title="Cross-origin upload" src="http://localhost:{self.server.server_port}{base}/frame"></iframe>'
-        page = r'''<!doctype html><meta charset="utf-8"><title>Zephium file workflow fixture</title>
+        page = r'''<!doctype html><meta charset="utf-8"><title>Sentinel file workflow fixture</title>
 <style>body{font:16px system-ui;margin:32px;max-width:850px}label{display:block;margin:20px 0}button{padding:8px 16px}pre{white-space:pre-wrap}iframe{width:100%;height:360px}#drop{padding:20px;border:2px dashed #888}</style>
 <h1>Native file uploads</h1>
 <p><a href="__BASE__/linked">Ordinary link</a> · <a target="_blank" rel="noreferrer" href="__BASE__/linked">New-tab link</a> · <a target="_blank" rel="noreferrer" href="__BASE__/download">New-tab attachment</a></p>
@@ -206,13 +206,13 @@ document.querySelector('#native-popup').onclick=()=> {
 };
 document.querySelector('#delayed-popup').onclick=()=>setTimeout(()=>{const child=window.open('__BASE__/linked');result.textContent=child ? 'FAIL: delayed popup opened' : 'PASS: delayed popup blocked';},6000);
 document.querySelector('#blob').onclick = () => {
-  const url = URL.createObjectURL(new Blob(['Zephium generated download fixture\n'], {type:'text/plain'}));
+  const url = URL.createObjectURL(new Blob(['Sentinel generated download fixture\n'], {type:'text/plain'}));
   const link = document.createElement('a'); link.href=url; link.download='zephium-generated.txt'; link.click();
   setTimeout(() => URL.revokeObjectURL(url),60000);
 };
 document.querySelector('#data').onclick = () => {
   const link = document.createElement('a');
-  link.href='data:text/plain;charset=utf-8,'+encodeURIComponent('Zephium data URL fixture\n'.repeat(1024));
+  link.href='data:text/plain;charset=utf-8,'+encodeURIComponent('Sentinel data URL fixture\n'.repeat(1024));
   link.download='zephium-data.txt';link.click();
 };
 async function send(data) {

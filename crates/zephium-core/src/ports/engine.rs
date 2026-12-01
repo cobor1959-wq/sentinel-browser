@@ -217,7 +217,7 @@ impl NativeDispatch {
 /// `Verified` is deliberately narrow: the engine has released every native
 /// view/context it knows for the profile and proved its engine-owned data
 /// store absent (or empty for an ephemeral native store). It does not include
-/// Zephium's SQLite/session data; callers must coordinate that separate store
+/// Sentinel's SQLite/session data; callers must coordinate that separate store
 /// transaction before removing a profile from the registry.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProfileDataErasureOutcome {
@@ -1596,7 +1596,7 @@ pub enum EngineEvent {
     RuntimeRestartRequired,
     /// The engine can no longer prove which browser process owns this
     /// profile's data, so it retired the profile's views and refuses new ones
-    /// until Zephium restarts. Sticky for the life of the process.
+    /// until Sentinel restarts. Sticky for the life of the process.
     ProfileRestartRequired {
         profile: ProfileId,
     },

@@ -540,7 +540,7 @@ struct ProbeMessageHandlerIvars {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumAgenticProbeMessageHandler"]
+    #[name = "SentinelAgenticProbeMessageHandler"]
     #[ivars = ProbeMessageHandlerIvars]
     struct ProbeMessageHandler;
 
