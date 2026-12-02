@@ -90,7 +90,11 @@ done
 
 say "Summary"
 [ "${#ok[@]}" -eq 0 ] || echo "Ready:  ${ok[*]}"
-[ "${#failed[@]}" -eq 0 ] || echo "Failed: ${failed[*]}"
+if [ "${#failed[@]}" -gt 0 ]; then
+  echo "Failed: ${failed[*]}"
+  echo "If a build failed with 'read-only file system', restart the image builder and run again:"
+  echo "  $CLI builder stop && $CLI builder delete && $CLI builder start --cpus 4 --memory 8G"
+fi
 case ":$PATH:" in
   *":$LAUNCHER_DIR:"*) ;;
   *) echo "Note: $LAUNCHER_DIR is not on your PATH. Sentinel still finds the launcher there." ;;
