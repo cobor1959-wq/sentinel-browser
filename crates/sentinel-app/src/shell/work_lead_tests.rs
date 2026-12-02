@@ -1783,6 +1783,34 @@ async fn an_object_stands_on_its_first_try_with_long_text_clipped_and_strays_lef
 }
 
 #[tokio::test]
+async fn a_linked_repository_is_read_with_the_github_tools_only() {
+    fn turns(turn: usize, seen: &str) -> Vec<WorkModelPart> {
+        match turn {
+            0 => vec![call("s", "web_search", json!({"query": "a b README"}))],
+            1 => {
+                assert!(seen.contains("web_search is not available here"), "{seen}");
+                vec![
+                    call(
+                        "r",
+                        "create",
+                        json!({"kind": "reply", "title": "a/b", "data": {
+                        "headline": "A demo", "text": "It is a demo."}}),
+                    ),
+                    call("f", "finish", json!({"say": "Done.", "title": "a/b"})),
+                ]
+            }
+            _ => panic!("the run finished at turn 1"),
+        }
+    }
+    let run = scripted("Explain how this code works: https://github.com/a/b", turns).await;
+    assert_eq!(run.status, WorkExecutionStatus::NeedsReview);
+    assert!(!run
+        .steps
+        .iter()
+        .any(|s| matches!(s.kind, WorkStepKindV1::Search { .. })));
+}
+
+#[tokio::test]
 async fn a_run_that_stops_moving_closes_with_what_it_has() {
     fn turns(_: usize, _: &str) -> Vec<WorkModelPart> {
         vec![WorkModelPart::Text("Thinking about it.".into())]
