@@ -858,7 +858,11 @@ async fn an_answer_streams_with_cites_from_the_page_and_is_stored() {
         request.max_output_tokens >= 8_000,
         "room to think and still write"
     );
-    assert_eq!(request.tools.len(), 9);
+    assert_eq!(
+        request.tools.len(),
+        13,
+        "nine page tools and four GitHub readers"
+    );
     assert!(h
         .request_text(0)
         .contains("<<<PAGE a\nhost: news.ycombinator.com"));
