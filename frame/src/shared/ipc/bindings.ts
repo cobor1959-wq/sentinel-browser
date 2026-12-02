@@ -752,12 +752,6 @@ export const events = {
 	resourceChanged: makeEvent<ResourceChanged>("resource-changed"),
 	runtimeStatusChanged: makeEvent<RuntimeStatusChanged>("runtime-status-changed"),
 	searchChanged: makeEvent<SearchChanged>("search-changed"),
-	tabChanged: makeEvent<TabChanged>("tab-changed"),
-	uiCommand: makeEvent<UiCommand>("ui-command"),
-	webExtensionAccessRequested: makeEvent<WebExtensionAccessRequested>("web-extension-access-requested"),
-	webExtensionStoreClicked: makeEvent<WebExtensionStoreClicked>("web-extension-store-clicked"),
-	workChanged: makeEvent<WorkChanged>("work-changed"),
-	workEnvironmentChanged: makeEvent<WorkEnvironmentChanged>("work-environment-changed"),
 	sentinelAccountChanged: makeEvent<AccountChanged>("sentinel:account-changed"),
 	sentinelImportProgress: makeEvent<ImportJobView>("sentinel:import-progress"),
 	sentinelKeymapChanged: makeEvent<KeymapChanged>("sentinel:keymap-changed"),
@@ -768,6 +762,12 @@ export const events = {
 	sentinelWorkDecisionPreferenceChanged: makeEvent<WorkDecisionPreferenceChanged>("sentinel:work-decision-preference-changed"),
 	sentinelWorkHumanChanged: makeEvent<WorkHumanChanged>("sentinel:work-human-changed"),
 	sentinelWorkModelsChanged: makeEvent<WorkModelsChanged>("sentinel:work-models-changed"),
+	tabChanged: makeEvent<TabChanged>("tab-changed"),
+	uiCommand: makeEvent<UiCommand>("ui-command"),
+	webExtensionAccessRequested: makeEvent<WebExtensionAccessRequested>("web-extension-access-requested"),
+	webExtensionStoreClicked: makeEvent<WebExtensionStoreClicked>("web-extension-store-clicked"),
+	workChanged: makeEvent<WorkChanged>("work-changed"),
+	workEnvironmentChanged: makeEvent<WorkEnvironmentChanged>("work-environment-changed"),
 };
 
 /* Types */
@@ -3153,9 +3153,7 @@ export type SearchShortcut_Serialize = {
 	enabled: boolean,
 };
 
-/**
- *  What the Sentinel panel shows.
- */
+/**  What the Sentinel panel shows. */
 export type SentinelStatusV1 = {
 	version: number,
 	/**  Whether the agent can run at all on this device. */
