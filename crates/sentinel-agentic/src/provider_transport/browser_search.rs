@@ -29,7 +29,7 @@ const BROWSER_SEARCH_USAGE: WorkUsage = WorkUsage {
 type Param = Option<(&'static str, &'static str)>;
 /// The lead's freshness, as it appends it to a query, and each engine's
 /// own parameter for it.
-const FRESHNESS: [(&str, [Param; 4]); 4] = [
+const FRESHNESS: [(&str, [Param; 5]); 4] = [
     (
         " (past day)",
         [
@@ -37,6 +37,7 @@ const FRESHNESS: [(&str, [Param; 4]); 4] = [
             Some(("df", "d")),
             Some(("filters", "ex1:\"ez1\"")),
             Some(("tf", "pd")),
+            Some(("time_range", "day")),
         ],
     ),
     (
@@ -46,6 +47,7 @@ const FRESHNESS: [(&str, [Param; 4]); 4] = [
             Some(("df", "w")),
             Some(("filters", "ex1:\"ez2\"")),
             Some(("tf", "pw")),
+            Some(("time_range", "week")),
         ],
     ),
     (
@@ -55,6 +57,7 @@ const FRESHNESS: [(&str, [Param; 4]); 4] = [
             Some(("df", "m")),
             Some(("filters", "ex1:\"ez3\"")),
             Some(("tf", "pm")),
+            Some(("time_range", "month")),
         ],
     ),
     (
@@ -64,6 +67,7 @@ const FRESHNESS: [(&str, [Param; 4]); 4] = [
             Some(("df", "y")),
             None,
             Some(("tf", "py")),
+            Some(("time_range", "year")),
         ],
     ),
 ];
@@ -121,6 +125,7 @@ impl BrowserSearch {
                     SearchEngine::DuckDuckGo => 1,
                     SearchEngine::Bing => 2,
                     SearchEngine::Brave => 3,
+                    SearchEngine::Searxng => 4,
                     SearchEngine::Custom => return Some((base, None)),
                 };
                 Some((base, params[slot]))

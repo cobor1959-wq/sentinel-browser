@@ -279,7 +279,7 @@ pub fn valid_keyword(value: &str) -> bool {
 fn valid_home(value: &str, domain: &str) -> bool {
     value.len() <= 2048
         && Url::parse(value).is_ok_and(|url| {
-            url.scheme() == "https"
+            (url.scheme() == "https" || super::is_searxng_origin(&url))
                 && navigation::is_allowed(&url)
                 && url.host_str() == Some(domain)
         })
@@ -292,7 +292,8 @@ pub fn valid_shortcut_template(value: &str) -> bool {
     let Ok(url) = Url::parse(&value.replace("{query}", "sentinel-query")) else {
         return false;
     };
-    url.scheme() == "https"
+    // The local SearXNG is the one plain-HTTP origin, and only on loopback.
+    (url.scheme() == "https" || super::is_searxng_origin(&url))
         && navigation::is_allowed(&url)
         && !url
             .host_str()
@@ -360,7 +361,7 @@ mod tests {
     #[test]
     fn defaults_and_settings_are_bounded_and_round_trip() {
         let registry = ShortcutRegistry::default();
-        assert_eq!(registry.entries().len(), 28);
+        assert_eq!(registry.entries().len(), 29);
         let stored = serde_json::to_string(registry.entries()).unwrap();
         assert!(stored.len() < MAX_SHORTCUT_SETTINGS_BYTES);
         assert_eq!(
@@ -368,8 +369,8 @@ mod tests {
             registry.entries()
         );
         let mut entries = registry.0;
-        entries[0].enabled = false;
-        entries[9].keywords = vec!["video".into()];
+        entries[1].enabled = false;
+        entries[10].keywords = vec!["video".into()];
         entries.push(custom());
         let saved = serde_json::to_string(&entries).unwrap();
         let loaded = ShortcutRegistry::from_setting(&saved).unwrap();
@@ -378,7 +379,7 @@ mod tests {
         assert_eq!(loaded.parse("ex cats").shortcut, Some("custom:example"));
         assert_eq!(
             ShortcutRegistry::from_setting("").unwrap().entries().len(),
-            28
+            29
         );
     }
 
@@ -422,7 +423,7 @@ mod tests {
         });
         let loaded =
             ShortcutRegistry::from_setting(&serde_json::to_string(&entries).unwrap()).unwrap();
-        assert_eq!(loaded.entries().len(), 28);
+        assert_eq!(loaded.entries().len(), 29);
         assert!(loaded.entries().iter().all(|entry| entry.id != "npm"));
         assert!(!loaded.entries()[1].enabled);
         assert_eq!(loaded.parse("npm cats").shortcut, None);

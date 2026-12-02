@@ -13,6 +13,7 @@ const ENGINES: Record<string, string> = {
   duckduckgo: "DuckDuckGo",
   bing: "Bing",
   brave: "Brave Search",
+  searxng: "SearXNG",
 };
 
 /**
