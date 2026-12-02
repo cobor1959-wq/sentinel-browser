@@ -649,6 +649,7 @@ fn call_name(call: &WorkCallV1) -> &'static str {
             WorkEnvironmentCall::Open { .. } => "environment:open",
             WorkEnvironmentCall::Read { .. } => "environment:read",
             WorkEnvironmentCall::List { .. } => "environment:list",
+            WorkEnvironmentCall::Delete { .. } => "environment:delete",
         },
         WorkCallV1::Query { .. } => "query",
         WorkCallV1::Author { .. } => "author",
