@@ -2736,6 +2736,7 @@
   "connections_timeout": "未能及時回應",
   "connections_failed": "無法連線",
   "connections_presets": "建議的伺服器",
+  "connections_presets_local": "在這台 Mac 上，各自在獨立虛擬機中執行",
   "connections_name": "名稱",
   "connections_kind": "執行方式",
   "connections_kind_http": "於網址",

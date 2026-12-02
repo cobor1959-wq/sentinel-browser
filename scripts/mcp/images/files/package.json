@@ -1,0 +1,8 @@
+{
+  "name": "sentinel-mcp-files",
+  "private": true,
+  "description": "Pinned dependencies for Sentinel's Files MCP server VM.",
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "2.4.1"
+  }
+}

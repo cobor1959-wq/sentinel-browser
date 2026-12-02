@@ -2736,6 +2736,7 @@
   "connections_timeout": "제시간에 응답하지 않았어요",
   "connections_failed": "연결하지 못했어요",
   "connections_presets": "추천 서버",
+  "connections_presets_local": "이 Mac에서, 각각 자체 VM으로",
   "connections_name": "이름",
   "connections_kind": "실행 위치",
   "connections_kind_http": "주소에서",

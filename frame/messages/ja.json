@@ -2736,6 +2736,7 @@
   "connections_timeout": "時間内に応答がありませんでした",
   "connections_failed": "接続できませんでした",
   "connections_presets": "おすすめのサーバー",
+  "connections_presets_local": "この Mac 上、それぞれ専用の VM で",
   "connections_name": "名前",
   "connections_kind": "実行場所",
   "connections_kind_http": "アドレス経由",
