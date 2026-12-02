@@ -30,8 +30,23 @@ use crate::work_runtime::{WorkAttemptProbe, WorkNodeAttempt};
 /// The lead stops making calls below this much budget and asks first.
 /// Output one lead turn may produce: tool calls and a reply, never an essay.
 const LEAD_TURN_OUTPUT: u32 = 8_000;
+/// A thinking model counts its thinking in the same limit: at high effort
+/// over a large read (a repository's code) it spent all 8k thinking and
+/// placed nothing.
+const LEAD_TURN_OUTPUT_THINKING: u32 = 16_000;
+/// The one shorter retry after a turn ran out of output.
+const RECOVERY_OUTPUT: u32 = 4_096;
+
+fn turn_output(effort: Option<WorkModelReasoning>) -> u32 {
+    match effort {
+        Some(WorkModelReasoning::High | WorkModelReasoning::XHigh | WorkModelReasoning::Max) => {
+            LEAD_TURN_OUTPUT_THINKING
+        }
+        _ => LEAD_TURN_OUTPUT,
+    }
+}
 /// Said to the lead after a turn ran past its output limit.
-const RAN_LONG: &str = "Your previous turn hit the output limit. Do not repeat that response. Reuse the evidence and objects already available. You have 2048 output tokens for a compact recovery: at most three short reply sentences, fewer optional items, and details under 120 characters. Preserve required facts and explicitly requested counts by shortening details first. Keep any reply already published; never recreate it. If the work is complete, create the reply first if missing and call finish in this same turn; omit optional objects instead of delaying completion. If required work remains, call only its next necessary tools.";
+const RAN_LONG: &str = "Your previous turn hit the output limit. Do not repeat that response. Reuse the evidence and objects already available. You have 4096 output tokens, thinking included, for a compact recovery: at most three short reply sentences, fewer optional items, and details under 120 characters. Preserve required facts and explicitly requested counts by shortening details first. Keep any reply already published; never recreate it. If the work is complete, create the reply first if missing and call finish in this same turn; omit optional objects instead of delaying completion. If required work remains, call only its next necessary tools.";
 const FLOOR_COST: u32 = 40_000;
 const FLOOR_TOKENS: u32 = 24_000;
 /// Consecutive turns that call no tool before the run closes with what it
@@ -277,12 +292,15 @@ where
         let system = self.system();
         let tools = self.tools();
         let mut context = self.context.clone();
+        // A linked repository's own skill replaces the folder-reading code
+        // workflows; both together asked for more than one turn can write.
         if let Some(name) = self
             .run
             .grant
             .skill
             .as_deref()
             .filter(|name| self.skills.iter().any(|skill| skill.name == *name))
+            .filter(|name| linked.is_none() || !matches!(*name, "explain-code" | "map-a-project"))
         {
             let (body, refused) = self.load_skill(&serde_json::json!({ "name": name })).await;
             if !refused {
@@ -357,9 +375,9 @@ where
                 tools: call_tools.clone(),
                 messages: call_messages.clone(),
                 max_output_tokens: if ran_long {
-                    model.entry.max_output.min(2_048)
+                    model.entry.max_output.min(RECOVERY_OUTPUT)
                 } else {
-                    model.entry.max_output.clamp(4_096, LEAD_TURN_OUTPUT)
+                    model.entry.max_output.clamp(4_096, turn_output(effort))
                 },
                 reasoning: effort.map(|effort| {
                     if ran_long {

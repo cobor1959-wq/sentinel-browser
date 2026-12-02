@@ -3389,7 +3389,7 @@ impl WorkModelClient for TruncatedLeadCall {
             }
             assert_eq!(request.reasoning, Some(WorkModelReasoning::Low));
             assert!(!results(&request).contains("Must never run"));
-            assert_eq!(request.max_output_tokens, 2_048);
+            assert_eq!(request.max_output_tokens, 4_096);
             assert_eq!(turn, 1, "compact recovery gets only one further call");
             assert!(request.messages.iter().any(|message| matches!(message,
                 WorkModelMessage::User(parts) if parts.iter().any(|part| matches!(part,
@@ -3561,7 +3561,7 @@ impl WorkModelClient for EarlyReplyModel {
                 .expect("reply must be durable before generation completes");
             } else {
                 assert_eq!(turn, 1, "one compact recovery only");
-                assert_eq!(request.max_output_tokens, 2_048);
+                assert_eq!(request.max_output_tokens, 4_096);
                 assert!(results(&request).contains("Placed reply"));
                 if self.truncations == 6 {
                     self.observed

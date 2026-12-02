@@ -14,11 +14,12 @@ tools: [github_repo, github_find, github_files, github_read, create, finish]
 - Read only; nothing is run, cloned or changed.
 
 ## Result
-- Answer from the code you read, never from memory of a similar project. Name each file you rely on with its path and line numbers.
-- When the question is "what is this" or "how is it built": one **diagram** of the main modules, left to right in the order data moves, named as the code names them, at most twelve nodes.
-- When the question is about one piece of code: at most three **code** objects, each an exact excerpt of at most forty lines titled with the path and symbol, with a plain note on the lines that matter. Never an invented or tidied line.
-- The **reply**: a headline that answers in plain words, then one to three sentences with the one thing a reader would miss.
-- If GitHub refuses (private repository, not found, hourly limit), say so in one sentence and stop.
+Keep it small: the answer is read on a canvas, and a long result does not fit one turn.
+- Read at most six files, then answer. Answer from the code you read, never from memory of a similar project; name the files you rely on with their paths.
+- "What is this" or "how is it built": one **diagram**: nodes {id, name (at most 28 characters, as the code names it), kind (service for code, store, queue, external, client)} and edges {from, to, label}, at most ten nodes.
+- About one piece of code: one **code** object: language (javascript, typescript, python, rust, go, …), text (an exact excerpt of at most 25 lines, never invented or tidied), notes [{from, to, text}] on the lines that matter.
+- Then the **reply** and finish in the same turn: a headline that answers in plain words and one to three sentences with the one thing a reader would miss.
+- If GitHub refuses (private repository, not found, hourly limit), say so in the reply and finish.
 
 ## Follow-ups
 - "Go deeper into X": github_find X, github_read it, and revise the same objects.

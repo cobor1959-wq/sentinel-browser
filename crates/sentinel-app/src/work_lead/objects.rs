@@ -619,6 +619,9 @@ pub(crate) fn propose(
     if kind == "picks" {
         tidy_picks(&mut data);
     }
+    if matches!(kind, "code" | "diff" | "diagram") {
+        tidy_code(&mut data);
+    }
     strip_native_media(&mut data);
     super::schema::strip_schema_words(kind, &mut data);
     let mut left_out: Vec<String> = Vec::new();
@@ -1371,6 +1374,59 @@ const MAX_CLIPS: usize = 24;
 
 /// Hand-written picks in the shapes models send: a `title` for the name, a
 /// fact without its kind (plain text), a fact as "Label: value".
+/// Names a model writes for what the schema spells one way: a code
+/// language as a person names it ("JavaScript", "js", "Node.js") and a
+/// diagram node name longer than its label takes.
+fn tidy_code(data: &mut Value) {
+    if let Some(language) = data.get("language").and_then(Value::as_str) {
+        data["language"] = Value::String(code_language(language).into());
+    }
+    if let Some(nodes) = data.get_mut("nodes").and_then(Value::as_array_mut) {
+        let max = sentinel_core::work::objects::limit::DIAGRAM_NAME;
+        for node in nodes {
+            match node.get("name").and_then(Value::as_str) {
+                Some(name) if name.chars().count() > max => {
+                    let short: String = name.chars().take(max - 1).collect();
+                    node["name"] = Value::String(format!("{}…", short.trim_end()));
+                }
+                Some(_) => {}
+                None => {
+                    if let Some(id) = node.get("id").and_then(Value::as_str).map(str::to_owned) {
+                        node["name"] = Value::String(id.chars().take(max).collect());
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn code_language(language: &str) -> &'static str {
+    use sentinel_core::work::artifact::CODE_LANGUAGES;
+    let plain = language.trim().to_ascii_lowercase();
+    if let Some(known) = CODE_LANGUAGES.iter().find(|known| **known == plain) {
+        return known;
+    }
+    match plain.as_str() {
+        "js" | "jsx" | "node" | "node.js" | "nodejs" | "mjs" | "cjs" | "ecmascript" => "javascript",
+        "ts" | "tsx" => "typescript",
+        "py" | "python3" => "python",
+        "rs" => "rust",
+        "golang" => "go",
+        "kt" => "kotlin",
+        "c++" | "cc" | "cxx" | "hpp" => "cpp",
+        "c#" | "cs" => "csharp",
+        "rb" => "ruby",
+        "sh" | "shell" | "zsh" | "console" => "bash",
+        "yml" => "yaml",
+        "md" => "markdown",
+        "htm" | "xml" => "html",
+        "scss" | "sass" | "less" => "css",
+        "jsonc" | "json5" => "json",
+        "docker" => "dockerfile",
+        _ => "text",
+    }
+}
+
 fn tidy_picks(data: &mut Value) {
     // One pick is the recommendation: the first the lead marked.
     let mut recommended = false;
@@ -1582,6 +1638,37 @@ fn keep_shown_pictures(data: &mut WorkArtifactDataV1, shown: impl Fn(&str) -> bo
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn code_languages_and_long_node_names_are_tidied_not_refused() {
+        let mut code = json!({"language": "JavaScript", "text": "x"});
+        tidy_code(&mut code);
+        assert_eq!(code["language"], "javascript");
+        for (written, known) in [
+            ("Node.js", "javascript"),
+            ("ts", "typescript"),
+            ("Brainfuck", "text"),
+        ] {
+            let mut code = json!({"language": written});
+            tidy_code(&mut code);
+            assert_eq!(code["language"], known, "{written}");
+        }
+        let mut diagram = json!({"nodes": [
+            {"id": "a", "name": "A very long module name that runs on and on", "kind": "service"},
+            {"id": "server", "kind": "service"}
+        ], "edges": []});
+        tidy_code(&mut diagram);
+        assert!(
+            diagram["nodes"][0]["name"]
+                .as_str()
+                .unwrap()
+                .chars()
+                .count()
+                <= 28
+        );
+        assert_eq!(diagram["nodes"][1]["name"], "server");
+        assert!(super::super::schema::mismatch("diagram", &diagram).is_none());
+    }
 
     #[test]
     fn a_reply_written_as_markdown_is_set_not_refused() {
