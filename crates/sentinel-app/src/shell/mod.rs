@@ -1099,6 +1099,17 @@ impl Shell {
                 let _ = self.engine.hint_stage_motion(id, StageMotion::Slide);
                 let _ = self.relayout_with(true);
             }
+            Command::SetTopBar(height) => {
+                let height = sentinel_core::layout::clamp_top_bar(height);
+                let Some(win) = self.windows.focused_mut() else {
+                    return;
+                };
+                if win.metrics.top_bar == height {
+                    return;
+                }
+                win.metrics.top_bar = height;
+                let _ = self.relayout();
+            }
             Command::PeekSidebar { peek, slide } => {
                 self.peek_sidebar(peek, slide);
             }

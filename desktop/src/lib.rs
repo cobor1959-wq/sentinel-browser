@@ -2201,6 +2201,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             launcher_run,
             sidebar_set_width,
             sidebar_set_hidden,
+            chrome_set_top_bar,
             sidebar_peek,
             sidebar_resize,
             sidebar_resize_guide,
@@ -6271,6 +6272,17 @@ fn sidebar_set_hidden(caller: WebviewWindow, shell: State<'_, Handle>, hidden: b
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     platform::imp::sidebar_hidden(&caller, hidden);
     shell.dispatch(Command::SetSidebarHidden(hidden));
+}
+
+/// Makes room for the address bar across the top of the page area, or gives
+/// it back to the page when `height` is zero.
+#[tauri::command]
+#[specta::specta]
+fn chrome_set_top_bar(caller: WebviewWindow, shell: State<'_, Handle>, height: f64) {
+    if !authorize(&caller, CallerPolicy::Main, "chrome_set_top_bar") {
+        return;
+    }
+    shell.dispatch(Command::SetTopBar(height));
 }
 
 /// Brings a hidden sidebar over the page while the pointer wants it, or puts

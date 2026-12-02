@@ -20,9 +20,6 @@
   import { onDestroy, onMount } from "svelte";
   import { IS_WINDOWS } from "$shared/platform";
 
-  // While the address bar is set to stay in view, the sidebar holding it stays too.
-  let addressPinned = $derived(preferences.value("ui.address-bar-always") !== "false");
-
   const editor = createThemeEditor();
   onDestroy(() => editor.dispose());
 
@@ -165,8 +162,8 @@
     <Select
       label={m.settings_sidebar()}
       labelHidden
-      value={addressPinned ? "default" : preferences.value("sidebar.mode")}
-      disabled={preferences.saving() || addressPinned}
+      value={preferences.value("sidebar.mode")}
+      disabled={preferences.saving()}
       options={[
         { value: "default", label: m.settings_expanded() },
         IS_WINDOWS

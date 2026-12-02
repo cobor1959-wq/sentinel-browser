@@ -29,6 +29,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     tabsBootstrap: async () => {},
     tabsActivate: native.activate,
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
   });
 });
 afterEach(() => {

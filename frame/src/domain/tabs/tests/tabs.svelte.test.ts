@@ -38,6 +38,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     tabsSplit: vi.fn(),
     tabsUnsplit: vi.fn(),
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     sidebarPeek: async () => {},
     sidebarSetWidth: vi.fn(),
     tabDragOver: vi.fn(),

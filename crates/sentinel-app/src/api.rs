@@ -550,6 +550,9 @@ pub enum Command {
     SetSidebarWidth(f64, bool),
     /// The sidebar is put away, the page taking the window, or brought back.
     SetSidebarHidden(bool),
+    /// Height of the address bar drawn across the top of the page area, or
+    /// zero when the address bar stays in the sidebar.
+    SetTopBar(f64),
     /// A hidden sidebar comes over the page, or goes back beneath it, sliding
     /// as the card does or at once.
     PeekSidebar {

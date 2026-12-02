@@ -6,6 +6,7 @@
 import { commands } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
 import { expandBriefly } from "$session/sidebar-mode.svelte";
+import { preferences } from "$domain/preferences";
 
 const TYPING_PAUSE_MS = 90;
 
@@ -76,7 +77,9 @@ export function show(tab: string | null) {
   page = tab;
   if (!open) {
     open = true;
-    restoreSidebar = expandBriefly();
+    // A field across the top of the page is already in view.
+    restoreSidebar =
+      preferences.value("ui.address-bar-always") === "false" ? expandBriefly() : () => {};
   }
   focusRequest += 1;
 }

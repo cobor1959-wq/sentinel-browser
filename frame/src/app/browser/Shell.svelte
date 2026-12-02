@@ -72,6 +72,8 @@
   import { installChromeMenu } from "$shared/lib/chrome-menu";
   import { tabs } from "$domain/tabs";
   import { preferences } from "$domain/preferences";
+  /** The field's 34px and the 8px gap below it, before the page starts. */
+  const TOP_BAR_HEIGHT = 42;
   /** The new tab field's menu, kept out of the graph the launcher shares. */
   const loadMenu = () => import("$shared/ui/Menu");
   /** New Note, from the menu or its shortcut: a note starts where notes are open. */
@@ -242,6 +244,14 @@
   // A tool in full keeps the same rail beside its page, under the window's
   // own head, as Work does.
   let toolPage = $derived(browserPage.toolPage());
+  // "Always show address bar" puts the one address field across the top of
+  // the page area instead of in the sidebar, so neither a hidden sidebar nor
+  // a tool beside the rail (Sentinel AI) takes it away.
+  let topAddress = $derived(preferences.value("ui.address-bar-always") !== "false");
+  let topBarShown = $derived(topAddress && !inWork && !(toolPage && !paneled));
+  $effect(() => {
+    void commands.chromeSetTopBar(topBarShown ? TOP_BAR_HEIGHT : 0);
+  });
   let besideRail = $derived(paneled || toolPage);
   let incognito = $derived(tabs.profile()?.kind === "incognito");
   // The column's body settles in only when the environment changes, never on launch.
@@ -449,6 +459,30 @@
         {compact}
       />{/await}{/if}{/snippet}
 
+<!-- The address field with the tray of what acts on the page. There is only
+     ever one field mounted: native verifies a page's address through it. -->
+{#snippet fullAddress()}<AddressField compact={false}>
+    {#snippet trailing(page)}
+      <UtilityTray
+        label={page === null
+          ? m.utilities()
+          : page.warning
+            ? m.site_info_label_status({ status: page.warning })
+            : m.site_info_label()}
+        warning={page?.warning}
+      >
+        {#snippet children(open)}
+          {#snippet siteHead(name: string | null, control?: Snippet)}
+            <SiteHead {page} label={name}>{@render control?.()}</SiteHead>
+          {/snippet}
+          <BlockerShield {open} head={page ? siteHead : undefined} />
+          <ExtensionsSection />
+          <SiteDetails {page} {open} />
+        {/snippet}
+      </UtilityTray>
+    {/snippet}
+  </AddressField>{/snippet}
+
 <!-- The chrome view starts at the window's corner in every shape and draws
      the gutter itself, which stays a place to drag the window by. -->
 <div
@@ -464,12 +498,14 @@
   <Sidebar
     >{#snippet browserBody(compact)}
       {#if compact && (inWork || besideRail)}
-        {#if !inWork && !(toolPage && !paneled)}<AddressField {compact} /><StoreInstallRail />{/if}
+        {#if !inWork && !(toolPage && !paneled)}{#if !topAddress}<AddressField
+              {compact}
+            />{/if}<StoreInstallRail />{/if}
         {#if paneled && IS_WINDOWS}
           {#if browserPage.currentPage() === "settings"}<ModeTabs compact standalone />{/if}
           <div class="rail-search"><SidebarSearch /></div>
         {:else if paneled}<ModeTabs compact standalone />{/if}
-      {:else if compact}<AddressField {compact} /><StoreInstallRail />
+      {:else if compact}{#if !topAddress}<AddressField {compact} />{/if}<StoreInstallRail />
       {:else if !incognito && preferences.enabled("work")}<div class="sidebar-head">
           <ModeTabs />
         </div>{/if}
@@ -491,27 +527,7 @@
             whole column, field included; the tray rides the field itself,
             because everything in it acts on the page the field names.
           -->
-            <AddressField {compact}>
-              {#snippet trailing(page)}
-                <UtilityTray
-                  label={page === null
-                    ? m.utilities()
-                    : page.warning
-                      ? m.site_info_label_status({ status: page.warning })
-                      : m.site_info_label()}
-                  warning={page?.warning}
-                >
-                  {#snippet children(open)}
-                    {#snippet siteHead(name: string | null, control?: Snippet)}
-                      <SiteHead {page} label={name}>{@render control?.()}</SiteHead>
-                    {/snippet}
-                    <BlockerShield {open} head={page ? siteHead : undefined} />
-                    <ExtensionsSection />
-                    <SiteDetails {page} {open} />
-                  {/snippet}
-                </UtilityTray>
-              {/snippet}
-            </AddressField>
+            {#if !topAddress}{@render fullAddress()}{/if}
             <!-- Work floats its page over the whole window, sidebar included. -->
             {#if !inWork}<SidebarPagePermission />{/if}
 
@@ -622,6 +638,9 @@
       >{/snippet}</Sidebar
   >
   <div class="stage-column">
+    {#if topBarShown}<div class="top-address" data-tauri-drag-region>
+        {@render fullAddress()}
+      </div>{/if}
     {#if browserPage.navigationFailed()}<div class="navigation-error" role="alert">
         {m.browser_nav_failed()}
       </div>{/if}
@@ -803,6 +822,12 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
+  }
+
+  .top-address {
+    flex: none;
+    height: 42px;
+    padding-inline-start: 8px;
   }
 
   .stage-column > :global(main) {

@@ -16,6 +16,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     noteCall: native.note,
     resourceCall: native.resource,
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     sidebarPeek: async () => {},
     sidebarSetWidth: async () => {},
   });

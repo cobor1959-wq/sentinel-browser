@@ -41,21 +41,8 @@ export const sidebarResizeActive = () => drag !== null;
 export const sidebarResizeSettlement = () => resizeSettlement;
 
 export const sidebarMode = () => mode;
-export const isCompact = () => mode === "compact" && !addressPinned;
-export const isHidden = () => mode === "hidden" && !held && !addressPinned && !fullColumnShown();
-
-/** "Always show address bar": the address field lives in this column, so
- *  while the setting is on the column is never put away or shrunk to the
- *  rail. The stored shape is kept and returns when the setting is turned off. */
-let addressPinned = $state.raw(false);
-export const addressBarPinned = () => addressPinned;
-export function pinAddressBar(value: boolean) {
-  if (value === addressPinned) return;
-  const before = isHidden();
-  const beforeWidth = effectiveWidth();
-  addressPinned = value;
-  if (isHidden() !== before || effectiveWidth() !== beforeWidth) publish(true);
-}
+export const isCompact = () => mode === "compact";
+export const isHidden = () => mode === "hidden" && !held && !fullColumnShown();
 
 let fullColumnHolds = $state(0);
 export const fullColumnShown = () => fullColumnHolds > 0;
@@ -78,7 +65,7 @@ export const effectiveWidth = () =>
     ? expandedWidth
     : panelExtent > 0
       ? COMPACT_WIDTH + PANEL_GAP + panelExtent
-      : isCompact()
+      : mode === "compact"
         ? COMPACT_WIDTH
         : // Hidden keeps its width: it comes back over the page at that width.
           expandedWidth;
@@ -130,8 +117,6 @@ async function persistWidth(value: number, revision: number) {
 /** Resolves a raw drag width to whichever designed shape it lands in. */
 export function resolveDragWidth(value: number): { mode: SidebarMode; expanded: number } {
   if (!Number.isFinite(value) || value < SNAP_THRESHOLD) {
-    // A pinned address bar keeps the column: the drag stops at its narrowest.
-    if (addressPinned) return { mode: "default", expanded: MIN_EXPANDED_WIDTH };
     return { mode: PUT_AWAY, expanded: expandedWidth };
   }
   return { mode: "default", expanded: clampExpanded(value) };
@@ -315,7 +300,6 @@ export function expandBriefly({ fullColumn = false }: { fullColumn?: boolean } =
 
 export function toggleMode() {
   cancelSidebarResize();
-  if (addressPinned) return;
   desiredMode = desiredMode === "default" ? PUT_AWAY : "default";
   setMode(desiredMode);
 }
