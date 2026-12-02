@@ -8072,7 +8072,14 @@ fn finish_browser_setup(
     }
     #[cfg(feature = "work-product")]
     page_assist::install(app, engine.clone(), store.clone());
-    sentinel::install(engine.clone(), store.clone(), &data_dir);
+    // Off the startup path: opening the audit key can wait on a Keychain
+    // prompt for as long as the person takes to answer it.
+    {
+        let (engine, store, data_dir) = (engine.clone(), store.clone(), data_dir.clone());
+        let _ = std::thread::Builder::new()
+            .name("sentinel-install".into())
+            .spawn(move || sentinel::install(engine, store, &data_dir));
+    }
     mini::install(
         app,
         engine.clone(),
