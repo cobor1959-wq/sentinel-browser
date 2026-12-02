@@ -1,6 +1,7 @@
 //! End-to-end checks for the Milestone 1 definition of done (handoff 15.2),
 //! run over real Unix sockets with the real broker, gateway and audit log.
 //! Only the browser and the model provider are faked.
+#![cfg(unix)]
 
 use sentinel_agent_protocol::ModelRoute;
 use sentinel_agent_protocol::{
