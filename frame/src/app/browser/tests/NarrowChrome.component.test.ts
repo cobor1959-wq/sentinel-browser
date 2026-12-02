@@ -7,6 +7,7 @@ import { revision, tabFixture } from "$shared/testing/fixtures";
 import { favicons } from "$domain/favicons";
 import { surface } from "$domain/surface";
 import { tabs } from "$domain/tabs";
+import { preferences } from "$domain/preferences";
 import * as sidebar from "$session/sidebar-mode.svelte";
 import * as launch from "$session/motion.svelte";
 import Shell from "../Shell.svelte";
@@ -17,16 +18,19 @@ vi.mock("$shared/ipc/bindings", async () => {
     pagePermissionCardHost: async () => {},
     tabsBootstrap: async () => {},
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     sidebarPeek: async () => {},
     sidebarSetWidth: async () => {},
     sidebarResize: async () => false,
     sidebarResizeGuide: async () => true,
     settingSet: async () => ({ accepted: true, operation_id: null }),
+    settingGet: async () => null,
   });
 });
 
 afterEach(() => {
   sidebar.adoptMode("default");
+  preferences.dispose();
   favicons.dispose();
   surface.dispose();
   tabs.dispose();
@@ -41,6 +45,9 @@ test("the column's document cannot scroll sideways in a column-wide view", async
   await page.viewport(240, 720);
   document.documentElement.dataset.theme = "dark";
   launch.dispose();
+  // The field this guards is the sidebar's, so the address bar stays there.
+  await preferences.init();
+  emitNativeEvent("uiCommand", "preference.ui.address-bar-always=false");
   await surface.init();
   await tabs.init();
   await favicons.init();

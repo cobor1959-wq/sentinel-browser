@@ -2254,3 +2254,28 @@ fn a_destination_tab_that_navigated_away_can_close_after_returning() {
     assert_eq!(shell.recently_closed.len(), 1);
     assert_eq!(shell.recently_closed[0].url, NEW_TAB_DESTINATION);
 }
+
+#[test]
+fn a_top_bar_moves_the_page_below_it_and_nonsense_heights_are_refused() {
+    let (mut shell, engine, screen) = setup();
+    shell.handle(Command::Bootstrap);
+    let id = active_id(&screen);
+    navigate_and_commit(&mut shell, id, "travel.example");
+    let last_region = |engine: &FakeEngine| {
+        engine
+            .layout_regions
+            .lock()
+            .unwrap()
+            .last()
+            .copied()
+            .flatten()
+    };
+    let before = last_region(&engine).expect("page region");
+    shell.handle(Command::SetTopBar(42.0));
+    let below = last_region(&engine).expect("page region");
+    assert_eq!(below.y, before.y + 42.0);
+    assert_eq!(below.height, before.height - 42.0);
+    shell.handle(Command::SetTopBar(f64::NAN));
+    assert_eq!(last_region(&engine), Some(before));
+    assert_eq!(shell.windows.focused().unwrap().metrics.top_bar, 0.0);
+}

@@ -16,6 +16,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     profilesGet: async () => ({ status: "ok" as const, data: null }),
     settingGet: async () => null,
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     sidebarPeek: async () => {},
     sidebarSetWidth: vi.fn(async () => undefined),
   });

@@ -153,6 +153,8 @@
   "settings_layout": "Layout",
   "settings_sidebar": "Sidebar",
   "settings_sidebar_desc": "Keep tab titles in view, or make more room for the web.",
+  "address_bar_always": "Always show address bar",
+  "address_bar_always_desc": "Show the address bar across the top of the page, even with the sidebar hidden or Sentinel AI open. Off, it stays in the sidebar.",
   "settings_expanded": "Expanded",
   "settings_compact": "Compact",
   "settings_hidden": "Hidden",

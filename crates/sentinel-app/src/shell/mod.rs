@@ -1099,6 +1099,13 @@ impl Shell {
                 let _ = self.engine.hint_stage_motion(id, StageMotion::Slide);
                 let _ = self.relayout_with(true);
             }
+            Command::SetTopBar(height) => {
+                // Every main window, including one not focused or not yet
+                // created when the chrome first asks.
+                if self.windows.set_top_bar(height) {
+                    let _ = self.relayout();
+                }
+            }
             Command::PeekSidebar { peek, slide } => {
                 self.peek_sidebar(peek, slide);
             }

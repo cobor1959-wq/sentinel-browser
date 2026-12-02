@@ -33,6 +33,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     settingGet: async () => null,
     sidebarSetWidth: async () => {},
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     blockerStats: async () => ({ status: "ok", data: { today: 0, last7Days: 0, days: [] } }),
     timeCall: async () => ({ kind: "focus_days", days: [] }),
   });

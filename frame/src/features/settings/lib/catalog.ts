@@ -68,6 +68,12 @@ export const fields = {
     description: m.settings_sidebar_desc,
     initial: "default",
   },
+  "appearance.address-bar": {
+    section: "appearance",
+    label: m.address_bar_always,
+    description: m.address_bar_always_desc,
+    initial: true,
+  },
   "appearance.material": {
     section: "appearance",
     label: m.settings_material,

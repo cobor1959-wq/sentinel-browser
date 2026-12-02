@@ -1,7 +1,7 @@
 import "$styles/global.css";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import type { BlockerStatusView, SitePermissionsView } from "$shared/ipc/bindings";
 import { emitNativeEvent } from "$shared/testing/native-events";
 import { revision, tabFixture } from "$shared/testing/fixtures";
@@ -45,6 +45,7 @@ vi.mock("$domain/blocker", async (original) => ({
 vi.mock("$shared/ipc/bindings", async () => {
   const { mockBindings } = await import("$shared/testing/bindings");
   return mockBindings({
+    chromeSetTopBar: async () => {},
     tabsBootstrap: async () => {},
     pagePermissionCardHost: async () => {},
     runCommand: async () => ({ accepted: true, operation_id: null }),
@@ -86,6 +87,8 @@ afterEach(() => {
 });
 
 async function shell(over: Parameters<typeof tabFixture>[0] = {}) {
+  // A window's width: the address bar runs across the page beside the sidebar.
+  await page.viewport(1280, 800);
   await surface.init();
   await tabs.init();
   const tab = tabFixture({

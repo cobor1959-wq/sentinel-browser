@@ -33,6 +33,7 @@ vi.mock("$shared/ipc/bindings", async () => {
     sidebarPeek: async () => {},
     sidebarSetWidth: async () => {},
     sidebarSetHidden: async () => {},
+    chromeSetTopBar: async () => {},
     sidebarResize: async () => false,
     sidebarResizeGuide: native.guide,
   });

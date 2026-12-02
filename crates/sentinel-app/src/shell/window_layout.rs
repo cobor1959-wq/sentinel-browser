@@ -159,7 +159,10 @@ impl Shell {
         let chrome_layout = layout::compute(win.size, win.mode, win.metrics, chrome_present);
         if !self.chrome.position(ChromeFrame {
             rect: chrome_layout.chrome,
-            fill_width: chrome_layout.content.is_none(),
+            // A top bar spans the chrome across the window, so its width
+            // follows the window as it does with no page.
+            fill_width: chrome_layout.content.is_none()
+                || sentinel_core::layout::clamp_top_bar(win.metrics.top_bar) > 0.0,
             travel,
         }) {
             return NativeDispatch::Rejected;

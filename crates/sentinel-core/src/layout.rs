@@ -19,6 +19,19 @@ pub struct Metrics {
     pub caption: f64,
     /// The column is put away until the pointer asks for it.
     pub sidebar_hidden: bool,
+    /// Height of the address bar the chrome draws across the top of the page
+    /// area. Zero leaves the address bar in the sidebar.
+    pub top_bar: f64,
+}
+
+/// The tallest top bar native admits; anything else is refused as zero.
+pub const MAX_TOP_BAR: f64 = 96.0;
+
+pub fn clamp_top_bar(height: f64) -> f64 {
+    if !height.is_finite() || height <= 0.0 {
+        return 0.0;
+    }
+    height.min(MAX_TOP_BAR)
 }
 
 impl Default for Metrics {
@@ -29,6 +42,7 @@ impl Default for Metrics {
             gap: 8.0,
             caption: 0.0,
             sidebar_hidden: false,
+            top_bar: 0.0,
         }
     }
 }
@@ -140,7 +154,13 @@ fn sidebar(win: Size, m: Metrics, content_present: bool) -> Layout {
 
     // Hidden, the column keeps its width beneath the page, so it can come
     // over it without laying out again, and the page starts at the gutter.
-    let chrome_width = if m.sidebar_hidden {
+    // A top bar is drawn by the chrome above the page, so the chrome spans the
+    // window and the page sits on it below the bar. Pages are native views
+    // above the chrome, so the two still never contend for the cursor.
+    let top_bar = clamp_top_bar(m.top_bar);
+    let chrome_width = if top_bar > 0.0 {
+        win.width
+    } else if m.sidebar_hidden {
         (p + m.sidebar_width + HIDDEN_SHADOW_REACH).min(win.width)
     } else {
         p + m.sidebar_width
@@ -153,9 +173,9 @@ fn sidebar(win: Size, m: Metrics, content_present: bool) -> Layout {
     };
     let content = Rect::new(
         content_x,
-        p + m.caption,
+        p + m.caption + top_bar,
         win.width - content_x - p,
-        inner_h - m.caption,
+        (inner_h - m.caption - top_bar).max(0.0),
     );
     Layout {
         chrome,
@@ -183,7 +203,34 @@ mod tests {
         gap: 8.0,
         caption: 0.0,
         sidebar_hidden: false,
+        top_bar: 0.0,
     };
+
+    #[test]
+    fn a_top_bar_moves_the_page_down_and_spans_the_chrome_across_the_window() {
+        let m = Metrics { top_bar: 42.0, ..M };
+        let l = compute(Size::new(1200.0, 800.0), Mode::Sidebar, m, true);
+        assert_eq!(l.content, Some(Rect::new(256.0, 50.0, 936.0, 742.0)));
+        assert_eq!(l.chrome, Rect::new(0.0, 0.0, 1200.0, 800.0));
+        let hidden = Metrics {
+            sidebar_hidden: true,
+            ..m
+        };
+        let l = compute(Size::new(1200.0, 800.0), Mode::Sidebar, hidden, true);
+        assert_eq!(l.content, Some(Rect::new(8.0, 50.0, 1184.0, 742.0)));
+        assert_eq!(l.chrome, Rect::new(0.0, 0.0, 1200.0, 800.0));
+        // Without a page the chrome already has the window.
+        let l = compute(Size::new(1200.0, 800.0), Mode::Sidebar, m, false);
+        assert_eq!(l.content, None);
+    }
+
+    #[test]
+    fn the_top_bar_clamp_refuses_nonsense() {
+        assert_eq!(clamp_top_bar(f64::NAN), 0.0);
+        assert_eq!(clamp_top_bar(-4.0), 0.0);
+        assert_eq!(clamp_top_bar(42.0), 42.0);
+        assert_eq!(clamp_top_bar(10_000.0), MAX_TOP_BAR);
+    }
 
     #[test]
     fn a_hidden_sidebar_gives_the_page_the_window_and_waits_beneath_it() {

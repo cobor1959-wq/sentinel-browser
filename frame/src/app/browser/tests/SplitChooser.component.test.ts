@@ -31,6 +31,7 @@ vi.mock("$shared/lib/motion", async (original) => ({
 vi.mock("$shared/ipc/bindings", async () => {
   const { mockBindings } = await import("$shared/testing/bindings");
   return mockBindings({
+    chromeSetTopBar: async () => {},
     pagePermissionCardHost: async () => {},
     tabsBootstrap: async () => {},
     tabsSplit: native.split,

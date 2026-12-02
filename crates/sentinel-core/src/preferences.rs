@@ -7,6 +7,7 @@ pub const KEYS: &[&str] = &[
     "search.suggestions",
     "sidebar.mode",
     "sidebar.width",
+    "ui.address-bar-always",
     "ui.accent",
     "ui.material",
     "ui.reduce-motion",
@@ -322,6 +323,7 @@ pub fn value_allowed(key: &str, value: &str) -> bool {
                     .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'+' | b'-'))
         }
         "search.suggestions"
+        | "ui.address-bar-always"
         | "ui.reduce-motion"
         | "ui.newtab-greeting"
         | "ui.newtab-name"
