@@ -62,8 +62,8 @@ restart failure is not conclusively established.
 
 - `node --test scripts/qualification/macos-popup-recovery.test.mjs`: six passing
   tests, including wrong-origin/registration refusal and activation waiting.
-- `cargo clippy -p zephium-webext-macos --all-targets --features lab --locked -- -D warnings`: passed.
-- `cargo test -p zephium-webext-macos --lib --locked`: 30 passed.
+- `cargo clippy -p sentinel-webext-macos --all-targets --features lab --locked -- -D warnings`: passed.
+- `cargo test -p sentinel-webext-macos --lib --locked`: 30 passed.
 - `cargo fmt --all -- --check`, workspace Clippy with both `--all-targets` and
   `--lib`, and `-D warnings`: passed after merging main `5cf563fec`.
 - `cargo nextest run --workspace --locked --profile ci --retries 2`: 6,472 passed,

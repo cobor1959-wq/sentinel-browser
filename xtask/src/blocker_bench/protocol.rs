@@ -1,6 +1,6 @@
 //! The line protocol both benchmark drivers speak: JSON objects on stdout,
 //! one command at a time on stdin, each answered by a line with the same
-//! `id`. The Zephium app prefixes its lines with `@bench ` because its own
+//! `id`. The Sentinel app prefixes its lines with `@bench ` because its own
 //! logs share the stream.
 
 use std::io::{BufRead, BufReader, Write};

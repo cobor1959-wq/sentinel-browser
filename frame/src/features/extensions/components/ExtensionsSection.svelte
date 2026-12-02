@@ -19,7 +19,7 @@
       case "unsupported_platform":
         return "This extension action is not supported on this platform.";
       case "shutting_down":
-        return "Extensions are unavailable while Zephium is closing.";
+        return "Extensions are unavailable while Sentinel is closing.";
       case "runtime_superseded":
       case "runtime_unavailable":
       case "tab_unavailable":
@@ -29,7 +29,7 @@
         return "This extension popup is unavailable.";
       case "invalid_request":
       case "native_admission_failed":
-        return "Zephium couldn't open this extension action.";
+        return "Sentinel couldn't open this extension action.";
       case null:
         return "";
     }

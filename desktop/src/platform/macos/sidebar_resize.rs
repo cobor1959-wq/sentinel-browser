@@ -20,7 +20,7 @@ use objc2_foundation::{
 };
 use objc2_quartz_core::{CABasicAnimation, CAMediaTiming, CATransaction};
 use objc2_web_kit::WKWebView;
-use zephium_core::layout::{HIDDEN_CARD_INSET, MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH};
+use sentinel_core::layout::{HIDDEN_CARD_INSET, MAX_SIDEBAR_WIDTH, MIN_SIDEBAR_WIDTH};
 
 type Commit = Rc<dyn Fn(f64, u64, Option<bool>)>;
 static REVISION: AtomicU64 = AtomicU64::new(0);
@@ -115,7 +115,7 @@ pub struct Ivars {
 define_class!(
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumSidebarResizeControl"]
+    #[name = "SentinelSidebarResizeControl"]
     #[ivars = Ivars]
     pub(super) struct Control;
     impl Control {
@@ -208,7 +208,7 @@ define_class!(
 define_class!(
     #[unsafe(super(NSView))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumSidebarResizeGuide"]
+    #[name = "SentinelSidebarResizeGuide"]
     struct Guide;
     impl Guide {
         #[unsafe(method(hitTest:))]
@@ -420,7 +420,7 @@ impl Control {
                 CATransaction::setCompletionBlock(Some(&completed));
             }
             layer.setOpacity(0.0);
-            layer.addAnimation_forKey(&animation, Some(ns_string!("zephium.sidebar-guide.fade")));
+            layer.addAnimation_forKey(&animation, Some(ns_string!("sentinel.sidebar-guide.fade")));
             CATransaction::commit();
         }
     }

@@ -66,7 +66,7 @@ Its security-relevant deltas currently enforce these invariants:
   is refused with an empty 503 response; on macOS and Linux the refusal is
   synchronous and acquires no native deferral. Teardown seals and drains
   accounting, and late permit drops
-  cannot underflow or reopen it. Zephium's page-evaluation integration accepts
+  cannot underflow or reopen it. Sentinel's page-evaluation integration accepts
   primitive-only contracts: fixed-size discard and favicon results and one
   explicitly bounded HTML string. Page objects and attacker-controlled object
   serialization are not accepted as host protocol messages.
@@ -142,7 +142,7 @@ Its security-relevant deltas currently enforce these invariants:
   Before the embedder sees `Committed`, WebView2 hides both controller and
   child HWND, WebKitGTK revokes mapping, paint, and input, and WKWebView hides
   the native view. A guarded WebKitGTK child also remains unmapped throughout
-  construction; Zephium's stage performs its first map at validated offscreen
+  construction; Sentinel's stage performs its first map at validated offscreen
   geometry and is the only code allowed to reveal it after exact attribution.
   The embedder's synchronous callback can revoke its own per-view permit before
   those native calls pump re-entrant layout. Wry also exposes a bounded
@@ -296,7 +296,7 @@ platforms ignore the attribute. Without the builder call nothing changes.
 WebView initialization and navigation without changing browser-extension
 options. The separate extension startup gate retains its original admission
 role and runs first when present. Either failure follows owned controller cleanup.
-Zephium applies reputation settings through this hook for extension-disabled
+Sentinel applies reputation settings through this hook for extension-disabled
 ordinary, private and agent controllers as well as admitted extension contexts.
 Portable callback tests execute OFF-preserving configuration and gate refusal;
 Windows builder tests cover the actual enablement field. The Windows-only native
@@ -353,7 +353,7 @@ must be reviewed during upstream rebases.
   including in its independent dependency graph.
 
 - Native page navigation URLs use a 256 KiB allocation ceiling in both UTF-16
-  units and UTF-8 bytes, synchronized with Zephium's domain navigation bound.
+  units and UTF-8 bytes, synchronized with Sentinel's domain navigation bound.
   Unreadable/oversized native main-frame and new-window addresses report a
   metadata-free refusal instead of silently disappearing. WebKit identifies
   child-frame refusals separately; these never manufacture a whole-tab

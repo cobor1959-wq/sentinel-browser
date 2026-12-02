@@ -1,5 +1,5 @@
+use sentinel_map::{site::MAX_PRIMARY_LABEL_CHARS, Place, SectionRole, Source, Tier};
 use std::collections::BTreeSet;
-use zephium_map::{site::MAX_PRIMARY_LABEL_CHARS, Place, SectionRole, Source, Tier};
 
 const SHORT_TITLE_WORDS: usize = 3;
 const CARD_MEASURES: usize = 18;
@@ -30,8 +30,8 @@ pub(in crate::map_bench) const CLASSES: [&str; 21] = [
 pub(super) fn measure(place: &Place) -> [u64; CARD_MEASURES] {
     let mut counts = [0; CARD_MEASURES];
     counts[17] = u64::from(
-        zephium_map::site::title_segments(&place.title).count() > 1
-            && zephium_map::site::title_segments(&place.title)
+        sentinel_map::site::title_segments(&place.title).count() > 1
+            && sentinel_map::site::title_segments(&place.title)
                 .flat_map(str::split_whitespace)
                 .count()
                 > SHORT_TITLE_WORDS,
@@ -46,7 +46,7 @@ pub(super) fn measure(place: &Place) -> [u64; CARD_MEASURES] {
             counts[16] += u64::from(
                 e.locator.element.is_some()
                     && e.key.page_match() == place.entry.page_match()
-                    && zephium_map::site::skip_label(&e.label),
+                    && sentinel_map::site::skip_label(&e.label),
             );
         }
     }
@@ -59,7 +59,7 @@ pub(super) fn measure(place: &Place) -> [u64; CARD_MEASURES] {
             .iter()
             .filter(|e| e.tier == Tier::Primary)
             .count()
-            < zephium_map::site::MIN_NAV_ROWS,
+            < sentinel_map::site::MIN_NAV_ROWS,
     );
     let mut lower_priority = false;
     for entry in place.sections.iter().filter(|e| e.tier == Tier::Primary) {
@@ -142,7 +142,7 @@ pub(super) fn measure(place: &Place) -> [u64; CARD_MEASURES] {
         let url = child.key.as_url();
         if url.path() == "/" && url.host_str() != place.entry.as_url().host_str() {
             counts[9] += 1;
-            counts[5] += u64::from(zephium_map::site::display_hostname(url).is_none());
+            counts[5] += u64::from(sentinel_map::site::display_hostname(url).is_none());
         }
     }
     counts
@@ -151,8 +151,8 @@ pub(super) fn measure(place: &Place) -> [u64; CARD_MEASURES] {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sentinel_map::{site::read_site, Doc, DocLimits, PageKey};
     use url::Url;
-    use zephium_map::{site::read_site, Doc, DocLimits, PageKey};
 
     #[test]
     fn counts_rows_for_independent_defects_and_checks_the_root_child_host() {
@@ -185,7 +185,7 @@ mod tests {
 #[cfg(test)]
 mod extended_tests {
     use super::*;
-    use zephium_map::{site::read_site, Doc, DocLimits};
+    use sentinel_map::{site::read_site, Doc, DocLimits};
     #[test]
     fn counts_locale_duplicates_skip_links_and_compound_titles_across_tiers() {
         let url = url::Url::parse("https://workshop.example/").unwrap();
@@ -199,11 +199,11 @@ mod extended_tests {
         let mut place = read_site(&doc, &Default::default()).unwrap();
         let first = place.sections.pop().unwrap();
         let mut alias = first.clone();
-        alias.key = zephium_map::PageKey::from_url(&url.join("/b").unwrap()).unwrap();
+        alias.key = sentinel_map::PageKey::from_url(&url.join("/b").unwrap()).unwrap();
         let row = &mut place.sections[0];
         row.tier = Tier::Secondary;
         row.key = place.entry.clone();
-        row.locator.element = Some(zephium_map::key::LocatorText::new("main").unwrap());
+        row.locator.element = Some(sentinel_map::key::LocatorText::new("main").unwrap());
         row.label = "Skip to content".into();
         row.children = vec![first, alias];
         place.title = "Site | Three Words".into();

@@ -14,7 +14,7 @@ const MAX_TEXT_BYTES: usize = 4096;
 const MAX_LABEL_BYTES: usize = 80;
 const MAX_VALUES: usize = 32;
 const MAX_PAGES: usize = 5;
-const MAX_PAGE_URL_BYTES: usize = zephium_map::key::MAX_URL_BYTES;
+const MAX_PAGE_URL_BYTES: usize = sentinel_map::key::MAX_URL_BYTES;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -26,9 +26,9 @@ pub(super) enum Kind {
     List,
 }
 
-impl From<&zephium_map::QueryKind> for Kind {
-    fn from(kind: &zephium_map::QueryKind) -> Self {
-        use zephium_map::QueryKind;
+impl From<&sentinel_map::QueryKind> for Kind {
+    fn from(kind: &sentinel_map::QueryKind) -> Self {
+        use sentinel_map::QueryKind;
         match kind {
             QueryKind::Instant => Self::Instant,
             QueryKind::List => Self::List,
@@ -263,7 +263,7 @@ impl TryFrom<RawQuery> for CorpusQuery {
                                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case("https://"))
                             && !page.chars().any(|c| c.is_control() || c == '\\')
                             && url.as_str().len() <= MAX_PAGE_URL_BYTES
-                            && zephium_public_fetch::guard::public_target(url)
+                            && sentinel_public_fetch::guard::public_target(url)
                             && url.domain().and_then(host).is_some()
                     })
                     .ok_or(BenchError::new("invalid_corpus_page"))
@@ -429,7 +429,7 @@ mod tests {
     #[test]
     fn actual_corpora_when_available() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../zephium-audit/impl/search-map");
+            .join("../../../sentinel-audit/impl/search-map");
         let paths = [root.join("corpus-v0.toml"), root.join("corpus-v1.toml")];
         if let Some(corpus) = load_external_fixture(&paths).expect("both real corpora") {
             assert_eq!(corpus.hashes.len(), 2);

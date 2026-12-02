@@ -15,32 +15,37 @@ version = "0.1.0"
 edition = "2021"
 license = "MPL-2.0"
 authors = ["crynta"]
-repository = "https://github.com/zephium-browser/Zephium"
+repository = "https://github.com/cobor1959-wq/sentinel-browser"
 
 [workspace.dependencies]
-zephium-agentic = { path = "crates/zephium-agentic", version = "=0.1.0" }
-zephium-decision = { path = "crates/zephium-decision", version = "=0.1.0" }
-zephium-agent-model-catalog = { path = "crates/zephium-agent-model-catalog", version = "=0.1.0" }
-zephium-agent-runtime = { path = "crates/zephium-agent-runtime", version = "=0.1.0" }
-zephium-agent-provider-transport = { path = "crates/zephium-agent-provider-transport", version = "=0.1.0" }
-zephium-agent-controller = { path = "crates/zephium-agent-controller", version = "=0.1.0" }
-zephium-blocker = { path = "crates/zephium-blocker", version = "=0.1.0", default-features = false }
-zephium-blocker-service = { path = "crates/zephium-blocker-service", version = "=0.1.0", default-features = false }
-zephium-blocker-update = { path = "crates/zephium-blocker-update", version = "=0.1.0", default-features = false }
-zephium-account = { path = "crates/zephium-account", version = "=0.1.0" }
-zephium-core = { path = "crates/zephium-core", version = "=0.1.0" }
-zephium-credentials = { path = "crates/zephium-credentials", version = "=0.1.0" }
-zephium-ipc = { path = "crates/zephium-ipc", version = "=0.1.0" }
-zephium-engine = { path = "crates/zephium-engine", version = "=0.1.0" }
-zephium-notes = { path = "crates/zephium-notes", version = "=0.1.0" }
-zephium-import = { path = "crates/zephium-import", version = "=0.1.0" }
-zephium-private-fs = { path = "crates/zephium-private-fs", version = "=0.1.0" }
-zephium-store = { path = "crates/zephium-store", version = "=0.1.0" }
-zephium-voice = { path = "crates/zephium-voice", version = "=0.1.0" }
-zephium-update-transport = { path = "crates/zephium-update-transport", version = "=0.1.0", default-features = false }
-zephium-app = { path = "crates/zephium-app", version = "=0.1.0" }
-zephium-work-composition = { path = "crates/zephium-work-composition", version = "=0.1.0" }
-zephium-page-assist = { path = "crates/zephium-page-assist", version = "=0.1.0" }
+sentinel-agentic = { path = "crates/sentinel-agentic", version = "=0.1.0" }
+sentinel-decision = { path = "crates/sentinel-decision", version = "=0.1.0" }
+sentinel-agent-model-catalog = { path = "crates/sentinel-agent-model-catalog", version = "=0.1.0" }
+sentinel-agent-runtime = { path = "crates/sentinel-agent-runtime", version = "=0.1.0" }
+sentinel-agent-provider-transport = { path = "crates/sentinel-agent-provider-transport", version = "=0.1.0" }
+sentinel-agent-controller = { path = "crates/sentinel-agent-controller", version = "=0.1.0" }
+sentinel-blocker = { path = "crates/sentinel-blocker", version = "=0.1.0", default-features = false }
+sentinel-blocker-service = { path = "crates/sentinel-blocker-service", version = "=0.1.0", default-features = false }
+sentinel-blocker-update = { path = "crates/sentinel-blocker-update", version = "=0.1.0", default-features = false }
+sentinel-account = { path = "crates/sentinel-account", version = "=0.1.0" }
+sentinel-core = { path = "crates/sentinel-core", version = "=0.1.0" }
+sentinel-credentials = { path = "crates/sentinel-credentials", version = "=0.1.0" }
+sentinel-ipc = { path = "crates/sentinel-ipc", version = "=0.1.0" }
+sentinel-engine = { path = "crates/sentinel-engine", version = "=0.1.0" }
+sentinel-notes = { path = "crates/sentinel-notes", version = "=0.1.0" }
+sentinel-import = { path = "crates/sentinel-import", version = "=0.1.0" }
+sentinel-private-fs = { path = "crates/sentinel-private-fs", version = "=0.1.0" }
+sentinel-store = { path = "crates/sentinel-store", version = "=0.1.0" }
+sentinel-voice = { path = "crates/sentinel-voice", version = "=0.1.0" }
+sentinel-update-transport = { path = "crates/sentinel-update-transport", version = "=0.1.0", default-features = false }
+sentinel-app = { path = "crates/sentinel-app", version = "=0.1.0" }
+sentinel-work-composition = { path = "crates/sentinel-work-composition", version = "=0.1.0" }
+sentinel-page-assist = { path = "crates/sentinel-page-assist", version = "=0.1.0" }
+sentinel-agent-protocol = { path = "crates/sentinel-agent-protocol", version = "=0.1.0" }
+sentinel-audit-log = { path = "crates/sentinel-audit-log", version = "=0.1.0" }
+sentinel-model-gateway = { path = "crates/sentinel-model-gateway", version = "=0.1.0" }
+sentinel-permission-broker = { path = "crates/sentinel-permission-broker", version = "=0.1.0" }
+sentinel-research-agent = { path = "crates/sentinel-research-agent", version = "=0.1.0" }
 
 tauri = { version = "=2.11.3", features = ["macos-private-api"] }
 tauri-build = "2"

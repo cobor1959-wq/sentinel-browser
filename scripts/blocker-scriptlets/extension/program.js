@@ -1,1 +1,1 @@
-window.__zephium = (window.__zephium || 0) + 1;
+window.__sentinel = (window.__sentinel || 0) + 1;

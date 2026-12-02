@@ -1,7 +1,7 @@
 {
   "version": 1,
   "public_manifest": "eval/work-heldout-v2.json",
-  "public_manifest_sha256": "115638670a7360a03dcba3888d9ac51549a1cef8372990a2d1d12f498365689a",
+  "public_manifest_sha256": "f62aa95c7bad0dcbd6a11235b0f0bdc9af5dc45bc796d3baaa4342ea30e1097d",
   "public_tasks": [
     "rfc-9110",
     "package-requests",

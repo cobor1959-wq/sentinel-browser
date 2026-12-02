@@ -7,16 +7,16 @@ publish = false
 
 [features]
 default = []
-blocker-seed-runtime = ["dep:zephium-blocker", "zephium-blocker/runtime", "zephium-blocker/runtime-exact"]
-blocker-seed-webkit = ["dep:zephium-blocker", "zephium-blocker/webkit"]
+blocker-seed-runtime = ["dep:sentinel-blocker", "sentinel-blocker/runtime", "sentinel-blocker/runtime-exact"]
+blocker-seed-webkit = ["dep:sentinel-blocker", "sentinel-blocker/webkit"]
 
 [dependencies]
 base64.workspace = true
 minisign = "=0.10.0"
 regex = "=1.12.4"
 semver = "=1.0.28"
-zephium-core.workspace = true
-zephium-blocker = { workspace = true, optional = true }
+sentinel-core.workspace = true
+sentinel-blocker = { workspace = true, optional = true }
 flate2 = { version = "=1.1.9", default-features = false, features = ["rust_backend"] }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
@@ -28,9 +28,9 @@ toml = "0.9"
 psl = "=2.1.220"
 tokio = { workspace = true, features = ["time", "signal"] }
 url.workspace = true
-zephium-map = { version = "=0.1.0", path = "../crates/zephium-map" }
-zephium-map-driver = { version = "=0.1.0", path = "../crates/zephium-map-driver" }
-zephium-public-fetch = { version = "=0.1.0", path = "../crates/zephium-public-fetch" }
+sentinel-map = { version = "=0.1.0", path = "../crates/sentinel-map" }
+sentinel-map-driver = { version = "=0.1.0", path = "../crates/sentinel-map-driver" }
+sentinel-public-fetch = { version = "=0.1.0", path = "../crates/sentinel-public-fetch" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 libc = "=0.2.191"

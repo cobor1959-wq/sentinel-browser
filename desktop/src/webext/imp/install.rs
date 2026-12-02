@@ -4,10 +4,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use zephium_app::Handle;
-use zephium_core::ids::{ExtensionInstallId, ItemId, ProfileId};
-use zephium_webext::manifest::Manifest;
-use zephium_webext::{archive, crx, limits, permissions, store, ExtensionId};
+use sentinel_app::Handle;
+use sentinel_core::ids::{ExtensionInstallId, ItemId, ProfileId};
+use sentinel_webext::manifest::Manifest;
+use sentinel_webext::{archive, crx, limits, permissions, store, ExtensionId};
 
 use super::{compat_revision, platform, prepare_package, target, MAX_PACKAGE_BYTES};
 use crate::webext::{Entry, Original, Pending, WebExtensionReview, WebExtensions};
@@ -186,7 +186,7 @@ async fn review(
     #[cfg(target_os = "windows")]
     let review = {
         let mut review = review;
-        if enabled >= zephium_core::extensions::WINDOWS_RUNNING_EXTENSIONS
+        if enabled >= sentinel_core::extensions::WINDOWS_RUNNING_EXTENSIONS
             && !enabled_ids.contains(&review.id)
         {
             review.warnings.push("Windows can run eight extensions at once across all profiles. This extension will wait until you disable or remove another running extension.".into());
@@ -270,7 +270,7 @@ pub(super) fn stage(
         permissions.extend(report.added_permissions);
         let revision = compat_revision(&access);
         let prepared_digest =
-            zephium_webext::package::tree_digest(&dir).map_err(|e| e.to_string())?;
+            sentinel_webext::package::tree_digest(&dir).map_err(|e| e.to_string())?;
         let entry = Entry {
             install: existing
                 .map(|entry| entry.install.clone())
@@ -280,7 +280,7 @@ pub(super) fn stage(
             version: version.clone(),
             description: description.clone(),
             enabled: true,
-            package: zephium_webext::package::publication_identity(
+            package: sentinel_webext::package::publication_identity(
                 &source,
                 &revision,
                 &prepared_digest,
@@ -302,9 +302,9 @@ pub(super) fn stage(
             pinned: existing.is_some_and(|entry| entry.pinned),
         };
         #[cfg(target_os = "windows")]
-        zephium_webext::windows::path_budget(
+        sentinel_webext::windows::path_budget(
             &root.join("packages").join(id.as_str()).join(&entry.package),
-            zephium_webext::windows::longest_relative_path(&dir).map_err(|e| e.to_string())?,
+            sentinel_webext::windows::longest_relative_path(&dir).map_err(|e| e.to_string())?,
         )?;
         Ok(Staged {
             review: WebExtensionReview {
@@ -413,7 +413,7 @@ pub(in crate::webext) fn confirm(
     shell: &Handle,
     extensions: &WebExtensions,
     mut pending: Pending,
-    ticket: zephium_core::extensions::ExtensionPublicationTicket,
+    ticket: sentinel_core::extensions::ExtensionPublicationTicket,
 ) -> Result<(), String> {
     let id = pending.entry.id.clone();
     let publication = super::PUBLICATION
@@ -480,7 +480,7 @@ fn review_is_current(pending: &Pending, registry: &crate::webext::Registry) -> b
 /// Stores what a package was installed from, so it can be rebuilt when the
 /// compatibility layer changes.
 pub(super) fn original_identity(original: &Original) -> Result<String, String> {
-    use zephium_webext::package::{bytes_digest, tree_digest};
+    use sentinel_webext::package::{bytes_digest, tree_digest};
     Ok(match original {
         Original::Crx(bytes) => format!("crx-{}", bytes_digest(bytes)),
         Original::Zip(bytes) => format!("zip-{}", bytes_digest(bytes)),
@@ -542,7 +542,7 @@ pub(super) fn keep_original(
             let temporary = packages.join(format!(".{}.src", ExtensionInstallId::generate()));
             archive::copy_dir(path, &temporary, &archive::Limits::default())
                 .map_err(|e| e.to_string())?;
-            zephium_webext::package::publish_directory(&temporary, &target)
+            sentinel_webext::package::publish_directory(&temporary, &target)
                 .map_err(|e| e.to_string())
         }
     }
@@ -556,12 +556,12 @@ pub(super) fn publish(packages: &Path, pending: &Pending) -> Result<(), String> 
     std::fs::create_dir_all(packages).map_err(|e| e.to_string())?;
     keep_original(packages, &pending.entry.source, &pending.original)?;
     let target = packages.join(&pending.entry.package);
-    if zephium_webext::package::tree_digest(&pending.staged).map_err(|e| e.to_string())?
+    if sentinel_webext::package::tree_digest(&pending.staged).map_err(|e| e.to_string())?
         != pending.entry.prepared_digest
     {
         return Err("The prepared extension changed after review.".into());
     }
-    zephium_webext::package::publish_directory(&pending.staged, &target)
+    sentinel_webext::package::publish_directory(&pending.staged, &target)
         .map_err(|e| e.to_string())?;
     if let Original::Folder(path) = &pending.original {
         let _ = std::fs::remove_dir_all(path);
@@ -701,7 +701,7 @@ mod tests {
             "only macOS adds native transport to this storage-only fixture"
         );
         assert!(
-            !zephium_webext::permissions::external_native_messaging_allowed(
+            !sentinel_webext::permissions::external_native_messaging_allowed(
                 &trusted.reviewed_permissions,
                 trusted.publisher_verified
             )
@@ -862,7 +862,7 @@ mod tests {
             &mut registry,
             || true,
             |command| {
-                let zephium_app::Command::SetWebExtensions { extensions, .. } = command else {
+                let sentinel_app::Command::SetWebExtensions { extensions, .. } = command else {
                     panic!("wrong command")
                 };
                 loads = extensions;
@@ -928,7 +928,7 @@ mod tests {
             &mut registry,
             || true,
             |command| {
-                let zephium_app::Command::SetWebExtensions {
+                let sentinel_app::Command::SetWebExtensions {
                     extensions: loads,
                     failures,
                     profile: actual,
@@ -978,7 +978,7 @@ mod tests {
         let original = std::fs::read(extensions.registry_path(profile)).unwrap();
         // Block the atomic save without changing the existing readable registry.
         std::fs::create_dir(extensions.registry_path(profile).with_extension("json.tmp")).unwrap();
-        let request = zephium_ipc::WebExtensionAccessRequestView {
+        let request = sentinel_ipc::WebExtensionAccessRequestView {
             profile_id: profile.to_string(),
             request: "42".into(),
             extension_id: entry.id,
@@ -989,7 +989,7 @@ mod tests {
         let mut answers = Vec::new();
         let result = super::super::answer_access(
             |command| {
-                if let zephium_app::Command::AnswerWebExtensionAccess {
+                if let sentinel_app::Command::AnswerWebExtensionAccess {
                     profile,
                     request,
                     allowed,
@@ -1015,7 +1015,7 @@ mod tests {
             |command| {
                 assert!(matches!(
                     command,
-                    zephium_app::Command::AnswerWebExtensionAccess { allowed: false, .. }
+                    sentinel_app::Command::AnswerWebExtensionAccess { allowed: false, .. }
                 ));
             },
             &extensions,
@@ -1048,7 +1048,7 @@ mod tests {
         let ticket = crate::webext::imp::publication_ticket(&extensions, profile).unwrap();
         {
             let root = std::fs::canonicalize(&extensions.root).unwrap();
-            let mut io = zephium_core::extensions::REGISTRY_IO.lock().unwrap();
+            let mut io = sentinel_core::extensions::REGISTRY_IO.lock().unwrap();
             io.cancel(&root, profile);
             std::fs::remove_file(extensions.registry_path(profile)).unwrap();
         }
@@ -1067,7 +1067,7 @@ mod tests {
             let mut current = extensions.registry(profile);
             match change {
                 "delete" => {
-                    let _io = zephium_core::extensions::REGISTRY_IO.lock().unwrap();
+                    let _io = sentinel_core::extensions::REGISTRY_IO.lock().unwrap();
                     std::fs::remove_file(extensions.registry_path(profile)).unwrap();
                 }
                 "disable" => {

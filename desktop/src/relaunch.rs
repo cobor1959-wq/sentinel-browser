@@ -1,4 +1,4 @@
-//! Restarting Zephium when the person asks: the orderly close saves every
+//! Restarting Sentinel when the person asks: the orderly close saves every
 //! profile and retires the engine as a quit does, and the final exit starts
 //! the app again only when that close was clean.
 
@@ -6,7 +6,7 @@ use super::*;
 
 static AFTER_EXIT: AtomicBool = AtomicBool::new(false);
 
-/// Closes Zephium as a quit does, then starts it again.
+/// Closes Sentinel as a quit does, then starts it again.
 #[tauri::command]
 #[specta::specta]
 pub(crate) fn app_relaunch(caller: WebviewWindow, app: tauri::AppHandle) -> bool {
@@ -56,7 +56,7 @@ pub(crate) fn finish_after_cleanup(app: &tauri::AppHandle, cleanup_succeeded: bo
                 .spawn()
         }) {
             write_diagnostic(format_args!(
-                "shutdown: could not relaunch Zephium: {error}"
+                "shutdown: could not relaunch Sentinel: {error}"
             ));
         }
     }

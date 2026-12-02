@@ -36,14 +36,14 @@ export function customShortcut(
   )
     return null;
   try {
-    const url = new URL(template.replace("{query}", "zephium-query"));
+    const url = new URL(template.replace("{query}", "sentinel-query"));
     if (
       url.protocol !== "https:" ||
       url.username ||
       url.password ||
       url.hash ||
-      url.hostname.includes("zephium-query") ||
-      !(url.pathname.includes("zephium-query") || url.search.includes("zephium-query"))
+      url.hostname.includes("sentinel-query") ||
+      !(url.pathname.includes("sentinel-query") || url.search.includes("sentinel-query"))
     )
       return null;
     return {

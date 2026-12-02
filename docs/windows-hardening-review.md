@@ -119,7 +119,7 @@ passed live testing. The remaining work column is deliberately explicit.
 | Native chrome | Custom native caption, `HTMAXBUTTON` Snap hit testing, DPI-change handling, and high-contrast menu fallback exist. | Physical DPI, Snap, focus/IME, Narrator and touch acceptance; broader shortcut trace. |
 | Lifecycle | Content process-failure handling exists. Hidden tabs receive low-memory hints; sleeping tabs use `TrySuspend`/`Resume`. Native low/high-memory notifications drive the shared policy. Privileged recovery passed two real renderer crashes. | Longer sleep/wake and discarded-tab stress; launcher recovery acceptance. |
 | Certificates / runtime | Content certificate errors explicitly cancel. Actual WebView2 version, private mode and UDF identity are checked. Shipping arguments retain SmartScreen. Wry enables custom crash reporting to suppress automatic uploads. | Native failure-path checks and final security review. The owner-controlled vendor release blocker is unchanged. |
-| Permissions | Windows camera/microphone use WebView2's prompt; macOS has a browser-owned deferred broker. Other page permissions and client certificates are denied; HTTP sign-in on human tabs uses Zephium's own card, and is denied elsewhere. Privileged UI denies ambient capabilities. | Permission UX parity and supported capability decisions; no silent granting of currently denied capabilities. |
+| Permissions | Windows camera/microphone use WebView2's prompt; macOS has a browser-owned deferred broker. Other page permissions and client certificates are denied; HTTP sign-in on human tabs uses Sentinel's own card, and is denied elsewhere. Privileged UI denies ambient capabilities. | Permission UX parity and supported capability decisions; no silent granting of currently denied capabilities. |
 | IPC / navigation | Chrome has a navigation lock and caller-scoped commands; content uses separate native views. Privileged subframes and external URI launches have native guards. External-app requests pass through browser approval before `ShellExecuteW`. Windows userscripts remain disabled pending CDP isolation proof. | Complete origin/source and navigation-race review across all bridges; userscript support is a deliberate parity gap. |
 | Downloads | Windows uses private staging, handle/identity checks, Attachment Services, and verified Internet-zone `Zone.Identifier` metadata. | Real interrupted/resumed downloads, scanner rejection, filesystem and file-lock edge cases. |
 | Private data | Runtime generations and browser-process exit ownership govern UDF cleanup; deleting live locked WebView2 data is avoided. | Crash/relaunch residue checks and broader cookie-isolation qualification. |
@@ -155,7 +155,7 @@ $env:CARGO_PROFILE_DEV_DEBUG='0'
 $env:CARGO_PROFILE_TEST_DEBUG='0'
 $env:CARGO_INCREMENTAL='0'
 cargo test --workspace --locked -j 2 --no-run
-# Use the zephium_engine test executable printed above; run alone:
+# Use the sentinel_engine test executable printed above; run alone:
 & <engine-test-executable> native_windows_runtime_recovery --ignored --nocapture --test-threads=1
 ```
 
@@ -164,8 +164,8 @@ installed extension or the owner's browsing profile. Its passing branches also
 verify sleeping-tab style refresh, popup crash closure, one failed native popup
 close, disabled-extension removal at capacity, and restoration in a fresh
 process. Stable queue order and retry on a freed slot are implemented in
-`crates/zephium-app/src/shell/webext.rs`; native admission/removal ownership is in
-`crates/zephium-engine/src/host/webext_windows.rs`.
+`crates/sentinel-app/src/shell/webext.rs`; native admission/removal ownership is in
+`crates/sentinel-engine/src/host/webext_windows.rs`.
 
 ## Validation record
 
@@ -229,7 +229,7 @@ These are debug correctness checks, not release performance measurements.
 The native chrome test is opt-in under
 `platform::windows::renderer::tests::privileged_renderer_recovers_twice_through_native_process_failed`.
 The engine's `native_protection_qualification` test uses
-`ZEPHIUM_PROTECTION_SITE=fixture` or `csp`, `ZEPHIUM_PROTECTION_MODE=on`,
+`SENTINEL_PROTECTION_SITE=fixture` or `csp`, `SENTINEL_PROTECTION_MODE=on`,
 and `--ignored --nocapture --test-threads=1`. All reported native checks here
 use debug binaries for correctness. Their incidental timing output must not
 be presented as release performance evidence.
@@ -340,7 +340,7 @@ The earlier Windows branch remains available independently at `f937e2db`.
 | Native Work lifecycle, first preview, action guard | Passed |
 | Native Work `webmail-inbox`, `writes`, `human` | Initial runs failed; fresh narrow reruns and limits are detailed below |
 | Workspace source-contract tests (`xtask`) | 159 passed, 14 failed; the first workspace run stopped here |
-| Remaining workspace targets (`--exclude xtask --no-fail-fast`) | Completed; only `zephium-app --lib` failed (the default AppData temporary-directory run described above) |
+| Remaining workspace targets (`--exclude xtask --no-fail-fast`) | Completed; only `sentinel-app --lib` failed (the default AppData temporary-directory run described above) |
 | Strict workspace Clippy | Failed: oversized variants, boolean-expression lints, argument count and an `unreachable!` in the integrated Work code |
 | Frame emitted-style check | Failed on the integrated Work input glow (`0 -10px 40px -20px var(--glow)`); the checker still requires at most a 3px contact-shadow blur |
 
@@ -390,9 +390,9 @@ to obtain a passing gate. Full details are retained in
 `target/review-qa/integrated-workspace-tests.log` and
 `target/review-qa/integrated-clippy-4.log`.
 
-The final QA executable is `target/review-qa/Zephium Review QA.exe`, built with
+The final QA executable is `target/review-qa/Sentinel Review QA.exe`, built with
 `--debug --no-bundle --config ../target/review-qa/tauri.review-qa.conf.json`.
-Its identifier is `app.zephium.review-qa`; its security configuration matches
+Its identifier is `app.sentinel.review-qa`; its security configuration matches
 the integrated product configuration. Direct launch from the packaged development
 host redirects newly created Roaming descendants into that host's MSIX cache,
 which correctly fails the runtime canonical-parent check. Launching through

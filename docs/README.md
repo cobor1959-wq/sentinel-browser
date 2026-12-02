@@ -1,4 +1,4 @@
-# Zephium documentation
+# Sentinel documentation
 
 Code and tests are the evidence of present behavior. Where documents appear to
 disagree, `security-model.md` controls claims about enforced security,
@@ -9,7 +9,7 @@ controls product intent.
 
 - [Architecture](architecture.md): implemented browser structure, domain ownership and native lifecycle.
 - [Security model](security-model.md): the guarantees the tree enforces and the gates for disabled capabilities.
-- [Product system](product-system.md): what Zephium is, the first-release scope and the target architecture.
+- [Product system](product-system.md): what Sentinel is, the first-release scope and the target architecture.
 - [Frontend contract](frontend.md): stack, ownership, import boundaries and native presentation rules for `frame/`.
 
 ## Browser features
@@ -51,17 +51,16 @@ controls product intent.
 - [Using extensions](extensions-user-guide.md): installing from the Chrome Web Store and what to expect.
 - [Initial release scope](extension-release-scope.md): what extension support covers and its completion criteria.
 - [Windows extension QA](windows-extension-qa.md): the isolated QA build, acceptance checklist and performance checks.
-- [Windows extension lab](../crates/zephium-webext-windows/README.md): native qualification harness.
+- [Windows extension lab](../crates/sentinel-webext-windows/README.md): native qualification harness.
 
 ## Ad blocking
 
 - [Ad and tracker protection](adblock.md): the native network blocker, cosmetic hiding and release gates.
 - [Cosmetic index delivery](adblock-cosmetic-index.md): keeping the generic cosmetic index out of every page.
-- [Blocker fuzz harness](../crates/zephium-blocker/fuzz/README.md): running the fuzz targets.
+- [Blocker fuzz harness](../crates/sentinel-blocker/fuzz/README.md): running the fuzz targets.
 
 ## Contributing and maintenance
 
 - [Contributing](../CONTRIBUTING.md): prerequisites, workflow and quality bar.
 - [Security maintenance](security-maintenance.md): recurring security and engine-floor checks.
-- [Release engineering](../.github/RELEASE.md): building, signing and publishing releases.
 - [Frame guide](../frame/README.md): layout of the Svelte frontend.

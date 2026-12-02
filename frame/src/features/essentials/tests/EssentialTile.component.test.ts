@@ -102,11 +102,11 @@ test("a tile reads closed, open or in front, and the dot is only for a page", as
 test("the close adds nothing to what native reads from the row", async () => {
   const tab = tabFixture({ id: "mail", title: "Mail" });
   const view = await tile(tab).screen;
-  const row = view.container.querySelector("[data-zephium-tab-id]")!;
-  expect(view.container.querySelectorAll("[data-zephium-tab-id]")).toHaveLength(1);
-  expect(row.getAttribute("data-zephium-tab-url")).toBe(tab.url);
-  const label = row.querySelector("[data-zephium-tab-label]")!;
+  const row = view.container.querySelector("[data-sentinel-tab-id]")!;
+  expect(view.container.querySelectorAll("[data-sentinel-tab-id]")).toHaveLength(1);
+  expect(row.getAttribute("data-sentinel-tab-url")).toBe(tab.url);
+  const label = row.querySelector("[data-sentinel-tab-label]")!;
   expect(label.textContent).toBe("Mail");
   expect(label.childElementCount).toBe(0);
-  expect(row.querySelector(".essential-close [data-zephium-tab-label]")).toBeNull();
+  expect(row.querySelector(".essential-close [data-sentinel-tab-label]")).toBeNull();
 });

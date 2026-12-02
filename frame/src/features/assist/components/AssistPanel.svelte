@@ -17,9 +17,11 @@
     PaintBoardIcon,
     PencilEdit02Icon,
     Settings02Icon,
+    Shield01Icon,
   } from "../lib/icons";
   import Composer from "./Composer.svelte";
   import HistoryView from "./HistoryView.svelte";
+  import SentinelView from "./SentinelView.svelte";
   import SiteStyles from "./SiteStyles.svelte";
   import Thread from "./Thread.svelte";
 
@@ -60,7 +62,7 @@
     session?.forget((tab) => urls.get(tab));
   });
 
-  let view = $state<"thread" | "history" | "styles">("thread");
+  let view = $state<"thread" | "history" | "styles" | "sentinel">("thread");
   $effect(() => {
     void space;
     view = "thread";
@@ -108,6 +110,7 @@
       disabled: !session?.status?.page,
     },
     { kind: "item" as const, id: "models", label: m.assist_menu_models(), icon: Settings02Icon },
+    { kind: "item" as const, id: "sentinel", label: m.assist_menu_sentinel(), icon: Shield01Icon },
     { kind: "separator" as const },
     {
       kind: "item" as const,
@@ -128,7 +131,7 @@
   ]);
 
   function choose(id: string) {
-    if (id === "history" || id === "styles") view = id;
+    if (id === "history" || id === "styles" || id === "sentinel") view = id;
     else if (id === "models") void commands.runCommand("settings.ai").catch(() => {});
     else if (id === "close") viewProps.onclose();
     else if (id === "delete") {
@@ -176,6 +179,7 @@
     {#if session}
       {#if view === "history"}<HistoryView {session} onback={() => (view = "thread")} />
       {:else if view === "styles"}<SiteStyles {session} onback={() => (view = "thread")} />
+      {:else if view === "sentinel"}<SentinelView onback={() => (view = "thread")} />
       {:else}<Thread
           {session}
           onwork={(work) => void openWork(work)}

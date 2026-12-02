@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
-use zephium_core::runtime_security::RuntimeSecurityAdvisory;
-use zephium_core::webview2::{RuntimeGeneration, RuntimeGenerationKind, UnexpectedBrowser};
+use sentinel_core::runtime_security::RuntimeSecurityAdvisory;
+use sentinel_core::webview2::{RuntimeGeneration, RuntimeGenerationKind, UnexpectedBrowser};
 
 static RUNTIME_STATE: OnceLock<RuntimeGeneration> = OnceLock::new();
 /// A privileged browser started that this run's record does not cover.
@@ -33,9 +33,9 @@ pub fn prepare(
     let runtime = RuntimeGeneration::prepare(
         &data_dir.join("privileged-runtime"),
         RuntimeGenerationKind::Privileged,
-        &zephium_engine::WindowsLeftoverProcesses,
+        &sentinel_engine::WindowsLeftoverProcesses,
     )?;
-    for line in zephium_engine::generation_report_lines("privileged", runtime.report()) {
+    for line in sentinel_engine::generation_report_lines("privileged", runtime.report()) {
         crate::write_diagnostic(format_args!("{line}"));
     }
     // Main and the panel each start one browser, before either is recorded.
@@ -52,8 +52,8 @@ pub fn prepare(
     let panel = runtime.root().join(panel_label);
     fs::create_dir(&main)?;
     fs::create_dir(&panel)?;
-    let main = zephium_core::webview2::canonical_user_data_directory(&main)?;
-    let panel = zephium_core::webview2::canonical_user_data_directory(&panel)?;
+    let main = sentinel_core::webview2::canonical_user_data_directory(&main)?;
+    let panel = sentinel_core::webview2::canonical_user_data_directory(&panel)?;
     if main.parent() != Some(runtime.root()) || panel.parent() != Some(runtime.root()) {
         return Err(io::Error::other(
             "privileged WebView2 UDF escaped its owned runtime generation",
@@ -71,7 +71,7 @@ pub fn record_browser_process(process_id: u32) {
     let Some(runtime) = RUNTIME_STATE.get() else {
         return;
     };
-    let recorded = zephium_engine::browser_process_record(process_id)
+    let recorded = sentinel_engine::browser_process_record(process_id)
         .ok_or_else(|| io::Error::other("the browser process could not be read"))
         .and_then(|record| runtime.record_browser_process(record));
     if let Err(error) = recorded {

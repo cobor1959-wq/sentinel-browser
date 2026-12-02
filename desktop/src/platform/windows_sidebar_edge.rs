@@ -19,7 +19,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 
 use super::pointer;
 use crate::edge_reach::at_edge;
-use zephium_core::layout::HIDDEN_CARD_INSET;
+use sentinel_core::layout::HIDDEN_CARD_INSET;
 
 struct Edge {
     window: WebviewWindow,
@@ -108,7 +108,7 @@ fn moved(_: HWND) {
         crate::emit_to_privileged(
             window.app_handle(),
             window.label(),
-            "zephium:sidebar-edge",
+            "sentinel:sidebar-edge",
             &serde_json::json!({ "near": near, "over": over }),
         );
     }

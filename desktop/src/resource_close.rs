@@ -291,7 +291,7 @@ pub(super) fn confirm_update_relaunch(
             |send| {
                 app.run_on_main_thread(move || {
                     #[cfg(any(target_os = "macos", target_os = "windows"))]
-                    zephium_engine::downloads_in_progress(move |active| {
+                    sentinel_engine::downloads_in_progress(move |active| {
                         let _ = send.send(active);
                     });
                     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
@@ -368,7 +368,7 @@ pub(super) fn cancel_prepared(app: &tauri::AppHandle) {
         std::mem::take(&mut gate.flushed)
     };
     for (label, token) in flushed {
-        super::emit_to_privileged(app, &label, "zephium:resource-close-cancelled", &token);
+        super::emit_to_privileged(app, &label, "sentinel:resource-close-cancelled", &token);
     }
 }
 
@@ -458,14 +458,14 @@ fn request_flush(
     let (requests, receivers) = gate.enlist_new(
         &mut participants,
         |label| app.get_webview_window(label).is_some(),
-        || zephium_core::ids::ResourceId::generate().to_string(),
+        || sentinel_core::ids::ResourceId::generate().to_string(),
     );
     drop(gate);
     if let Some(panel) = app.try_state::<super::overlay::Overlay>() {
         panel.wake();
     }
     for (label, token) in &requests {
-        super::emit_to_privileged(&app, label, "zephium:resource-close", token);
+        super::emit_to_privileged(&app, label, "sentinel:resource-close", token);
     }
     tauri::async_runtime::spawn(async move {
         let mut participants = participants;
@@ -483,14 +483,14 @@ fn request_flush(
                     let (additional, waiting) = gate.enlist_new(
                         &mut participants,
                         |label| app.get_webview_window(label).is_some(),
-                        || zephium_core::ids::ResourceId::generate().to_string(),
+                        || sentinel_core::ids::ResourceId::generate().to_string(),
                     );
                     drop(gate);
                     if let Some(panel) = app.try_state::<super::overlay::Overlay>() {
                         panel.wake();
                     }
                     for (label, token) in &additional {
-                        super::emit_to_privileged(&app, label, "zephium:resource-close", token);
+                        super::emit_to_privileged(&app, label, "sentinel:resource-close", token);
                     }
                     requests.extend(additional);
                     receivers = waiting;
@@ -549,7 +549,7 @@ fn request_flush(
                     super::emit_to_privileged(
                         &app,
                         label,
-                        "zephium:resource-close-cancelled",
+                        "sentinel:resource-close-cancelled",
                         token,
                     );
                 }

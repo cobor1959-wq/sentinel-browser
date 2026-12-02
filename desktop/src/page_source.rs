@@ -29,7 +29,7 @@ pub(crate) async fn page_source(
     let shell = app.state::<Handle>().inner().clone();
     if !shell.dispatch(Command::PageSource {
         id,
-        done: zephium_app::SourceCompletion::new(move |document| {
+        done: sentinel_app::SourceCompletion::new(move |document| {
             let _ = send.send(document);
         }),
     }) {

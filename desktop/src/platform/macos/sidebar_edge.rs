@@ -17,8 +17,8 @@ use objc2_app_kit::{
     NSWindow, NSWindowOrderingMode,
 };
 use objc2_foundation::{MainThreadMarker, NSObject, NSPoint, NSPointInRect, NSRect};
+use sentinel_core::layout::HIDDEN_CARD_INSET;
 use tauri::{Manager, WebviewWindow};
-use zephium_core::layout::HIDDEN_CARD_INSET;
 
 use crate::edge_reach::at_edge;
 
@@ -32,7 +32,7 @@ pub struct Ivars {
 define_class!(
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumSidebarEdge"]
+    #[name = "SentinelSidebarEdge"]
     #[ivars = Ivars]
     pub struct Edge;
 
@@ -120,7 +120,7 @@ impl Edge {
         crate::emit_to_privileged(
             ivars.window.app_handle(),
             ivars.window.label(),
-            "zephium:sidebar-edge",
+            "sentinel:sidebar-edge",
             &serde_json::json!({ "near": near, "over": over }),
         );
     }

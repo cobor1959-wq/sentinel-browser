@@ -1,0 +1,27 @@
+[package]
+name = "sentinel-blocker-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = []
+official-https = ["sentinel-blocker-update/official-https"]
+tuf = ["sentinel-blocker-update/tuf"]
+
+[dependencies]
+flate2 = "=1.1.9"
+serde.workspace = true
+serde_json.workspace = true
+ring.workspace = true
+thiserror.workspace = true
+sentinel-blocker.workspace = true
+sentinel-blocker-update.workspace = true
+sentinel-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[[example]]
+name = "official_update_probe"
+required-features = ["official-https"]

@@ -2,7 +2,7 @@
 //! the focused profile and formats the file; this asks where to put it.
 
 use super::*;
-use zephium_core::export::{ExportKind, ExportRefusal};
+use sentinel_core::export::{ExportKind, ExportRefusal};
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, specta::Type, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -37,13 +37,13 @@ fn target(kind: ExportKindView) -> Target {
     match kind {
         ExportKindView::Bookmarks => Target {
             kind: ExportKind::Bookmarks,
-            name: "Zephium bookmarks.html",
+            name: "Sentinel bookmarks.html",
             filter: "HTML",
             extension: "html",
         },
         ExportKindView::History => Target {
             kind: ExportKind::History,
-            name: "Zephium history.csv",
+            name: "Sentinel history.csv",
             filter: "CSV",
             extension: "csv",
         },
@@ -69,7 +69,7 @@ pub(crate) async fn export_browser_data(
     let shell = app.state::<Handle>().inner().clone();
     if !shell.dispatch(Command::Export {
         kind: target.kind,
-        done: zephium_app::ExportCompletion::new(move |reply| {
+        done: sentinel_app::ExportCompletion::new(move |reply| {
             let _ = send.send(reply);
         }),
     }) {

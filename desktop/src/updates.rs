@@ -1,4 +1,4 @@
-//! Updates from GitHub Releases, signed with Zephium's updater key.
+//! Updates from GitHub Releases, signed with Sentinel's updater key.
 //!
 //! A check downloads a newer release in the background and parks it on disk.
 //! It installs when the person relaunches, or on macOS when they quit, always
@@ -64,8 +64,13 @@ static INSTALL_AFTER_EXIT: Mutex<Option<(Parked, std::path::PathBuf)>> = Mutex::
 
 const SUPPORTED: bool = !cfg!(debug_assertions) && cfg!(any(target_os = "macos", windows));
 
+/// Sentinel has no update server of its own yet. The inherited updater
+/// endpoint belongs to the original upstream project, whose builds must never replace
+/// this app, so automatic updates stay off for every identity.
+const UPDATE_SERVER: Option<&str> = None;
+
 fn supported_identity(native_release: bool, identifier: &str) -> bool {
-    native_release && identifier == "app.zephium"
+    native_release && UPDATE_SERVER == Some(identifier)
 }
 
 fn supported(app: &tauri::AppHandle) -> bool {
@@ -401,7 +406,7 @@ pub(crate) fn update_relaunch(caller: WebviewWindow, app: tauri::AppHandle) -> b
             };
             let worker_app = install_app.clone();
             let spawned = std::thread::Builder::new()
-                .name("zephium-update-install".into())
+                .name("sentinel-update-install".into())
                 .spawn(move || {
                     let next_version = parked.update.version.clone();
                     if let Err(error) = stage(parked, &worker_app) {
@@ -475,7 +480,7 @@ pub(crate) fn restore(app: &tauri::AppHandle, directory: &std::path::Path) {
     if !path.exists() {
         return;
     }
-    // The installer replaced this build and exited before Zephium could clean
+    // The installer replaced this build and exited before Sentinel could clean
     // up; running the retained version means the update finished.
     if recovery::retained_version(&path)
         .is_some_and(|version| version == app.package_info().version.to_string())
@@ -517,7 +522,7 @@ fn stage(mut parked: Parked, _app: &tauri::AppHandle) -> Result<(), InstallError
 }
 
 /// The Windows installer replaces the running executable, so it starts only
-/// after Zephium has shut down completely.
+/// after Sentinel has shut down completely.
 #[cfg(target_os = "windows")]
 fn stage(mut parked: Parked, app: &tauri::AppHandle) -> Result<(), InstallError> {
     let path = lock(&app.state::<Updates>().recovery_path)
@@ -593,7 +598,7 @@ fn install_on_quit(app: &tauri::AppHandle) {
 
 /// Called after the WebView2 runtime has been released. On success the
 /// installer takes over; the caller then flushes logs and terminates this
-/// process. The installer relaunches Zephium itself.
+/// process. The installer relaunches Sentinel itself.
 #[cfg(target_os = "windows")]
 pub(crate) fn finish_after_exit(clean: bool) {
     let Some((mut parked, _path)) = lock(&INSTALL_AFTER_EXIT).take() else {
@@ -621,11 +626,11 @@ pub(crate) fn finish_after_exit(clean: bool) {
 #[cfg(target_os = "windows")]
 fn explain_deferred_update() {
     rfd::MessageDialog::new()
-        .set_title(menu_text::label("Zephium update postponed"))
+        .set_title(menu_text::label("Sentinel update postponed"))
         .set_level(rfd::MessageLevel::Warning)
         .set_description(menu_text::message(
             "native_update_postponed_message",
-            "Zephium could not finish the update safely. The downloaded update has been kept. Open Zephium again to retry from Settings → About.",
+            "Sentinel could not finish the update safely. The downloaded update has been kept. Open Sentinel again to retry from Settings → About.",
         ))
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -658,7 +663,7 @@ mod highlight_tests {
     #[test]
     fn release_notes_become_a_short_plain_list() {
         let notes = "## What's Changed\n\
-* feat(browse): ask before a page opens another app by @crynta in https://github.com/zephium-browser/Zephium/pull/60\n\
+* feat(browse): ask before a page opens another app by @crynta in https://github.com/cobor1959-wq/sentinel-browser/pull/60\n\
 - **Page dialogs** now show as a sheet ([#61](https://github.com/x/y/pull/61)).\n\
 - Fix `confirm()` returning false\n\
 - one\n- two\n- three\n\
@@ -684,19 +689,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_release_production_identity_can_use_the_production_updater() {
-        assert!(supported_identity(true, "app.zephium"));
+    fn updates_stay_off_until_sentinel_has_its_own_update_server() {
         for identifier in [
-            "app.zephium.dev",
-            "app.zephium.protection-qa",
-            "app.zephium.files-qa",
-            "app.zephium.webext-qa",
+            "app.sentinel",
+            "app.sentinel.dev",
+            "app.sentinel.protection-qa",
+            "app.sentinel.files-qa",
+            "app.sentinel.webext-qa",
             "",
-            "app.zephium.evil",
+            "app.sentinel.evil",
         ] {
             assert!(!supported_identity(true, identifier), "{identifier}");
         }
-        assert!(!supported_identity(false, "app.zephium"));
+        assert!(!supported_identity(false, "app.sentinel"));
     }
 
     #[test]
@@ -731,7 +736,7 @@ mod tests {
             .split("/// Opens the system")
             .next()
             .unwrap();
-        assert!(dialog.contains(".set_title(menu_text::label(\"Zephium update postponed\"))"));
+        assert!(dialog.contains(".set_title(menu_text::label(\"Sentinel update postponed\"))"));
         assert!(dialog.contains(".set_description(menu_text::message("));
         assert!(dialog.contains("\"native_update_postponed_message\""));
     }

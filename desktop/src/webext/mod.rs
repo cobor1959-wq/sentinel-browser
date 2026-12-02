@@ -12,10 +12,10 @@
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use sentinel_app::Handle;
+use sentinel_core::ids::ProfileId;
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, State, WebviewWindow};
-use zephium_app::Handle;
-use zephium_core::ids::ProfileId;
 
 use crate::{authorize, shutdown_started, CallerPolicy};
 
@@ -203,7 +203,7 @@ fn remove_previous_repository(data_dir: &Path) {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("zephium-legacy-extension-cleanup".into())
+        .name("sentinel-legacy-extension-cleanup".into())
         .spawn(move || {
             unseal(&path);
             if let Err(error) = std::fs::remove_dir_all(&path) {
@@ -341,7 +341,7 @@ pub(crate) enum WebExtensionStoreButtonState {
 }
 
 /// What the install button on the Web Store listing in `tab_id` shows. A
-/// click on it arrives as `zephium:web-extension-store-click`.
+/// click on it arrives as `sentinel:web-extension-store-click`.
 #[tauri::command]
 #[specta::specta]
 pub(crate) fn web_extension_store_button(
@@ -352,18 +352,19 @@ pub(crate) fn web_extension_store_button(
     state: WebExtensionStoreButtonState,
     label: String,
 ) -> bool {
-    use zephium_core::ports::engine::{StoreButton, StoreButtonState};
+    use sentinel_core::ports::engine::{StoreButton, StoreButtonState};
     if !authorize(&caller, CallerPolicy::Main, "web_extension_store_button") {
         return false;
     }
-    let Some(tab) = zephium_core::ids::ItemId::parse(&tab_id) else {
+    let Some(tab) = sentinel_core::ids::ItemId::parse(&tab_id) else {
         return false;
     };
-    if zephium_webext::ExtensionId::parse(&extension_id).is_none() {
+    if sentinel_webext::ExtensionId::parse(&extension_id).is_none() {
         return false;
     }
     let label_chars = label.chars().count();
-    if label_chars == 0 || label_chars > zephium_core::ports::engine::MAX_STORE_BUTTON_LABEL_CHARS {
+    if label_chars == 0 || label_chars > sentinel_core::ports::engine::MAX_STORE_BUTTON_LABEL_CHARS
+    {
         return false;
     }
     let state = match state {
@@ -371,7 +372,7 @@ pub(crate) fn web_extension_store_button(
         WebExtensionStoreButtonState::Adding => StoreButtonState::Adding,
         WebExtensionStoreButtonState::Remove => StoreButtonState::Remove,
     };
-    shell.dispatch(zephium_app::Command::ShowStoreButton {
+    shell.dispatch(sentinel_app::Command::ShowStoreButton {
         tab,
         button: StoreButton {
             extension: extension_id,
@@ -553,7 +554,8 @@ pub(crate) async fn web_extension_retry(
         &shell,
         &extensions,
         ProfileId::parse(&profile_id).ok_or("Invalid profile.")?,
-        zephium_core::ids::ExtensionInstallId::parse(&install_id).ok_or("Invalid installation.")?,
+        sentinel_core::ids::ExtensionInstallId::parse(&install_id)
+            .ok_or("Invalid installation.")?,
     )
     .await;
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
@@ -567,7 +569,7 @@ pub(crate) async fn web_extension_retry(
 /// grant it again.
 pub(crate) fn access_removed(
     app: &tauri::AppHandle,
-    removal: zephium_ipc::WebExtensionAccessRemovalView,
+    removal: sentinel_ipc::WebExtensionAccessRemovalView,
 ) {
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
@@ -594,7 +596,7 @@ pub(crate) fn access_removed(
 pub(crate) async fn web_extension_answer_access(
     caller: WebviewWindow,
     shell: State<'_, Handle>,
-    request: zephium_ipc::WebExtensionAccessRequestView,
+    request: sentinel_ipc::WebExtensionAccessRequestView,
     allowed: bool,
 ) -> Result<(), String> {
     if !authorize(&caller, CallerPolicy::Main, "web_extension_answer_access") {

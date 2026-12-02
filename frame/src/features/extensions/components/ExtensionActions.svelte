@@ -73,7 +73,7 @@
   class="actions"
   role="group"
   aria-label={m.webext_page_title()}
-  data-zephium-extension-actions
+  data-sentinel-extension-actions
 >
   {#each actions as action (action.runtime.install_id)}
     {@const installed = webext.byInstall(action.runtime.install_id)}

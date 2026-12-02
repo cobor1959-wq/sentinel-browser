@@ -1,0 +1,31 @@
+[package]
+name = "sentinel-agent-controller"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+build = false
+
+[features]
+default = []
+provider-transport = [
+    "dep:sentinel-agent-provider-transport",
+    "dep:sentinel-decision",
+    "sentinel-agent-provider-transport/provider-transport",
+]
+probe-harness = [
+    "provider-transport",
+    "sentinel-agent-provider-transport/probe-harness",
+]
+
+[dependencies]
+thiserror.workspace = true
+tokio = { workspace = true, features = ["time"] }
+sentinel-agentic.workspace = true
+sentinel-decision = { workspace = true, optional = true }
+sentinel-agent-model-catalog.workspace = true
+sentinel-agent-provider-transport = { workspace = true, optional = true }
+sentinel-agent-runtime.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

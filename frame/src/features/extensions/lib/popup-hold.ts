@@ -31,10 +31,10 @@ export function holdWhilePopupOpen(): void {
     clearTimeout(longest);
     window.removeEventListener("blur", blurred);
     window.removeEventListener("focus", focused);
-    window.removeEventListener("zephium:popover-closed", closed);
+    window.removeEventListener("sentinel:popover-closed", closed);
     release();
   }
   window.addEventListener("blur", blurred);
   window.addEventListener("focus", focused);
-  window.addEventListener("zephium:popover-closed", closed);
+  window.addEventListener("sentinel:popover-closed", closed);
 }

@@ -5,16 +5,16 @@ use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use serde::{Deserialize, Serialize};
-use tokio::task::{Id as TaskId, JoinSet};
-use url::Url;
-use zephium_map::{
+use sentinel_map::{
     session::{ReadState, Sections},
     Entry,
 };
-use zephium_public_fetch::{
+use sentinel_public_fetch::{
     PublicReader, ReadRefusal, ReadRequest, ReadSession, ReaderLimits, RouteSource,
 };
+use serde::{Deserialize, Serialize};
+use tokio::task::{Id as TaskId, JoinSet};
+use url::Url;
 
 use super::corpus::{Corpus, CorpusQuery, QueryLabel, MAX_CORPUS_FILES, MAX_QUERIES};
 use super::engine::{
@@ -75,8 +75,8 @@ impl From<ReaderLimits> for ReaderConfig {
             max_decoded_bytes: limits.max_decoded_bytes,
             max_wire_bytes: limits.max_wire_bytes,
             max_header_bytes: limits.max_header_bytes,
-            max_redirects: zephium_public_fetch::MAX_REDIRECTS,
-            max_location_bytes: zephium_public_fetch::MAX_LOCATION_BYTES,
+            max_redirects: sentinel_public_fetch::MAX_REDIRECTS,
+            max_location_bytes: sentinel_public_fetch::MAX_LOCATION_BYTES,
         }
     }
 }
@@ -1040,10 +1040,10 @@ fn compare_sections(
                                 comparison.state = "missing_opened_entry";
                             }
                         }
-                        Err(zephium_map::session::OpenRefusal::UnknownEntry) => {
+                        Err(sentinel_map::session::OpenRefusal::UnknownEntry) => {
                             comparison.state = "missing_asked_entry"
                         }
-                        Err(zephium_map::session::OpenRefusal::NotOpenable) => {
+                        Err(sentinel_map::session::OpenRefusal::NotOpenable) => {
                             comparison.state = "not_openable";
                             comparison.read = before.as_ref().and_then(|entry| entry.read);
                         }

@@ -1,6 +1,6 @@
 use std::cell::Cell;
 
-use zephium_map::session::Sections;
+use sentinel_map::session::Sections;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct SectionFlags {

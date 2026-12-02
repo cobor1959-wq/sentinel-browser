@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import vm from 'node:vm';
 
-const library = new URL('../../crates/zephium-blocker/src/scriptlets/', import.meta.url);
+const library = new URL('../../crates/sentinel-blocker/src/scriptlets/', import.meta.url);
 const source = (name) => readFileSync(new URL(name, library), 'utf8')
   .split('\n').filter((line) => !line.startsWith('//')).join('\n');
 const files = ['pattern.js', 'json-pruner.js', 'request-matcher.js', 'timer-booster.js', 'text-replacer.js',
   'json-prune.js', 'json-prune-fetch-response.js', 'json-prune-xhr-response.js', 'nano-settimeout-booster.js',
   'nano-setinterval-booster.js', 'trusted-replace-fetch-response.js', 'trusted-replace-xhr-response.js',
   'trusted-prevent-dom-bypass.js', 'no-xhr-if.js', 'object-editor.js', 'trusted-edit-inbound-object.js',
-  'zephium-player-marker.js'];
+  'sentinel-player-marker.js'];
 
 const page = (fetchBody) => {
   class FakeXhr extends EventTarget {
@@ -63,7 +63,7 @@ const player = () => ({
 // The pruner: chains, wildcards, removal tokens and required props.
 {
   const context = page('{}');
-  const prune = (remove, require, value) => context.zephiumJsonPruner(remove, require)(value);
+  const prune = (remove, require, value) => context.sentinelJsonPruner(remove, require)(value);
   assert.deepEqual(prune('a.b', '', { a: { b: 1, c: 2 } }).value, { a: { c: 2 } });
   assert.deepEqual(prune('[].ad', '', [{ ad: 1, x: 1 }, { ad: 2 }]).value, [{ x: 1 }, {}]);
   assert.deepEqual(prune('*.ad', '', { one: { ad: 1 }, two: { ad: 2, y: 3 } }).value, { one: {}, two: { y: 3 } });
@@ -81,17 +81,17 @@ const player = () => ({
 // The pattern argument.
 {
   const context = page('{}');
-  assert.ok(context.zephiumPattern('/\\/player(\\?|$)/')('https://www.youtube.com/youtubei/v1/player?key=1'));
-  assert.ok(!context.zephiumPattern('/\\/player(\\?|$)/')('https://www.youtube.com/youtubei/v1/player_ads'));
-  assert.ok(context.zephiumPattern('player')('/v1/player'));
-  assert.ok(context.zephiumPattern('')('anything'));
-  assert.ok(!context.zephiumPattern('/(/')('anything'));
+  assert.ok(context.sentinelPattern('/\\/player(\\?|$)/')('https://www.youtube.com/youtubei/v1/player?key=1'));
+  assert.ok(!context.sentinelPattern('/\\/player(\\?|$)/')('https://www.youtube.com/youtubei/v1/player_ads'));
+  assert.ok(context.sentinelPattern('player')('/v1/player'));
+  assert.ok(context.sentinelPattern('')('anything'));
+  assert.ok(!context.sentinelPattern('/(/')('anything'));
 }
 
 // json-prune: JSON.parse and Response.json.
 {
   const context = page('{}');
-  context.zephiumJsonPrune('adPlacements adSlots playerAds');
+  context.sentinelJsonPrune('adPlacements adSlots playerAds');
   const parsed = vm.runInContext(`JSON.parse(${JSON.stringify(JSON.stringify(player()))})`, context);
   assert.deepEqual(Object.keys(parsed), ['playabilityStatus', 'streamingData']);
   const viaResponse = await vm.runInContext(`new Response(${JSON.stringify(JSON.stringify(player()))}).json()`, context);
@@ -102,7 +102,7 @@ const player = () => ({
 // json-prune-fetch-response: only matching requests, and the response keeps its address.
 {
   const context = page(JSON.stringify(player()));
-  context.zephiumJsonPruneFetchResponse('adPlacements adSlots playerAds', '', 'propsToMatch', '/\\/player(\\?|$)/');
+  context.sentinelJsonPruneFetchResponse('adPlacements adSlots playerAds', '', 'propsToMatch', '/\\/player(\\?|$)/');
   const edited = await context.fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', { method: 'POST' });
   assert.equal(edited.url, 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false');
   assert.equal(edited.status, 200);
@@ -110,18 +110,18 @@ const player = () => ({
   const other = await context.fetch('https://www.youtube.com/youtubei/v1/next');
   assert.ok((await other.json()).adPlacements);
   const named = page(JSON.stringify(player()));
-  named.zephiumJsonPruneFetchResponse('adSlots', '', 'propsToMatch', 'method:POST');
+  named.sentinelJsonPruneFetchResponse('adSlots', '', 'propsToMatch', 'method:POST');
   assert.ok((await (await named.fetch('/x', { method: 'GET' })).json()).adSlots);
   assert.equal((await (await named.fetch('/x', { method: 'POST' })).json()).adSlots, undefined);
   const text = page('not json');
-  text.zephiumJsonPruneFetchResponse('adSlots', '', 'propsToMatch', 'player');
+  text.sentinelJsonPruneFetchResponse('adSlots', '', 'propsToMatch', 'player');
   assert.equal(await (await text.fetch('/player')).text(), 'not json');
 }
 
 // json-prune-xhr-response: text and json response types.
 {
   const context = page('{}');
-  context.zephiumJsonPruneXhrResponse('adPlacements adSlots', '', 'propsToMatch', '/\\/player(?:\\?.+)?$/');
+  context.sentinelJsonPruneXhrResponse('adPlacements adSlots', '', 'propsToMatch', '/\\/player(?:\\?.+)?$/');
   const request = (url, responseType) => {
     const xhr = new context.XMLHttpRequest();
     xhr.open('POST', url);
@@ -145,7 +145,7 @@ const player = () => ({
 // The text replacer: `*`, strings and regular expressions as String.prototype.replace, and `includes`.
 {
   const context = page('{}');
-  const edit = (pattern, replacement, text, ...options) => context.zephiumTextReplacer(pattern, replacement, options)(text);
+  const edit = (pattern, replacement, text, ...options) => context.sentinelTextReplacer(pattern, replacement, options)(text);
   assert.equal(edit('*', '', 'anything'), '');
   assert.equal(edit('*', '{}', 'anything'), '{}');
   assert.equal(edit('"adSlots"', '"no_ads"', '{"adSlots":[],"x":{"adSlots":1}}'), '{"no_ads":[],"x":{"adSlots":1}}');
@@ -154,11 +154,11 @@ const player = () => ({
   assert.equal(edit('absent', 'x', 'text'), null);
   assert.equal(edit('a', 'b', 'a', 'includes', 'zzz'), null);
   assert.equal(edit('a', 'b', 'a z', 'includes', '/z$/'), 'b z');
-  assert.equal(context.zephiumTextReplacer('', 'x', []), null);
-  assert.equal(context.zephiumTextReplacer('/(/', 'x', []), null);
+  assert.equal(context.sentinelTextReplacer('', 'x', []), null);
+  assert.equal(context.sentinelTextReplacer('/(/', 'x', []), null);
   // One expression serves every response: a sticky or global one starts each from the beginning.
   for (const pattern of ['/a/y', '/a/g']) {
-    const reused = context.zephiumTextReplacer(pattern, 'b', []);
+    const reused = context.sentinelTextReplacer(pattern, 'b', []);
     assert.equal(reused('ab'), 'bb', pattern);
     assert.equal(reused('ab'), 'bb', pattern);
   }
@@ -178,7 +178,7 @@ const playerText = () => JSON.stringify({
 // trusted-replace-fetch-response: the rules' own patterns, only on matching requests, keeping the address.
 {
   const context = page(playerText());
-  context.zephiumTrustedReplaceFetchResponse('"adPlacements"', '"no_ads"', 'player?');
+  context.sentinelTrustedReplaceFetchResponse('"adPlacements"', '"no_ads"', 'player?');
   const edited = await context.fetch('https://www.youtube.com/youtubei/v1/player?prettyPrint=false', { method: 'POST' });
   assert.equal(edited.url, 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false');
   assert.equal(edited.status, 200);
@@ -187,31 +187,31 @@ const playerText = () => JSON.stringify({
   assert.ok(body.no_ads && body.adSlots && body.streamingData);
   assert.ok((await (await context.fetch('https://www.youtube.com/youtubei/v1/next')).json()).adPlacements);
   const both = page(playerText());
-  both.zephiumTrustedReplaceFetchResponse('"adPlacements"', '"no_ads"', 'player?');
-  both.zephiumTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'player?');
+  both.sentinelTrustedReplaceFetchResponse('"adPlacements"', '"no_ads"', 'player?');
+  both.sentinelTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'player?');
   const keys = Object.keys(await (await both.fetch('/youtubei/v1/player?key=1')).json());
   assert.ok(!keys.includes('adPlacements') && !keys.includes('adSlots') && keys.includes('videoDetails'));
   const named = page(playerText());
-  named.zephiumTrustedReplaceFetchResponse('*', '', 'method:/GET|HEAD/');
+  named.sentinelTrustedReplaceFetchResponse('*', '', 'method:/GET|HEAD/');
   assert.equal(await (await named.fetch('/x', { method: 'GET' })).text(), '');
   assert.ok((await (await named.fetch('/x', { method: 'POST' })).json()).adSlots);
   const gated = page(playerText());
-  gated.zephiumTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', '', 'includes', 'notInThisBody');
+  gated.sentinelTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', '', 'includes', 'notInThisBody');
   assert.ok((await (await gated.fetch('/player')).json()).adSlots);
   const untouched = page(playerText());
-  untouched.zephiumTrustedReplaceFetchResponse('', 'x', 'player');
+  untouched.sentinelTrustedReplaceFetchResponse('', 'x', 'player');
   assert.ok((await (await untouched.fetch('/player')).json()).adSlots);
   // A URL-only call is a GET, and a method fetch() normalizes matches in upper case.
   const methods = page(playerText());
-  methods.zephiumTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'method:GET');
+  methods.sentinelTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'method:GET');
   assert.equal((await (await methods.fetch('/x')).json()).adSlots, undefined);
   const posted = page(playerText());
-  posted.zephiumTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'method:POST');
+  posted.sentinelTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'method:POST');
   assert.equal((await (await posted.fetch('/x', { method: 'post' })).json()).adSlots, undefined);
   assert.ok((await (await posted.fetch('/x', { method: 'patch' })).json()).adSlots);
   // A request from another realm is known by its tag, not its prototype.
   const foreign = page(playerText());
-  foreign.zephiumTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'player?');
+  foreign.sentinelTrustedReplaceFetchResponse('"adSlots"', '"no_ads"', 'player?');
   const request = { url: 'https://www.youtube.com/youtubei/v1/player?key=1', method: 'POST', [Symbol.toStringTag]: 'Request' };
   assert.equal((await (await foreign.fetch(request)).json()).adSlots, undefined);
   // Copies of the edited response, and copies of those, keep its address.
@@ -232,7 +232,7 @@ const playerText = () => JSON.stringify({
     return xhr;
   };
   const cut = page('{}');
-  cut.zephiumTrustedReplaceXhrResponse('/"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms', '$1', '/\\/player(?:\\?.+)?$/');
+  cut.sentinelTrustedReplaceXhrResponse('/"adPlacements.*?("adSlots"|"adBreakHeartbeatParams")/gms', '$1', '/\\/player(?:\\?.+)?$/');
   const textual = request(cut, 'https://www.youtube.com/youtubei/v1/player?key=1', '');
   assert.deepEqual(Object.keys(JSON.parse(textual.responseText)),
     ['responseContext', 'playabilityStatus', 'streamingData', 'adSlots', 'adBreakHeartbeatParams', 'videoDetails']);
@@ -246,17 +246,17 @@ const playerText = () => JSON.stringify({
   assert.ok(JSON.parse(early.responseText).adPlacements);
   // The other rule takes the placements out with what follows them, up to the closing bracket.
   const whole = page('{}');
-  whole.zephiumTrustedReplaceXhrResponse('/"adPlacements.*?([A-Z]"\\}|"\\}{2,4})\\}\\],/', '', '/playlist\\?list=|\\/player(?:\\?.+)?$|watch\\?[tv]=/');
+  whole.sentinelTrustedReplaceXhrResponse('/"adPlacements.*?([A-Z]"\\}|"\\}{2,4})\\}\\],/', '', '/playlist\\?list=|\\/player(?:\\?.+)?$|watch\\?[tv]=/');
   const pruned = JSON.parse(request(whole, 'https://www.youtube.com/youtubei/v1/player', '').responseText);
   assert.equal(pruned.adPlacements, undefined);
   assert.ok(pruned.adSlots && pruned.videoDetails);
   // An edit that leaves a json response unparsable keeps the original.
   const broken = page('{}');
-  broken.zephiumTrustedReplaceXhrResponse('*', '{', '');
+  broken.sentinelTrustedReplaceXhrResponse('*', '{', '');
   assert.ok(request(broken, '/player', 'json').response.adSlots);
   // A lower-case method open() normalizes still matches, and responseText of json still throws.
   const typed = page('{}');
-  typed.zephiumTrustedReplaceXhrResponse('"adSlots"', '"no_ads"', 'method:POST');
+  typed.sentinelTrustedReplaceXhrResponse('"adSlots"', '"no_ads"', 'method:POST');
   const lower = new typed.XMLHttpRequest();
   lower.open('post', '/player');
   lower.responseType = '';
@@ -274,7 +274,7 @@ const playerText = () => JSON.stringify({
   const later = (handler, delay) => setTimeout(handler, delay);
   const context = page('{}');
   context.setTimeout = later;
-  context.zephiumNoXhrIf('/\\/api\\/stats\\/atr\\?.+&docid=/ method:POST');
+  context.sentinelNoXhrIf('/\\/api\\/stats\\/atr\\?.+&docid=/ method:POST');
   const sent = [];
   context.XMLHttpRequest.prototype.send = new Proxy(context.XMLHttpRequest.prototype.send, {});
   const open = (method, url, responseType = '') => {
@@ -305,7 +305,7 @@ const playerText = () => JSON.stringify({
   const relative = page('{}');
   relative.setTimeout = later;
   relative.document = { baseURI: 'https://www.youtube.com/watch?v=1' };
-  relative.zephiumNoXhrIf('/^\\/api\\/stats\\/qoe/');
+  relative.sentinelNoXhrIf('/^\\/api\\/stats\\/qoe/');
   const qoe = new relative.XMLHttpRequest();
   qoe.open('GET', '/api/stats/qoe?x=1#frag', false);
   qoe.send();
@@ -341,7 +341,7 @@ const playerText = () => JSON.stringify({
   // One response object per type, and responseText only for text.
   const objects = page('{}');
   objects.setTimeout = later;
-  objects.zephiumNoXhrIf('ads.js', 'emptyObj');
+  objects.sentinelNoXhrIf('ads.js', 'emptyObj');
   const typed = new objects.XMLHttpRequest();
   typed.responseType = 'json';
   typed.open('GET', 'https://cdn.test/ads.js');
@@ -355,7 +355,7 @@ const playerText = () => JSON.stringify({
   assert.equal(typed.responseText, '{}');
   const directive = (value, responseType = '') => {
     const other = page('{}');
-    other.zephiumNoXhrIf('ads.js !example.com', value);
+    other.sentinelNoXhrIf('ads.js !example.com', value);
     const xhr = new other.XMLHttpRequest();
     xhr.responseType = responseType;
     xhr.open('GET', 'https://cdn.test/ads.js', false);
@@ -369,13 +369,13 @@ const playerText = () => JSON.stringify({
   assert.equal(directive('length:5-7').length >= 5, true);
   assert.equal(directive('war:noop-vast3.xml'), '');
   const negated = page('{}');
-  negated.zephiumNoXhrIf('ads.js !example.com');
+  negated.sentinelNoXhrIf('ads.js !example.com');
   const kept = new negated.XMLHttpRequest();
   kept.open('GET', 'https://example.com/ads.js', false);
   kept.send();
   assert.equal(kept.readyState, undefined);
   const silent = page('{}');
-  silent.zephiumNoXhrIf();
+  silent.sentinelNoXhrIf();
   assert.equal(Object.getOwnPropertyDescriptor(silent.XMLHttpRequest.prototype, 'status'), undefined);
 }
 
@@ -420,7 +420,7 @@ const playerText = () => JSON.stringify({
   const Node = makeNode();
   Object.assign(parent, { Node, ...dom });
   parent.fetch = new Proxy(parent.fetch, { apply: () => Promise.resolve('patched') });
-  parent.zephiumTrustedPreventDomBypass('Node.prototype.appendChild', 'fetch');
+  parent.sentinelTrustedPreventDomBypass('Node.prototype.appendChild', 'fetch');
   const frame = new FakeFrame(frameWindow);
   new Node().appendChild(frame);
   assert.equal(await frameWindow.fetch('/youtubei/v1/player'), 'patched');
@@ -429,7 +429,7 @@ const playerText = () => JSON.stringify({
   const ParsingNode = makeNode();
   Object.assign(parsing, { Node: ParsingNode, ...dom });
   vm.runInContext('JSON.parse = new Proxy(JSON.parse, { apply: () => "parent" });', parsing);
-  parsing.zephiumTrustedPreventDomBypass('Node.prototype.appendChild', 'JSON.parse');
+  parsing.sentinelTrustedPreventDomBypass('Node.prototype.appendChild', 'JSON.parse');
   const nestedWindow = vm.createContext({});
   const nested = new FakeFrame(vm.runInContext('globalThis', nestedWindow));
   new ParsingNode().appendChild(new FakeElement([nested]));
@@ -455,33 +455,33 @@ const playerText = () => JSON.stringify({
   const whole = page('{}');
   const WholeNode = makeNode();
   Object.assign(whole, { Node: WholeNode, ...dom, document: {} });
-  whole.zephiumTrustedPreventDomBypass('Node.prototype.appendChild');
+  whole.sentinelTrustedPreventDomBypass('Node.prototype.appendChild');
   const replaced = new FakeFrame(vm.createContext({}));
   new WholeNode().appendChild(replaced);
   assert.equal(replaced.contentWindow, vm.runInContext('globalThis', whole));
   assert.equal(replaced.contentDocument, whole.document);
   const missing = page('{}');
-  missing.zephiumTrustedPreventDomBypass('No.such.method', 'fetch');
+  missing.sentinelTrustedPreventDomBypass('No.such.method', 'fetch');
 }
 
 // Timer boosters: the needle, the exact delay or `*`, and the 50x bound.
 {
   const context = page('{}');
-  context.zephiumSetTimeoutBooster('[native code]', '17000', '0.001');
+  context.sentinelSetTimeoutBooster('[native code]', '17000', '0.001');
   vm.runInContext(`setTimeout(Function.prototype.bind.call(() => {}, null), 17000);
     setTimeout(() => {}, 17000);
     setTimeout(Function.prototype.bind.call(() => {}, null), 16000);`, context);
   assert.deepEqual(context.timers, [['timeout', 340], ['timeout', 17000], ['timeout', 16000]]);
   const any = page('{}');
-  any.zephiumSetIntervalBooster('', '*', '');
+  any.sentinelSetIntervalBooster('', '*', '');
   vm.runInContext('setInterval(() => {}, 4000)', any);
   assert.deepEqual(any.timers, [['interval', 200]]);
   const defaults = page('{}');
-  defaults.zephiumSetTimeoutBooster();
+  defaults.sentinelSetTimeoutBooster();
   vm.runInContext('setTimeout(() => {}, 1000); setTimeout(() => {}, 999)', defaults);
   assert.deepEqual(defaults.timers, [['timeout', 50], ['timeout', 999]]);
   const slower = page('{}');
-  slower.zephiumSetTimeoutBooster('', '*', '200');
+  slower.sentinelSetTimeoutBooster('', '*', '200');
   vm.runInContext('setTimeout(() => {}, 10)', slower);
   assert.deepEqual(slower.timers, [['timeout', 500]]);
 }
@@ -491,10 +491,10 @@ const playerText = () => JSON.stringify({
   const context = page('{}');
   const queries = JSON.parse(readFileSync(new URL('edit-queries.json', import.meta.url), 'utf8'));
   for (const query of queries.accepted) {
-    assert.notEqual(context.zephiumObjectEditor(query), undefined, query);
+    assert.notEqual(context.sentinelObjectEditor(query), undefined, query);
   }
   for (const query of queries.rejected) {
-    assert.equal(context.zephiumObjectEditor(query), undefined, query);
+    assert.equal(context.sentinelObjectEditor(query), undefined, query);
   }
 }
 
@@ -503,7 +503,7 @@ const playerText = () => JSON.stringify({
   const queries = JSON.parse(readFileSync(new URL('edit-queries.json', import.meta.url), 'utf8')).accepted.slice(0, 7);
   const context = page('{}');
   for (const query of queries) {
-    context.zephiumTrustedEditInboundObject('JSON.stringify', '0', query);
+    context.sentinelTrustedEditInboundObject('JSON.stringify', '0', query);
   }
   const stringify = vm.runInContext('JSON.stringify', context);
   const agent = (marker) => `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7${marker === '' ? '' : `; ${marker}`}) AppleWebKit/537.36`;
@@ -570,7 +570,7 @@ const playerText = () => JSON.stringify({
 {
   const context = page('{}');
   const edit = (query, value) => {
-    const editor = context.zephiumObjectEditor(query);
+    const editor = context.sentinelObjectEditor(query);
     assert.notEqual(editor, undefined, query);
     editor(value);
     return value;
@@ -587,19 +587,19 @@ const playerText = () => JSON.stringify({
   assert.deepEqual(edit('v2:$.store+={"open":true}', store()).store.open, true);
   assert.deepEqual(edit('v2:$.store.book[0].author=repl({"pattern":"o","replacement":"0"})', store()).store.book[0].author, 'R0b');
   assert.deepEqual(edit('v2:$.missing=1', store()), store());
-  assert.equal(context.zephiumObjectEditor('v2:$.a=call([null,"alert","x"])'), undefined);
+  assert.equal(context.sentinelObjectEditor('v2:$.a=call([null,"alert","x"])'), undefined);
   // Every entry looked at counts against the budget: a selector over a huge
   // object gives up unedited, while an index or a name is read directly.
   const wide = Object.fromEntries(Array.from({ length: 20000 }, (_, at) => [`k${at}`, at]));
-  assert.equal(context.zephiumObjectEditor('v2:$./^k1$/=0')(wide), false);
+  assert.equal(context.sentinelObjectEditor('v2:$./^k1$/=0')(wide), false);
   assert.equal(wide.k1, 1);
-  assert.equal(context.zephiumObjectEditor('v2:$./^k1$/=0')({ k1: 1, k2: 2 }), true);
+  assert.equal(context.sentinelObjectEditor('v2:$./^k1$/=0')({ k1: 1, k2: 2 }), true);
   const long = { list: Array.from({ length: 20000 }, (_, at) => at), k: 1 };
-  assert.equal(context.zephiumObjectEditor('v2:$.list[1]=0')(long), true);
+  assert.equal(context.sentinelObjectEditor('v2:$.list[1]=0')(long), true);
   assert.equal(long.list[1], 0);
 }
 
-// zephium-player-marker: marks the client after ytcfg.set, moves on from a hold, and leaves ads, started videos and Premium alone.
+// sentinel-player-marker: marks the client after ytcfg.set, moves on from a hold, and leaves ads, started videos and Premium alone.
 {
   const AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36';
   const marked = (marker) => AGENT.replace(') AppleWebKit', `; ${marker}) AppleWebKit`);
@@ -643,7 +643,7 @@ const playerText = () => JSON.stringify({
     vm.runInContext(files.map(source).join('\n'), context);
     vm.runInContext('Date.now = () => clock;', context);
     vm.runInContext(prelude, context);
-    context.zephiumPlayerMarker('channel lactmilli yahi inline', 'buffer_health_seconds=0.00 s|resolution=0x0', 'debug_info^=SSAP, AD', '1000', premium, 'answer/3037019', 'playbackTracking.videostatsPlaybackUrl.baseUrl*=reloadxhr', EVENT);
+    context.sentinelPlayerMarker('channel lactmilli yahi inline', 'buffer_health_seconds=0.00 s|resolution=0x0', 'debug_info^=SSAP, AD', '1000', premium, 'answer/3037019', 'playbackTracking.videostatsPlaybackUrl.baseUrl*=reloadxhr', EVENT);
     vm.runInContext(`var ytcfg = { data_: {}, get(key) { return this.data_[key]; }, set(values) { Object.assign(this.data_, values); } };
       ytcfg.set({ INNERTUBE_CONTEXT: { client: { clientName: 'WEB', userAgent: ${JSON.stringify(AGENT)} } } });`, context);
     const agent = () => vm.runInContext('ytcfg.get("INNERTUBE_CONTEXT").client.userAgent', context);
@@ -1099,7 +1099,7 @@ const playerText = () => JSON.stringify({
     const context = { console, URLSearchParams, location: { pathname: '/watch', search: '' }, document: { readyState: 'complete', visibilityState: 'visible', addEventListener() {}, getElementById: () => null }, setInterval: () => 1, clearInterval() {} };
     vm.createContext(context);
     vm.runInContext(files.map(source).join('\n'), context);
-    context.zephiumPlayerMarker('-x Upper lact-milli2 inline', 'buffer_health_seconds=0.00 s|resolution=0x0', '', '1000', 'a.b=c', '', 'a.b*=t');
+    context.sentinelPlayerMarker('-x Upper lact-milli2 inline', 'buffer_health_seconds=0.00 s|resolution=0x0', '', '1000', 'a.b=c', '', 'a.b*=t');
     vm.runInContext(`var ytcfg = { data_: {}, get(key) { return this.data_[key]; }, set(values) { Object.assign(this.data_, values); } };
       ytcfg.set({ INNERTUBE_CONTEXT: { client: { userAgent: ${JSON.stringify(AGENT)} } } });`, context);
     assert.equal(vm.runInContext('ytcfg.get("INNERTUBE_CONTEXT").client.userAgent', context), marked('lact-milli2'));
@@ -1118,7 +1118,7 @@ const playerText = () => JSON.stringify({
     ['channel', 'a=b', '', '1000', 'x=y', ''],
     ['channel', 'a=b', '', '1000', 'x=y', '', 'a*=t', 'on-hold'],
   ]) {
-    context.zephiumPlayerMarker(...args);
+    context.sentinelPlayerMarker(...args);
     assert.equal(Object.getOwnPropertyDescriptor(vm.runInContext('globalThis', context), 'ytcfg'), undefined, args.join(','));
   }
 }

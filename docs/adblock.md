@@ -32,7 +32,7 @@ text, `trusted-replace-fetch-response` and `trusted-replace-xhr-response`, and
 only on YouTube's hosts; their rules for any other site are dropped. The edit
 reads the query language of uBlock Origin's wiki ("uBO flavored JSONPath", v2
 without `call()`) and the older form today's YouTube rules use; a query
-outside it is counted as unsupported and never runs. Zephium's own scriptlets
+outside it is counted as unsupported and never runs. Sentinel's own scriptlets
 need a permission only its built-in rules hold, and those rules never hold the
 one `trusted-*` scriptlets need.
 There is no proxy, TLS interception, local root certificate, or replacement
@@ -42,15 +42,15 @@ uBlock/Safari parity. The pinned adblock-rust fork is documented in
 
 ## Ownership and startup
 
-- `zephium-blocker-update` validates immutable catalogs and owns the official
+- `sentinel-blocker-update` validates immutable catalogs and owns the official
   HTTPS source store, conditional fetches, candidate staging and recovery.
-- `zephium-blocker-service` coordinates source preparation, native preflight,
+- `sentinel-blocker-service` coordinates source preparation, native preflight,
   durable activation, the compiler worker and monotonic catalog status.
-- `zephium-blocker` parses bounded sources, prepares immutable platform policies,
+- `sentinel-blocker` parses bounded sources, prepares immutable platform policies,
   resolves cosmetic exceptions, and persists compiled artifacts.
-- `zephium-app` owns profile preference revisions, site-control revisions,
+- `sentinel-app` owns profile preference revisions, site-control revisions,
   compile/install generations, private-session state and operation settlement.
-- `zephium-engine` owns exact native registrations, view/frame lifetime,
+- `sentinel-engine` owns exact native registrations, view/frame lifetime,
   pause gates, fixed stylesheet delivery and host-initiated picker evaluation.
 - Svelte projects the Rust state and sends typed intent. Admission does not
   imply durable or native success.
@@ -336,7 +336,7 @@ one the lists refuse:
   lists' `$document` rules, which WebView2's request filter never sees. On
   macOS WebKit's content rules apply them, and their refusal is reported the
   same way.
-- A refused page covers the tab with Zephium's blocked page, naming the site
+- A refused page covers the tab with Sentinel's blocked page, naming the site
   and the reason: a known scam or malware site on the badware list, or a known
   ad or tracking redirect. Go back returns to the page that was showing, or
   back in history; Continue anyway opens it and allows its host in that profile
@@ -352,16 +352,16 @@ Protection QA builds (`adblock-qa`) add `blocked-badware.test` and
 `blocked-ads.test`, one host per reason, so the page can be shown without any
 real site; no release build carries them.
 
-## Zephium's own rules
+## Sentinel's own rules
 
-`crates/zephium-blocker/src/zephium_rules.txt` is a short filter list of our
+`crates/sentinel-blocker/src/sentinel_rules.txt` is a short filter list of our
 own, reviewed and shipped with the app, compiled after every catalog's lists;
 its digest is part of the artifact's cache key. On Windows its site-scoped
 exceptions are judged against the view's main document, like every rule there
 (see above); before a view's first HTTP(S) commit they do not apply, as no
 site-scoped exception does there. It never blocks (a test enforces this):
 it holds exceptions for breakage the downloaded lists do not fix yet, and
-calls to Zephium's own scriptlets. Each rule has a comment naming its site, the evidence and the date, and is
+calls to Sentinel's own scriptlets. Each rule has a comment naming its site, the evidence and the date, and is
 reported upstream when it applies there.
 
 - Ad recovery: some sites (allrecipes, simplyrecipes, people, bild, mirror,
@@ -370,19 +370,19 @@ reported upstream when it applies there.
   seconds of one article, against 2 or 3 with protection off. Blocking the
   recovery instead replaces the page with an "allow ads" wall. Allowing that
   one file on those sites and their subdomains keeps the recovery idle while
-  the ads stay blocked. In Zephium on macOS with the fix (3 runs each), protection on
+  the ads stay blocked. In Sentinel on macOS with the fix (3 runs each), protection on
   used 4.4 s of CPU and 123 requests on allrecipes against 16.2 s and 301 off,
   and 2.4 s and 89 requests on simplyrecipes against 8.6 s and 299.
 - Ad recovery, second probe: mirror and tomsguide also fetch criteo's prebid
   tag beside the loader. EasyPrivacy blocks it as third party, which starts the
   same recovery: 36 to 58 requests to the proxy hosts in 16 seconds of the home
-  page in Zephium on Windows, against 2 or 3 with the exception. The exception
+  page in Sentinel on Windows, against 2 or 3 with the exception. The exception
   allows only that fetch on those two sites; the tag never loads as a script.
 - YouTube start: with its ads blocked, YouTube holds a video with no buffer
   before it starts, unless the player's client carries one of the markers
   uBlock Origin's quick fixes key their player-request edits on (macOS,
   2026-11-06, 5 videos x 5 runs: Brave marked 18/18 not held and unmarked 7/7
-  held; Zephium 25/25 held, stall median 8.5 s). `zephium-player-marker` sets
+  held; Sentinel 25/25 held, stall median 8.5 s). `sentinel-player-marker` sets
   that marker and moves to the next on a hold; the edits themselves come from
   the quick fixes. Markers, hold signature and Premium check are arguments,
   and a marker no admitted quick-fix rule both edits on and strips from
@@ -420,9 +420,9 @@ reported upstream when it applies there.
   and is reloaded as a video. In both, the next item played in order through
   every kind of reload (2 runs, a mix and a playlist, 16 of 16), and loop and
   shuffle were kept. In a later run, YouTube's mix once went on to a video
-  outside its panel with no request from Zephium.
+  outside its panel with no request from Sentinel.
   On 2026-11-17 the quick fixes replaced the `lactmilli` marker with `oaeb`.
-  Without `oaeb`, every marker Zephium sent was held, and so was the unmarked
+  Without `oaeb`, every marker Sentinel sent was held, and so was the unmarked
   page, which then waits out YouTube's hold: the first video after a consent
   answer started 16.5 to 18.3 s late (macOS, 3 of 3 runs). `oaeb` follows
   `lactmilli` in the rule, so whichever list is in use, its working marker is
@@ -464,11 +464,11 @@ No test result claims Windows runtime, installer, battery or broad-web coverage.
 ## YouTube
 
 uBlock Origin's `set` rules remove the pre-roll ad data from the watch page, so
-no pre-roll plays. Without a marker (see `zephium-player-marker` above) YouTube
+no pre-roll plays. Without a marker (see `sentinel-player-marker` above) YouTube
 then holds the video before it starts. Measured on macOS on 2026-11-06 with QA
 builds, 5 videos × 5 runs, medians:
 
-| Zephium | before the marker | with the marker |
+| Sentinel | before the marker | with the marker |
 | --- | --- | --- |
 | watch page start ms | 10380 | 3339 |
 | watch page stall ms | 8500 | 1250 |
@@ -510,7 +510,7 @@ not measured with the marker.
 WebKit turns a content rule list into automata and runs every one of them on
 every resource load. Rules without `.*` share a few large automata; each rule
 with `.*` gets one of its own, so the lists' ~1,600 wildcard block rules carry
-most of its per-load cost. `crates/zephium-blocker/src/webkit_pruned.txt` lists
+most of its per-load cost. `crates/sentinel-blocker/src/webkit_pruned.txt` lists
 the wildcard block rules a recorded page corpus never matched, and the WebKit
 compiler leaves them out. The compile report counts them as pruned, not as
 unsupported.
@@ -585,7 +585,7 @@ so `compile-report.json` records the pruned count, and
 Use `cargo xtask check-blocker-seed` for exact bundled artifacts; blocker
 property/fuzz/fork-contract tests for compiler boundaries; and
 `synthetic_blocker_lab` for bounded matcher measurements. The native child-frame probe was removed with that delivery path. The `adblock-qa` desktop feature builds a separate,
-debug-only `app.zephium.protection-qa` application and data directory. This
+debug-only `app.sentinel.protection-qa` application and data directory. This
 feature rejects opt-level 0; use `CARGO_PROFILE_DEV_OPT_LEVEL=2` for QA builds.
 
 Before each release: run the Windows protection QA (`scripts/qualification/windows-protection.ps1`),

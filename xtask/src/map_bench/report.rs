@@ -2,9 +2,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use sentinel_map::session::Budget;
+use sentinel_public_fetch::ReadRefusal;
 use serde::Serialize;
-use zephium_map::session::Budget;
-use zephium_public_fetch::ReadRefusal;
 
 use super::corpus::{Kind, QueryLabel};
 use super::engine::{EngineFailure, EngineKind, FetchRefusal, ProbeFetch, RobotsStop};

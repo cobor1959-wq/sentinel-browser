@@ -34,6 +34,7 @@ export { default as PencilEdit02Icon } from "@hugeicons/core-free-icons/PencilEd
 export { default as QuoteDownIcon } from "@hugeicons/core-free-icons/QuoteDownIcon";
 export { default as SearchVisualIcon } from "@hugeicons/core-free-icons/SearchVisualIcon";
 export { default as Settings02Icon } from "@hugeicons/core-free-icons/Settings02Icon";
+export { default as Shield01Icon } from "@hugeicons/core-free-icons/Shield01Icon";
 export { default as StopIcon } from "@hugeicons/core-free-icons/StopIcon";
 export { default as Target02Icon } from "@hugeicons/core-free-icons/Target02Icon";
 export { default as TextAlignLeftIcon } from "@hugeicons/core-free-icons/TextAlignLeftIcon";

@@ -66,13 +66,13 @@
       type="button"
       class="mini-page"
       title={tab.url ?? undefined}
-      data-zephium-mini-tab={tab.id}
-      data-zephium-tab-url={tab.url ?? ""}
-      data-zephium-projection-revision={tab.projection_revision}
+      data-sentinel-mini-tab={tab.id}
+      data-sentinel-tab-url={tab.url ?? ""}
+      data-sentinel-projection-revision={tab.projection_revision}
       onclick={() => onAction("edit_address")}
     >
-      <span class="mini-title" data-zephium-tab-label>{tab.title}</span>
-      <span class="mini-host" data-zephium-address>{hostOf(tab.url)}</span>
+      <span class="mini-title" data-sentinel-tab-label>{tab.title}</span>
+      <span class="mini-host" data-sentinel-address>{hostOf(tab.url)}</span>
     </button>
   {/if}
   <span class="flex-1" aria-hidden="true"></span>

@@ -210,7 +210,7 @@ let resizeListenerInstalled = false;
 function installResizeListener() {
   if (resizeListenerInstalled) return;
   resizeListenerInstalled = true;
-  window.addEventListener("zephium:sidebar-resize-progress", (event) => {
+  window.addEventListener("sentinel:sidebar-resize-progress", (event) => {
     if (!(event instanceof CustomEvent) || !event.detail || typeof event.detail !== "object")
       return;
     const { width, revision, active } = event.detail;
@@ -220,7 +220,7 @@ function installResizeListener() {
       expandedWidth = clampExpanded(width);
     } else if (active === false) cancelSidebarResize();
   });
-  window.addEventListener("zephium:sidebar-width-selected", (event) => {
+  window.addEventListener("sentinel:sidebar-width-selected", (event) => {
     if (!(event instanceof CustomEvent) || !event.detail || typeof event.detail !== "object")
       return;
     const { width, revision } = event.detail;

@@ -1,9 +1,9 @@
 //! Privileged Work intent transport. Serialized data cannot create an attempt.
+use sentinel_core::work::{WorkCommandId, WorkId};
+use sentinel_core::{ids::ProfileId, work::WorkError};
+use sentinel_ipc::work::{WorkCallV1, WorkResponseV1};
+use sentinel_ipc::work::{WorkOperationResponseV1, WorkOperationStateV1, WorkOperationV1};
 use tauri::{Manager, WebviewWindow};
-use zephium_core::work::{WorkCommandId, WorkId};
-use zephium_core::{ids::ProfileId, work::WorkError};
-use zephium_ipc::work::{WorkCallV1, WorkResponseV1};
-use zephium_ipc::work::{WorkOperationResponseV1, WorkOperationStateV1, WorkOperationV1};
 
 #[cfg(feature = "work-product")]
 pub(crate) struct WorkProductState {
@@ -18,8 +18,8 @@ impl WorkProductState {
 
     pub(crate) fn page_frame(
         &self,
-        attempt: zephium_core::work::WorkAttemptId,
-        step: zephium_core::work::WorkStepId,
+        attempt: sentinel_core::work::WorkAttemptId,
+        step: sentinel_core::work::WorkStepId,
     ) -> Option<std::sync::Arc<Vec<u8>>> {
         self.providers.activity.frame(attempt, step)
     }
@@ -41,7 +41,7 @@ pub(crate) fn admit_run(
         .try_state::<WorkProductState>()
         .ok_or(WorkError::Unavailable)?;
     let provider = owner.providers.clone();
-    let shell = app.state::<zephium_app::Handle>().inner().clone();
+    let shell = app.state::<sentinel_app::Handle>().inner().clone();
     let task_input = input.clone();
     owner
         .operations
@@ -51,22 +51,22 @@ pub(crate) fn admit_run(
 }
 
 /// Durable last frames of pages the agent read, managed beside the media blobs.
-pub(crate) struct WorkFrames(pub(crate) std::sync::Arc<zephium_store::WorkFrameStore>);
+pub(crate) struct WorkFrames(pub(crate) std::sync::Arc<sentinel_store::WorkFrameStore>);
 
 #[cfg(feature = "work-product")]
 pub(crate) fn install(
     app: &tauri::AppHandle,
-    engine: std::sync::Arc<zephium_engine::WebviewEngine>,
-    store: std::sync::Arc<zephium_store::SqliteStore>,
-    frames: Option<std::sync::Arc<zephium_store::WorkFrameStore>>,
-    public_routes: zephium_agentic::public_asset::RouteSource,
+    engine: std::sync::Arc<sentinel_engine::WebviewEngine>,
+    store: std::sync::Arc<sentinel_store::SqliteStore>,
+    frames: Option<std::sync::Arc<sentinel_store::WorkFrameStore>>,
+    public_routes: sentinel_agentic::public_asset::RouteSource,
 ) -> bool {
-    use zephium_core::ports::store::Store;
+    use sentinel_core::ports::store::Store;
     #[cfg(feature = "work-development-traces")]
     super::work_diagnostics::install(app);
     #[cfg(feature = "work-integration-qa")]
     super::work_captures::install(app);
-    zephium_app::work_screenshots::initialize(store.app_setting_readback("work.screenshots"));
+    sentinel_app::work_screenshots::initialize(store.app_setting_readback("work.screenshots"));
     let ai_enabled = store.app_setting("ai.enabled").as_deref() != Some("false");
     let work_enabled = store.app_setting("work.enabled").as_deref() != Some("false");
     let providers = std::sync::Arc::new(super::work_provider::WorkProviders::new(
@@ -81,7 +81,12 @@ pub(crate) fn install(
         providers
             .activity
             .set_page_observer(std::sync::Arc::new(move |change| {
-                super::emit_to_privileged(&app, super::MAIN_LABEL, "zephium:work-changed", &change);
+                super::emit_to_privileged(
+                    &app,
+                    super::MAIN_LABEL,
+                    "sentinel:work-changed",
+                    &change,
+                );
             }));
     }
     {
@@ -90,7 +95,7 @@ pub(crate) fn install(
             super::emit_to_privileged(
                 &app,
                 super::MAIN_LABEL,
-                "zephium:work-decision-preference-changed",
+                "sentinel:work-decision-preference-changed",
                 &change,
             );
         }));
@@ -105,7 +110,7 @@ pub(crate) fn install(
                 super::emit_to_privileged(
                     &app,
                     super::MAIN_LABEL,
-                    "zephium:work-human-changed",
+                    "sentinel:work-human-changed",
                     &change,
                 );
                 alerts.refresh(&app);
@@ -122,7 +127,7 @@ pub(crate) fn install(
 
 pub(crate) fn preference_processed(
     app: &tauri::AppHandle,
-    disposition: &zephium_ipc::OperationDisposition,
+    disposition: &sentinel_ipc::OperationDisposition,
 ) {
     #[cfg(feature = "work-product")]
     if let Some(owner) = app.try_state::<WorkProductState>() {
@@ -143,7 +148,7 @@ async fn selected_work(
     let profile = ProfileId::parse(profile)
         .filter(|id| id.to_string() == profile)
         .ok_or(WorkError::Invalid)?;
-    let shell = app.state::<zephium_app::Handle>();
+    let shell = app.state::<sentinel_app::Handle>();
     let response = tokio::time::timeout(
         std::time::Duration::from_secs(8),
         admit("projection", None, || shell.work_projection(profile, work)).await?,
@@ -206,7 +211,7 @@ pub(crate) async fn work_activity(
     app: tauri::AppHandle,
     expected_profile: String,
     work: WorkId,
-) -> zephium_ipc::work::WorkActivityResponseV1 {
+) -> sentinel_ipc::work::WorkActivityResponseV1 {
     let result = async {
         if !super::authorize(&caller, super::CallerPolicy::Main, "work_activity")
             || super::shutdown_started(&app)
@@ -218,7 +223,7 @@ pub(crate) async fn work_activity(
             .ok_or(WorkError::Invalid)?;
         let response = tokio::time::timeout(
             std::time::Duration::from_secs(8),
-            app.state::<zephium_app::Handle>()
+            app.state::<sentinel_app::Handle>()
                 .work_projection(profile, work)?,
         )
         .await
@@ -226,7 +231,7 @@ pub(crate) async fn work_activity(
         if response.profile != profile {
             return Err(WorkError::ProfileUnavailable);
         }
-        let zephium_core::work::port::WorkReply::Runtime(state) = response.reply else {
+        let sentinel_core::work::port::WorkReply::Runtime(state) = response.reply else {
             return Err(WorkError::Invalid);
         };
         #[cfg(feature = "work-product")]
@@ -245,7 +250,7 @@ pub(crate) async fn work_activity(
         Ok((signals, pages)) => (signals, pages, None),
         Err(error) => (Vec::new(), Vec::new(), Some(error.into())),
     };
-    zephium_ipc::work::WorkActivityResponseV1 {
+    sentinel_ipc::work::WorkActivityResponseV1 {
         version: 1,
         profile: expected_profile,
         work,
@@ -269,7 +274,7 @@ pub(crate) async fn work_operation(
             return Err(WorkError::Unavailable);
         }
         if serde_json::to_vec(&input).map_or(true, |bytes| {
-            bytes.len() > zephium_core::work::MAX_WORK_REQUEST_BYTES
+            bytes.len() > sentinel_core::work::MAX_WORK_REQUEST_BYTES
         }) {
             return Err(WorkError::Capacity);
         }
@@ -278,7 +283,7 @@ pub(crate) async fn work_operation(
         {
             let owner = app.state::<WorkProductState>();
             let provider = owner.providers.clone();
-            let shell = app.state::<zephium_app::Handle>().inner().clone();
+            let shell = app.state::<sentinel_app::Handle>().inner().clone();
             let task_input = input.clone();
             owner
                 .operations
@@ -313,13 +318,13 @@ pub(crate) async fn work_edit_draft(
     app: tauri::AppHandle,
     expected_profile: String,
     work: WorkId,
-    expected_revision: zephium_core::work::WorkRevision,
+    expected_revision: sentinel_core::work::WorkRevision,
     command: WorkCommandId,
-    execution: zephium_core::work::WorkExecutionId,
-    artifact: zephium_core::work::WorkArtifactId,
+    execution: sentinel_core::work::WorkExecutionId,
+    artifact: sentinel_core::work::WorkArtifactId,
     body: String,
 ) -> WorkResponseV1 {
-    use zephium_core::work::{
+    use sentinel_core::work::{
         artifact::WorkArtifactDataV1, port::WorkReply, runtime::WorkRuntimeIntent,
     };
     let result = async {
@@ -334,7 +339,7 @@ pub(crate) async fn work_edit_draft(
             .ok_or(WorkError::Invalid)?;
         let response = tokio::time::timeout(
             std::time::Duration::from_secs(8),
-            app.state::<zephium_app::Handle>()
+            app.state::<sentinel_app::Handle>()
                 .work_projection(profile, work)?,
         )
         .await
@@ -372,7 +377,7 @@ pub(crate) async fn work_edit_draft(
         let evidence = edited.map_or_else(|| original.evidence.clone(), |u| u.evidence.clone());
         data.validate(evidence.len())?;
         Ok(WorkCallV1::Execute {
-            command: zephium_ipc::work::WorkCommandV1 {
+            command: sentinel_ipc::work::WorkCommandV1 {
                 version: 1,
                 work,
                 expected_revision,
@@ -392,7 +397,7 @@ pub(crate) async fn work_edit_draft(
         Err(error) => WorkResponseV1 {
             version: 1,
             profile: expected_profile,
-            reply: zephium_ipc::work::WorkReplyV1::Error {
+            reply: sentinel_ipc::work::WorkReplyV1::Error {
                 error: error.into(),
             },
         },
@@ -406,10 +411,10 @@ pub(crate) async fn work_context_preview(
     caller: WebviewWindow,
     app: tauri::AppHandle,
     expected_profile: String,
-    purpose: zephium_core::work::context::WorkContextPurpose,
-    selection: zephium_core::work::context::WorkContextSelectionV1,
-) -> zephium_ipc::work::WorkContextPreviewV1 {
-    use zephium_ipc::work::WorkContextPreviewV1;
+    purpose: sentinel_core::work::context::WorkContextPurpose,
+    selection: sentinel_core::work::context::WorkContextSelectionV1,
+) -> sentinel_ipc::work::WorkContextPreviewV1 {
+    use sentinel_ipc::work::WorkContextPreviewV1;
     let result = async {
         if !super::authorize(&caller, super::CallerPolicy::Main, "work_context_preview")
             || super::shutdown_started(&app)
@@ -422,10 +427,10 @@ pub(crate) async fn work_context_preview(
         selection.validate()?;
         #[cfg(feature = "work-product")]
         {
-            let shell = app.state::<zephium_app::Handle>().inner().clone();
+            let shell = app.state::<sentinel_app::Handle>().inner().clone();
             tokio::time::timeout(
                 std::time::Duration::from_secs(10),
-                zephium_app::work_context::WorkContextAdmission::new(shell)
+                sentinel_app::work_context::WorkContextAdmission::new(shell)
                     .preview(profile, purpose, &selection),
             )
             .await
@@ -517,7 +522,7 @@ pub(crate) async fn work_call(
     let failed = |error: WorkError| WorkResponseV1 {
         version: 1,
         profile: expected_profile.clone(),
-        reply: zephium_ipc::work::WorkReplyV1::Error {
+        reply: sentinel_ipc::work::WorkReplyV1::Error {
             error: error.into(),
         },
     };
@@ -532,14 +537,14 @@ pub(crate) async fn work_call(
         return failed(WorkError::Invalid);
     };
     if serde_json::to_vec(&call).map_or(true, |bytes| {
-        bytes.len() > zephium_core::work::MAX_WORK_REQUEST_BYTES
+        bytes.len() > sentinel_core::work::MAX_WORK_REQUEST_BYTES
     }) {
         return failed(WorkError::Capacity);
     }
     if !super::resource_close::touch(&app, caller.label()) {
         return failed(WorkError::Unavailable);
     }
-    let shell = app.state::<zephium_app::Handle>();
+    let shell = app.state::<sentinel_app::Handle>();
     let name = call_name(&call);
     let request = match admit(name, call_fault(&call), || {
         shell.work_call(profile, call.clone())
@@ -558,7 +563,7 @@ pub(crate) async fn work_call(
             Ok(response) => response,
             Err(_) => failed(WorkError::OutcomeUnknown),
         };
-    if let zephium_ipc::work::WorkReplyV1::Error { error } = &response.reply {
+    if let sentinel_ipc::work::WorkReplyV1::Error { error } = &response.reply {
         if name.starts_with("environment:c") {
             trace(format_args!("work: phase=call call={name} error={error:?}"));
         }
@@ -616,7 +621,7 @@ fn refusal(
 
 /// The bound a refused checkpoint view broke, named for the log.
 fn call_fault(call: &WorkCallV1) -> Option<&'static str> {
-    use zephium_core::work::environment::WorkEnvironmentCall;
+    use sentinel_core::work::environment::WorkEnvironmentCall;
     match call {
         WorkCallV1::Environment {
             request: WorkEnvironmentCall::Checkpoint { view, .. },
@@ -634,7 +639,7 @@ fn trace(arguments: std::fmt::Arguments<'_>) {
 }
 
 fn call_name(call: &WorkCallV1) -> &'static str {
-    use zephium_core::work::environment::WorkEnvironmentCall;
+    use sentinel_core::work::environment::WorkEnvironmentCall;
     match call {
         WorkCallV1::Environment { request, .. } => match request {
             WorkEnvironmentCall::ComposerRead { .. } => "environment:composer_read",
@@ -700,7 +705,7 @@ mod admission_tests {
 
     #[test]
     fn a_refused_checkpoint_names_the_bound_its_view_broke() {
-        use zephium_core::work::environment::{
+        use sentinel_core::work::environment::{
             WorkElementPlacement, WorkEnvironmentCall, WorkEnvironmentView,
         };
         let mut view = WorkEnvironmentView::default();

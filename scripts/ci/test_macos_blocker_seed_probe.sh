@@ -4,7 +4,7 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 probe="${root}/scripts/ci/probe_macos_blocker_seed.swift"
 workflow="${root}/.github/workflows/ci.yml"
-engine_policy="${root}/crates/zephium-engine/src/host/content_rules.rs"
+engine_policy="${root}/crates/sentinel-engine/src/host/content_rules.rs"
 
 test -f "${probe}"
 test ! -L "${probe}"
@@ -17,7 +17,7 @@ for invariant in \
   '(before.st_mode & S_IFMT) == S_IFREG' \
   'before.st_nlink == 1' \
   'blocker artifact changed while it was being admitted' \
-  'private let identifierPrefix = "app.zephium.rules.v1."' \
+  'private let identifierPrefix = "app.sentinel.rules.v1."' \
   'private let artifactDigestDomain = Data("zephium-webkit-content-rules".utf8)' \
   'private let artifactFormatVersion: UInt32 = 4' \
   '"620bbf5ffb295455702ed5bf22bb58de747c682c4209e1399bd57f097933aa16"' \

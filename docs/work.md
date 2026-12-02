@@ -1,6 +1,6 @@
 # Work engineering guide
 
-Zephium is a native Rust browser with a Tauri + Svelte interface.
+Sentinel is a native Rust browser with a Tauri + Svelte interface.
 Work is part of the default desktop feature set, with a persistent workspace,
 conversation, typed objects, execution state and retained browser pages.
 Windows and macOS have equal support priority. Linux is unsupported.
@@ -17,18 +17,18 @@ Use [CONTRIBUTING](../CONTRIBUTING.md) for check commands and host requirements.
 | Workspace mounting and profile/Space selection | [WorkWorkspace.svelte](../frame/src/app/browser/WorkWorkspace.svelte) |
 | Workspace projections and subscriptions | [domain/work-environment](../frame/src/domain/work-environment/) |
 | Canvas and object presentation | [features/work](../frame/src/features/work/) |
-| Objective-independent workspace relationships | [core work/environment.rs](../crates/zephium-core/src/work/environment.rs) |
-| Domain objects, proposals and execution contracts | [core work](../crates/zephium-core/src/work/) |
-| Durable commands and projections | [store work_document.rs](../crates/zephium-store/src/hub/work_document.rs) and [work_environment.rs](../crates/zephium-store/src/hub/work_environment.rs) |
-| Product execution and settlement | [app work_runtime.rs](../crates/zephium-app/src/work_runtime.rs) and [work_execution.rs](../crates/zephium-app/src/work_execution.rs) |
-| Conversation and delegated parts | [app work_lead](../crates/zephium-app/src/work_lead/) |
+| Objective-independent workspace relationships | [core work/environment.rs](../crates/sentinel-core/src/work/environment.rs) |
+| Domain objects, proposals and execution contracts | [core work](../crates/sentinel-core/src/work/) |
+| Durable commands and projections | [store work_document.rs](../crates/sentinel-store/src/hub/work_document.rs) and [work_environment.rs](../crates/sentinel-store/src/hub/work_environment.rs) |
+| Product execution and settlement | [app work_runtime.rs](../crates/sentinel-app/src/work_runtime.rs) and [work_execution.rs](../crates/sentinel-app/src/work_execution.rs) |
+| Conversation and delegated parts | [app work_lead](../crates/sentinel-app/src/work_lead/) |
 | Desktop composition and native presentation | [desktop work.rs](../desktop/src/work.rs), [work_product.rs](../desktop/src/work_product.rs) and [work_human.rs](../desktop/src/work_human.rs) |
-| Retained browser ownership | [app work_resources.rs](../crates/zephium-app/src/work_resources.rs) |
+| Retained browser ownership | [app work_resources.rs](../crates/sentinel-app/src/work_resources.rs) |
 | Sidebar assistant | [Sidebar assistant](#sidebar-assistant) below |
 
 Keep business admission in Rust. The interface submits typed intentions and
 renders projections; it cannot mint an execution permit by changing local state.
-IPC contracts live in [zephium-ipc](../crates/zephium-ipc/src/).
+IPC contracts live in [sentinel-ipc](../crates/sentinel-ipc/src/).
 Generated interface bindings follow the
 [regeneration rules](../AGENTS.md#generated-files-and-forks).
 
@@ -50,16 +50,16 @@ A serialized identifier can locate a record, but cannot reconstruct a live
 attempt, native lease or approval. Preserve this separation in new IPC fields.
 
 The lead conversation can propose parts and revise canvas objects through
-closed tools. [work_lead](../crates/zephium-app/src/work_lead/) admits calls in
+closed tools. [work_lead](../crates/sentinel-app/src/work_lead/) admits calls in
 Rust and records accepted changes through the attempt so subscriptions can
 observe durable progress. Tool output and provider text remain untrusted data.
 Do not turn a conversational assertion into an authorization decision.
 
 ## Authoring, planning and execution
 
-[Authoring](../crates/zephium-core/src/work/authoring.rs),
-[planning](../crates/zephium-core/src/work/planning.rs) and
-[runtime](../crates/zephium-core/src/work/runtime.rs) are distinct contracts.
+[Authoring](../crates/sentinel-core/src/work/authoring.rs),
+[planning](../crates/sentinel-core/src/work/planning.rs) and
+[runtime](../crates/sentinel-core/src/work/runtime.rs) are distinct contracts.
 An editable objective, a proposed plan and a running attempt are different
 states with different owners. Review the relevant reducer before extending UI.
 
@@ -69,7 +69,7 @@ A stale revision or repeated command must not become a second external effect.
 In particular, the public-read path returns a replayed projection without
 beginning another node attempt.
 
-[WorkExecutionService](../crates/zephium-app/src/work_execution.rs) binds a fresh
+[WorkExecutionService](../crates/sentinel-app/src/work_execution.rs) binds a fresh
 admission to the exact execution, node and attempt. Settlement must match those
 identities and the profile. Deserialized receipts and read projections do not
 construct executable attempts.
@@ -77,12 +77,12 @@ construct executable attempts.
 Construction of the runtime is dormant. Starting work requires an explicit
 admitted path, not a projection subscription, workspace mount or restored row.
 Keep cancellation and waiting bounded; use durable-change notifications in
-[work_changes.rs](../crates/zephium-app/src/work_changes.rs) rather than adding
+[work_changes.rs](../crates/sentinel-app/src/work_changes.rs) rather than adding
 an independent polling loop for every visible object.
 
 ## Trusted form transitions
 
-[AgentWorkFormTask](../crates/zephium-agent-controller/src/work_form.rs) admits
+[AgentWorkFormTask](../crates/sentinel-agent-controller/src/work_form.rs) admits
 bounded fill/select goals supplied by a trusted caller with context, account
 and origin. Page content and model output cannot create those goals or grant
 execution authority. Local preparation requires independently established
@@ -99,8 +99,8 @@ These field contracts are separate from product-level task proposals and approva
 A proposed action cannot approve itself. Keep user confirmation bound to the
 current proposal and execution state. Revalidate after edits, navigation or
 other changes that invalidate the approved facts.
-[execution_proposal.rs](../crates/zephium-core/src/work/execution_proposal.rs)
-and [runtime.rs](../crates/zephium-core/src/work/runtime.rs) define the domain
+[execution_proposal.rs](../crates/sentinel-core/src/work/execution_proposal.rs)
+and [runtime.rs](../crates/sentinel-core/src/work/runtime.rs) define the domain
 transitions; [work_decision.rs](../desktop/src/work_decision.rs) owns desktop
 integration.
 
@@ -117,11 +117,11 @@ was lost. Recovery should expose enough state for a safe new decision.
 ## Retained pages and execution leases
 
 A Work browser resource has stable Work, resource, profile and context identity.
-Its [functional contract](../crates/zephium-agentic/src/work_browser_resource.rs)
+Its [functional contract](../crates/sentinel-agentic/src/work_browser_resource.rs)
 is separate from task, account, navigation and effect authority.
 The application supplies those permissions at the appropriate admission point.
 
-The retained-page owner in [work_resources.rs](../crates/zephium-app/src/work_resources.rs)
+The retained-page owner in [work_resources.rs](../crates/sentinel-app/src/work_resources.rs)
 coordinates native lifetime. Its controller, application and product modules
 join leases, durable admission and selected-profile presentation respectively.
 Do not bypass those joins with a direct native view call from the interface.
@@ -142,8 +142,8 @@ Use the [substrate guide](agentic-browsing.md) for storage and input boundaries.
 
 ## Persistence and recovery
 
-[work_document.rs](../crates/zephium-store/src/hub/work_document.rs) owns the
-objective document; [work_runtime.rs](../crates/zephium-store/src/hub/work_runtime.rs)
+[work_document.rs](../crates/sentinel-store/src/hub/work_document.rs) owns the
+objective document; [work_runtime.rs](../crates/sentinel-store/src/hub/work_runtime.rs)
 owns durable execution transitions. Environment placement has its own store
 owner. Keep changes transactional at the owning boundary.
 
@@ -153,8 +153,8 @@ leases or permission to repeat an effect.
 On restart, reconcile in-progress state before admitting fresh work.
 A process-local attempt cannot be fabricated from its persisted identity.
 
-The lower-level [agent journal](../crates/zephium-agentic/src/agent_work_journal.rs)
-and [application admission](../crates/zephium-app/src/work.rs) serve bounded
+The lower-level [agent journal](../crates/sentinel-agentic/src/agent_work_journal.rs)
+and [application admission](../crates/sentinel-app/src/work.rs) serve bounded
 controller paths. Their content-free recovery facts are not the complete
 product document or an executable session snapshot.
 Keep legacy task protocols scoped to their actual callers.
@@ -166,7 +166,7 @@ Use the resource shutdown owner and browser lifecycle contracts for that proof.
 ## Results and evidence
 
 An artifact records a result of an execution; it is not permission to rerun it.
-[artifact.rs](../crates/zephium-core/src/work/artifact.rs) and the corresponding
+[artifact.rs](../crates/sentinel-core/src/work/artifact.rs) and the corresponding
 store tests define accepted result shapes and provenance joins.
 Preserve the relationship between a finding, its source and its execution.
 A result view should expose uncertainty instead of laundering it into success.
@@ -189,9 +189,9 @@ even where it can explicitly start Work.
 
 [desktop/page_assist.rs](../desktop/src/page_assist.rs) admits main-window
 commands and binds platform services.
-[work-composition/page_assist](../crates/zephium-work-composition/src/page_assist/)
+[work-composition/page_assist](../crates/sentinel-work-composition/src/page_assist/)
 owns the conversation service, readouts, tools and effect admission.
-[zephium-page-assist](../crates/zephium-page-assist/src/lib.rs) is the pure core
+[sentinel-page-assist](../crates/sentinel-page-assist/src/lib.rs) is the pure core
 for page framing, references, citations, streams, policies, styles and steps.
 It owns no I/O, threads or async runtime.
 
@@ -202,8 +202,8 @@ Use the service's admission path for marks, styles and new tabs rather than
 calling the engine directly from a tool implementation.
 
 Page-reading adapters are platform-specific:
-[macOS](../crates/zephium-engine/src/platform/macos/browse_reader.rs) and
-[Windows](../crates/zephium-engine/src/platform/windows/browse_reader.rs).
+[macOS](../crates/sentinel-engine/src/platform/macos/browse_reader.rs) and
+[Windows](../crates/sentinel-engine/src/platform/windows/browse_reader.rs).
 Page text is data, and stale document references cannot authorize an action.
 Keep CSS validation and page-step policy in the pure core; keep native access
 in the ports and adapters.

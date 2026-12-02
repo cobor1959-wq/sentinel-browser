@@ -14,8 +14,8 @@ import {
 const nord = resolveTheme("nord", "").spec;
 
 describe("theme storage", () => {
-  it("names every preset once, Zephium first", () => {
-    expect(presets[0]!.id).toBe("zephium");
+  it("names every preset once, Sentinel first", () => {
+    expect(presets[0]!.id).toBe("sentinel");
     expect(new Set(presets.map((entry) => entry.id)).size).toBe(presets.length);
   });
 
@@ -35,25 +35,25 @@ describe("theme storage", () => {
       expect(parseTheme(invalid)).toBeNull();
   });
 
-  it("resolves a broken or unknown choice to Zephium", () => {
-    expect(resolveTheme("custom", "{").id).toBe("zephium");
-    expect(resolveTheme("monokai", "").id).toBe("zephium");
+  it("resolves a broken or unknown choice to Sentinel", () => {
+    expect(resolveTheme("custom", "{").id).toBe("sentinel");
+    expect(resolveTheme("monokai", "").id).toBe("sentinel");
     expect(resolveTheme("custom", serializeTheme(nord))).toMatchObject({ custom: true });
   });
 
   it("shares a theme as one pasteable string", () => {
     const shared = encodeShare({ spec: nord, contrast: 64 });
-    expect(shared).toMatch(/^zephium-theme:v1:[A-Za-z0-9_-]+$/);
+    expect(shared).toMatch(/^sentinel-theme:v1:[A-Za-z0-9_-]+$/);
     expect(decodeShare(`  ${shared}\n`)).toEqual({ spec: nord, contrast: 64 });
-    const share = (body: string) => `zephium-theme:v1:${btoa(body)}`;
+    const share = (body: string) => `sentinel-theme:v1:${btoa(body)}`;
     expect(decodeShare(share(serializeTheme(nord)))).toBeNull();
     for (const contrast of ["101", "6.5", '"50"'])
       expect(
         decodeShare(share(serializeTheme(nord).replace(/}$/, `,"contrast":${contrast}}`))),
       ).toBeNull();
-    for (const invalid of ["", "zephium-theme:v1:", "zephium-theme:v2:abc", shared + "!"])
+    for (const invalid of ["", "sentinel-theme:v1:", "sentinel-theme:v2:abc", shared + "!"])
       expect(decodeShare(invalid)).toBeNull();
-    expect(decodeShare(`zephium-theme:v1:${btoa('{"light":1}')}`)).toBeNull();
+    expect(decodeShare(`sentinel-theme:v1:${btoa('{"light":1}')}`)).toBeNull();
   });
 
   it("reads a stored contrast strictly", () => {
