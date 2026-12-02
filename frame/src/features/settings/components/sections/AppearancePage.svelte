@@ -1,5 +1,6 @@
 <script lang="ts">
   import PreferenceSelect from "../PreferenceSelect.svelte";
+  import PreferenceSwitch from "../PreferenceSwitch.svelte";
   import ZoomLevels from "../ZoomLevels.svelte";
   import ModePicker from "../appearance/ModePicker.svelte";
   import ThemeGallery from "../appearance/ThemeGallery.svelte";
@@ -18,6 +19,9 @@
   import SettingsRow from "$shared/ui/SettingsRow";
   import { onDestroy, onMount } from "svelte";
   import { IS_WINDOWS } from "$shared/platform";
+
+  // While the address bar is set to stay in view, the sidebar holding it stays too.
+  let addressPinned = $derived(preferences.value("ui.address-bar-always") !== "false");
 
   const editor = createThemeEditor();
   onDestroy(() => editor.dispose());
@@ -161,8 +165,8 @@
     <Select
       label={m.settings_sidebar()}
       labelHidden
-      value={preferences.value("sidebar.mode")}
-      disabled={preferences.saving()}
+      value={addressPinned ? "default" : preferences.value("sidebar.mode")}
+      disabled={preferences.saving() || addressPinned}
       options={[
         { value: "default", label: m.settings_expanded() },
         IS_WINDOWS
@@ -172,6 +176,7 @@
       onchange={(v) => void preferences.set("sidebar.mode", v)}
     />
   </SettingsRow>
+  <PreferenceSwitch id="appearance.address-bar" preference="ui.address-bar-always" />
 </SettingsGroup>
 
 <SettingsGroup title={m.look_typography()}>

@@ -46,6 +46,13 @@
       untrack(() => sidebar.adoptMode(mode));
   });
 
+  // "Always show address bar" (on unless turned off) keeps the column, and the
+  // address field in it, on screen while a page is showing.
+  $effect(() => {
+    const pinned = preferences.value("ui.address-bar-always") !== "false";
+    untrack(() => sidebar.pinAddressBar(pinned));
+  });
+
   $effect(() => {
     theme.applyUiPreferences(
       preferences.value("ui.accent"),

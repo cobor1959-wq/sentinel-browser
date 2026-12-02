@@ -38,7 +38,36 @@ const {
   setMode,
   sidebarMode,
   toggleMode,
+  pinAddressBar,
 } = await import("../sidebar-mode.svelte");
+
+describe("always show address bar", () => {
+  it("keeps the column in view while pinned and restores the chosen shape after", () => {
+    setMode("hidden");
+    native.hidden.mockClear();
+    try {
+      pinAddressBar(true);
+      expect(isHidden()).toBe(false);
+      expect(native.hidden).toHaveBeenLastCalledWith(false);
+      // The toggle and a drag to the edge cannot put a pinned column away.
+      setMode("default");
+      toggleMode();
+      expect(sidebarMode()).toBe("default");
+      expect(resolveDragWidth(SNAP_THRESHOLD - 1)).toEqual({
+        mode: "default",
+        expanded: MIN_EXPANDED_WIDTH,
+      });
+      setMode("hidden");
+      expect(isHidden()).toBe(false);
+      pinAddressBar(false);
+      expect(isHidden()).toBe(true);
+      expect(native.hidden).toHaveBeenLastCalledWith(true);
+    } finally {
+      pinAddressBar(false);
+      setMode("default");
+    }
+  });
+});
 
 describe("temporary full browser column", () => {
   it("holds hidden and tool layouts until every owner releases, without changing the chosen mode", () => {

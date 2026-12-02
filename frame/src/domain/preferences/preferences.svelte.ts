@@ -12,6 +12,7 @@ const defaults = {
   "search.custom-url": "",
   "search.suggestions": "true",
   "sidebar.mode": "default",
+  "ui.address-bar-always": "true",
   "ui.accent": "graphite",
   "ui.material": "auto",
   "ui.reduce-motion": "false",

@@ -9,7 +9,9 @@
   import { tabs } from "$domain/tabs";
   import * as tools from "$session/tools.svelte";
   import { tick, untrack } from "svelte";
+  import * as notices from "$session/notice.svelte";
   import {
+    addressBarPinned,
     COMPACT_WIDTH,
     effectiveWidth,
     fullColumnShown,
@@ -540,6 +542,11 @@
   const HIDING_SHOWN_MS = 1600;
 
   function toggleShape() {
+    // The address bar is set to stay in view, and it lives in this column.
+    if (addressBarPinned()) {
+      notices.show(m.address_bar_always_notice());
+      return;
+    }
     toggleMode();
     // Put away from its own button, the column comes straight back as the
     // card it now is, and leaves with the pointer as any card does.
