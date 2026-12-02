@@ -14,7 +14,8 @@ pub enum SearchEngine {
     DuckDuckGo,
     Bing,
     Brave,
-    /// The user's own SearXNG, served from this Mac's loopback interface.
+    // The user's own SearXNG, served from this Mac's loopback interface. A plain
+    // comment: a doc comment would change the generated TypeScript union.
     #[default]
     Searxng,
     Custom,
