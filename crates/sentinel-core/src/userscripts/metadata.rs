@@ -23,7 +23,7 @@ const HEADER: &str = "// ==UserScript==";
 const FOOTER: &str = "// ==/UserScript==";
 
 /// Durable v1 integrity witness: SHA-256 of the fixed
-/// `sentinel-userscript-source-v1` domain followed by exact UTF-8 source bytes.
+/// `zephium-userscript-source-v1` domain followed by exact UTF-8 source bytes.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct UserscriptSourceDigest([u8; 32]);
 

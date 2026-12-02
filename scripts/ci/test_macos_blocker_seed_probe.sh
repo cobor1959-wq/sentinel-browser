@@ -18,7 +18,7 @@ for invariant in \
   'before.st_nlink == 1' \
   'blocker artifact changed while it was being admitted' \
   'private let identifierPrefix = "app.sentinel.rules.v1."' \
-  'private let artifactDigestDomain = Data("sentinel-webkit-content-rules".utf8)' \
+  'private let artifactDigestDomain = Data("zephium-webkit-content-rules".utf8)' \
   'private let artifactFormatVersion: UInt32 = 4' \
   '"620bbf5ffb295455702ed5bf22bb58de747c682c4209e1399bd57f097933aa16"' \
   'guard digest == expectedReleaseArtifactDigest else' \
