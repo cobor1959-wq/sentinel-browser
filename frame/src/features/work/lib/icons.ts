@@ -21,6 +21,7 @@ export { default as CommandLineIcon } from "@hugeicons/core-free-icons/CommandLi
 export { default as ComputerTerminal01Icon } from "@hugeicons/core-free-icons/ComputerTerminal01Icon";
 export { default as CubeIcon } from "@hugeicons/core-free-icons/CubeIcon";
 export { default as Cursor01Icon } from "@hugeicons/core-free-icons/Cursor01Icon";
+export { default as Delete02Icon } from "@hugeicons/core-free-icons/Delete02Icon";
 export { default as Doc01Icon } from "@hugeicons/core-free-icons/Doc01Icon";
 export { default as File01Icon } from "@hugeicons/core-free-icons/File01Icon";
 export { default as FileEditIcon } from "@hugeicons/core-free-icons/FileEditIcon";

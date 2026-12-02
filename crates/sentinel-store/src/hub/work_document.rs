@@ -435,6 +435,16 @@ impl Hub {
             #[cfg(not(feature = "work-execution"))]
             return Err(WorkError::Unavailable);
         }
+        // What a Work's runs read lives beside the profile; find it while the
+        // Work still says which runs were its own.
+        #[cfg(feature = "work-execution")]
+        let read_by_deleted = match &request {
+            WorkRequest::Environment {
+                call: environment::WorkEnvironmentCall::Delete { id },
+                ..
+            } => self.agent_work_cited_by(profile, &id.to_string()),
+            _ => vec![],
+        };
         let conn = self
             .profile_conn(profile)
             .map_err(|_| WorkError::Unavailable)?;
@@ -450,6 +460,28 @@ impl Hub {
         #[cfg(feature = "work-execution")]
         if let WorkReply::Deleted { id } = &reply {
             self.remove_record_media(profile, *id);
+        }
+        if let WorkReply::Environment(environment::WorkEnvironmentReply::Deleted {
+            objectives,
+            ..
+        }) = &reply
+        {
+            #[cfg(feature = "work-execution")]
+            {
+                for objective in objectives {
+                    self.remove_record_media(profile, *objective);
+                }
+                self.forget_agent_work(profile, &read_by_deleted);
+            }
+            #[cfg(not(feature = "work-execution"))]
+            let _ = objectives;
+            // secure_delete already overwrote the freed pages; truncating the
+            // log removes the copies it still held.
+            if write {
+                if let Ok(conn) = self.profile_conn(profile) {
+                    let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
+                }
+            }
         }
         #[cfg(test)]
         if write && tests::LOSE_COMMIT_ACK.with(|fault| fault.replace(false)) {

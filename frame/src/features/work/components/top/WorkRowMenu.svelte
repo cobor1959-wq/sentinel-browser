@@ -2,7 +2,12 @@
   import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
   import Icon from "$shared/ui/Icon";
-  import { Archive01Icon, ArrowReloadHorizontalIcon, PencilEdit02Icon } from "../../lib/icons";
+  import {
+    Archive01Icon,
+    ArrowReloadHorizontalIcon,
+    Delete02Icon,
+    PencilEdit02Icon,
+  } from "../../lib/icons";
   import * as m from "$shared/i18n/messages";
   import "$shared/ui/Menu/popover.css";
 
@@ -13,6 +18,7 @@
     onrename,
     onarchive,
     onrestore,
+    ondelete,
   }: {
     archived: boolean;
     disabled?: boolean;
@@ -21,8 +27,14 @@
     onrename: () => void;
     onarchive: () => void;
     onrestore: () => void;
+    /** Erases the Work for good; asked twice, since it cannot be undone. */
+    ondelete: () => void;
   } = $props();
   let open = $state(false);
+  let armed = $state(false);
+  $effect(() => {
+    if (!open) armed = false;
+  });
   let point = { x: 0, y: 0 };
   const anchor = { getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) };
   function openAt(x: number, y: number) {
@@ -71,6 +83,22 @@
           >{m.work_archive()}
         </DropdownMenu.Item>
       {/if}
+      <DropdownMenu.Separator class="ui-menu-separator" />
+      <DropdownMenu.Item
+        class="ui-menu-item danger"
+        onSelect={(event) => {
+          if (!armed) {
+            // The first choice only arms it: the menu stays open to confirm.
+            event.preventDefault();
+            armed = true;
+            return;
+          }
+          ondelete();
+        }}
+      >
+        <span class="ui-menu-icon" aria-hidden="true"><Icon icon={Delete02Icon} size={15} /></span
+        >{armed ? m.work_delete_confirm() : m.work_delete()}
+      </DropdownMenu.Item>
     </DropdownMenu.Content>
   </DropdownMenu.Portal>
 </DropdownMenu.Root>
@@ -78,5 +106,9 @@
 <style>
   .row-trigger {
     display: contents;
+  }
+
+  :global(.ui-menu-item.danger) {
+    color: var(--color-danger);
   }
 </style>

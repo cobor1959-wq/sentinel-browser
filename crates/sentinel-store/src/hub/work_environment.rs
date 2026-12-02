@@ -276,6 +276,7 @@ pub(super) fn apply(
                 false,
             ))
         }
+        WorkEnvironmentCall::Delete { id } => delete(tx, profile, id),
         WorkEnvironmentCall::Command { command, intent } => command_apply(
             tx,
             profile,
@@ -550,6 +551,86 @@ fn checkpoint(
         },
         true,
     ))
+}
+
+/// Erases a Work for good: its canvas, its receipts, and every objective
+/// (with its plans, runs, events and results) that no other Work still
+/// places. A run still going refuses the whole deletion; nothing is half
+/// gone. A Work already gone is a replay, not an error.
+fn delete(
+    tx: &Transaction<'_>,
+    profile: ProfileId,
+    id: WorkEnvironmentId,
+) -> Result<(WorkEnvironmentReply, bool), WorkError> {
+    let snapshot = match read(tx, profile, id) {
+        Ok(snapshot) => snapshot,
+        Err(WorkError::NotFound) => {
+            return Ok((
+                WorkEnvironmentReply::Deleted {
+                    id,
+                    objectives: vec![],
+                },
+                false,
+            ))
+        }
+        Err(error) => return Err(error),
+    };
+    let mut placed: Vec<WorkId> = vec![];
+    for element in &snapshot.elements {
+        let objective = match &element.reference {
+            WorkEnvironmentReference::Objective { objective }
+            | WorkEnvironmentReference::Artifact { objective, .. }
+            | WorkEnvironmentReference::Subject { objective, .. }
+            | WorkEnvironmentReference::Finding { objective, .. }
+            | WorkEnvironmentReference::Source { objective, .. } => *objective,
+            _ => continue,
+        };
+        if !placed.contains(&objective) {
+            placed.push(objective);
+        }
+    }
+    let mut objectives = vec![];
+    for objective in placed {
+        let key = objective.to_string();
+        // Any verbatim mention elsewhere keeps it: a false positive only keeps history.
+        let shared: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM work_environments WHERE id!=?1 AND instr(body,?2)>0)",
+                params![id.to_string(), key],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
+        if shared {
+            continue;
+        }
+        match read_objective(tx, profile, objective) {
+            Ok(current) => super::runtime_store::require_idle(tx, objective, current.revision)?,
+            Err(WorkError::NotFound) => continue,
+            Err(error) => return Err(error),
+        }
+        tx.execute("DELETE FROM works WHERE id=?1", [&key])
+            .map_err(db)?;
+        objectives.push(objective);
+    }
+    let key = id.to_string();
+    tx.execute(
+        "DELETE FROM work_environment_selection WHERE environment_id=?1",
+        [&key],
+    )
+    .map_err(db)?;
+    tx.execute(
+        "DELETE FROM work_environment_commands WHERE environment_id=?1",
+        [&key],
+    )
+    .map_err(db)?;
+    if tx
+        .execute("DELETE FROM work_environments WHERE id=?1", [&key])
+        .map_err(db)?
+        != 1
+    {
+        return Err(WorkError::Conflict);
+    }
+    Ok((WorkEnvironmentReply::Deleted { id, objectives }, true))
 }
 
 fn select(tx: &Transaction<'_>, snapshot: &WorkEnvironmentSnapshot) -> Result<(), WorkError> {

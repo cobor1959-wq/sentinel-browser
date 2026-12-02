@@ -371,13 +371,38 @@ export class WorkEnvironmentSession {
     if (draft) return draft.id === this.snapshot?.id || this.open(draft.id);
     return this.mutate({ kind: "create", space: this.space, title });
   }
-  /** Rename or archive a Work from the list: it is opened first, since an edit applies to the open one. */
+  /** Rename or archive a Work from the list: it is opened first, since an edit applies to the open one.
+   * An archived Work cannot be opened, so its edit goes against the revision its row shows. */
   async editWork(
     id: string,
     edit: Extract<WorkEnvironmentEdit, { kind: "rename" | "set_lifecycle" }>,
   ) {
+    const listed = this.works.find((work) => work.id === id);
+    if (this.snapshot?.id !== id && listed?.lifecycle === "archived") {
+      if (!(await this.flushView())) return false;
+      return this.mutate({ kind: "edit", id, expected: listed.revision, edit });
+    }
     if (this.snapshot?.id !== id && !(await this.open(id))) return false;
     return this.edit(edit);
+  }
+  /** Erases a Work for good, active or archived, with the runs and results only it holds.
+   * The caller opens another Work when it was the open one. */
+  async deleteWork(id: string): Promise<boolean> {
+    if (this.retired || this.pending || this.writing) return false;
+    if (this.viewDraft?.id === id) this.viewDraft = null;
+    if (this.camera?.id === id) this.camera = null;
+    clearTimeout(this.timer);
+    const reply = await this.call({ kind: "delete", id });
+    if (this.retired) return false;
+    if (reply.kind !== "environment" || reply.reply.kind !== "deleted" || reply.reply.id !== id) {
+      this.failure = reply.kind === "error" ? reply.error : "outcome_unknown";
+      return false;
+    }
+    this.works = this.works.filter((work) => work.id !== id);
+    if (this.selected === id) this.selected = null;
+    if (this.snapshot?.id === id) this.snapshot = null;
+    this.failure = null;
+    return true;
   }
   async edit(edit: WorkEnvironmentEdit) {
     if (!(await this.flushView()) || !this.snapshot) return false;
