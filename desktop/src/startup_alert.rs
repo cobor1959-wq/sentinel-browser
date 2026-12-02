@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use sentinel_core::webview2::AdmissionError;
 
 const TITLE: &str = "Sentinel couldn't start";
-const ISSUES_URL: &str = "https://github.com/zephium-browser/Sentinel/issues";
+const ISSUES_URL: &str = "https://github.com/cobor1959-wq/sentinel-browser/issues";
 const WEBVIEW2_URL: &str = "https://developer.microsoft.com/microsoft-edge/webview2/";
 const SHOW_LOG: &str = "Show log folder";
 const CLOSE: &str = "Close";
@@ -110,7 +110,7 @@ impl StartupProblem {
                 but edits that hadn't been saved may be lost."
                 .to_owned(),
             Self::NewerProfile => "Your profile was last opened by a newer version of Sentinel. \
-                 Install the latest version from zephium.app to open it. \
+                 Build and install the latest version to open it. \
                  Nothing in your profile was changed."
                 .to_owned(),
             Self::DamagedProfile => format!(

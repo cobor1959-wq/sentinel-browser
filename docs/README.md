@@ -63,5 +63,4 @@ controls product intent.
 
 - [Contributing](../CONTRIBUTING.md): prerequisites, workflow and quality bar.
 - [Security maintenance](security-maintenance.md): recurring security and engine-floor checks.
-- [Release engineering](../.github/RELEASE.md): building, signing and publishing releases.
 - [Frame guide](../frame/README.md): layout of the Svelte frontend.

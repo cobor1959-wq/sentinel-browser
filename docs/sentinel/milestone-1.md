@@ -4,10 +4,10 @@ Milestone 1 (handoff 15.1) is one research agent with no files, shell,
 credentials or direct network. It reads a page only through the permission
 broker, summarises it only through the model gateway, and every decision is in
 the audit log. This change adds the host-side core of that slice as five new
-crates. It does not touch existing Zephium code yet.
+crates. It does not touch the inherited browser code yet.
 
 Design sources: the threat model and ADR-001 to ADR-013 (approved by the owner
-on 2026-12-01) and the fork audit. Baseline: Zephium `main` at `be3534a4`.
+on 2026-12-01) and the fork audit. Baseline: upstream `main` at `be3534a4`.
 
 ## Crates
 
@@ -69,7 +69,7 @@ isolation.
    the current page, a Cancel button that calls `Broker::cancel`, Local Only
    and provider settings, and the summary rendered as sanitised Markdown with
    raw HTML off (T17).
-5. **Retire the old paths.** Route Zephium's in-process agent and Local Only
+5. **Retire the old paths.** Route the inherited in-process agent and Local Only
    gaps from the fork audit through the broker or switch them off.
 
 SEC-008 (MCP), SEC-014 (signed images and updates) and SEC-018 (confirmation
@@ -78,7 +78,7 @@ UI) stay release-blocking but are outside this slice.
 ## Known limits
 
 - The Linux build of `sentinel-public-fetch` warns about an unused function
-  (Linux is not a supported Zephium target), so workspace-wide
+  (Linux is not a supported target), so workspace-wide
   `clippy -D warnings` fails on Linux before reaching these crates. The new
   crates are clippy-clean.
 - A model call that is already sent when the audit log fails cannot be
@@ -100,5 +100,5 @@ its checkpoint key in the login Keychain (`sentinel-audit-checkpoint`).
 - Local Only, Ollama only. Cloud providers and their Keychain keys come later.
 - Interim, and recorded in every task's audit record: the agent runs on a
   thread inside the app (`in-process-not-isolated`) until the VM helper
-  (item 1) lands, and page text comes from Zephium's page reader on the
+  (item 1) lands, and page text comes from the browser's page reader on the
   user's own tab until item 2 lands.

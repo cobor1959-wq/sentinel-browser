@@ -18,9 +18,9 @@ const ISSUES: &str = "help.issues";
 
 pub(crate) fn url(id: &str) -> Option<&'static str> {
     match id {
-        DOCS => Some("https://zephium.app/docs"),
-        RELEASES => Some("https://zephium.app/changelog"),
-        ISSUES => Some("https://github.com/zephium-browser/Sentinel/issues"),
+        DOCS => Some("https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs"),
+        RELEASES => Some("https://github.com/cobor1959-wq/sentinel-browser/commits"),
+        ISSUES => Some("https://github.com/cobor1959-wq/sentinel-browser/issues"),
         _ => None,
     }
 }
@@ -84,8 +84,14 @@ mod tests {
 
     #[test]
     fn links_lead_to_the_documentation_the_releases_and_the_issue_tracker() {
-        assert_eq!(url(DOCS), Some("https://zephium.app/docs"));
-        assert_eq!(url(RELEASES), Some("https://zephium.app/changelog"));
+        assert_eq!(
+            url(DOCS),
+            Some("https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs")
+        );
+        assert_eq!(
+            url(RELEASES),
+            Some("https://github.com/cobor1959-wq/sentinel-browser/commits")
+        );
         assert!(url(ISSUES).is_some_and(|url| url.ends_with("/issues")));
         assert_eq!(url(ABOUT), None);
         assert_eq!(url(DIAGNOSTICS), None);

@@ -80,7 +80,10 @@ test("updates are checked, downloaded and relaunched from About", async () => {
   expect(preferences.set).toHaveBeenCalledWith("updates.auto-check", "false");
 
   await screen.getByRole("button", { name: "Release Notes" }).click();
-  expect(native.openUrl).toHaveBeenCalledWith("https://zephium.app/changelog#v1-0-1", true);
+  expect(native.openUrl).toHaveBeenCalledWith(
+    "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-1",
+    true,
+  );
 });
 
 test("a failed check says so and can be tried again", async () => {
@@ -139,7 +142,10 @@ test("manual installation opens the exact release instead of retrying an impossi
   native.status = { state: "manualInstall", version: "1.0.2" };
   const screen = await render(AboutPage);
   await screen.getByRole("button", { name: "Download and install manually" }).click();
-  expect(native.openUrl).toHaveBeenCalledWith("https://zephium.app/changelog#v1-0-2", true);
+  expect(native.openUrl).toHaveBeenCalledWith(
+    "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-2",
+    true,
+  );
   expect(screen.getByRole("button", { name: "Relaunch to update" }).query()).toBeNull();
 });
 
@@ -187,11 +193,8 @@ test("the links open Sentinel's own pages in a tab", async () => {
   const screen = await render(AboutPage);
   const links = screen.getByRole("navigation", { name: "Sentinel on the web" });
   for (const [name, url] of [
-    ["Website", "https://zephium.app"],
-    [IS_MAC ? "Docs" : "Help", "https://zephium.app/docs"],
-    ["GitHub", "https://github.com/zephium-browser/Sentinel"],
-    ["Discord", "https://discord.gg/tyveTUyEp7"],
-    ["YouTube", "https://www.youtube.com/@crynta"],
+    [IS_MAC ? "Docs" : "Help", "https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs"],
+    ["GitHub", "https://github.com/cobor1959-wq/sentinel-browser"],
   ] as const) {
     await links.getByRole("link", { name }).click();
     expect(native.openUrl).toHaveBeenLastCalledWith(url, true);

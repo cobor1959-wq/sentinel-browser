@@ -6,10 +6,10 @@ Sentinel treats security as the top priority. A browser is a hostile environment
 
 Only the latest release receives security fixes.
 
-| Version | Supported |
-| --- | --- |
-| Latest release | Yes |
-| Anything older | No |
+| Version        | Supported |
+| -------------- | --------- |
+| Latest release | Yes       |
+| Anything older | No        |
 
 ## Local secrets and browser data
 
@@ -61,7 +61,7 @@ to malware already running as the user.
 
 Report privately in either way:
 
-- Use GitHub's [private vulnerability reporting](https://github.com/zephium-browser/Sentinel/security/advisories/new).
+- Use GitHub's [private vulnerability reporting](https://github.com/cobor1959-wq/sentinel-browser/security/advisories/new).
 - Email **security@zephium.app**.
 
 Include:

@@ -341,7 +341,7 @@ pub enum PageAssistBringKindV1 {
 #[serde(deny_unknown_fields)]
 pub struct PageAssistBringV1 {
     pub kind: PageAssistBringKindV1,
-    /// Such as "Set up status.zephium.app", "zephium-browser/Sentinel" or
+    /// Such as "Set up status.zephium.app", "cobor1959-wq/sentinel-browser" or
     /// "~/Dev/sentinel-infra".
     pub label: String,
     /// The quiet word on the right, such as "This week", "Open tab",

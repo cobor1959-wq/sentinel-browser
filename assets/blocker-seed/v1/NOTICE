@@ -1,6 +1,6 @@
-Zephium bundled blocker seed v1
+Sentinel bundled blocker seed v1
 
-This directory contains unmodified filter list subscription text. Zephium
+This directory contains unmodified filter list subscription text. Sentinel
 changes only the storage representation by applying deterministic gzip
 compression; the decompressed source bytes are unchanged.
 
@@ -65,6 +65,6 @@ Source: https://ublockorigin.github.io/uAssets/filters/badware.min.txt
 Version: 202611160536
 Raw SHA-256: efdaff62b66704b7e7534c6aaf3debe37f0603770d16b2b88f73e5be9e0d6483
 
-The upstream authors do not endorse Zephium. Release engineering must regenerate
+The upstream authors do not endorse Sentinel. Release engineering must regenerate
 and verify this record with `cargo xtask update-blocker-seed` whenever a
 subscription changes.

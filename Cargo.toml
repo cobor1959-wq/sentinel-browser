@@ -15,7 +15,7 @@ version = "0.1.0"
 edition = "2021"
 license = "MPL-2.0"
 authors = ["crynta"]
-repository = "https://github.com/zephium-browser/Sentinel"
+repository = "https://github.com/cobor1959-wq/sentinel-browser"
 
 [workspace.dependencies]
 sentinel-agentic = { path = "crates/sentinel-agentic", version = "=0.1.0" }

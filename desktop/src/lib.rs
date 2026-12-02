@@ -2586,7 +2586,7 @@ pub(crate) fn restore_browser_chrome(
     let Ok(payload) = serde_json::to_string(&items) else {
         return ChromePresentationDispatch::Rejected;
     };
-    let nonce = format!("zephium-browser-return:{revision}");
+    let nonce = format!("sentinel-browser-return:{revision}");
     let Ok(expected) = serde_json::to_string(&nonce) else {
         return ChromePresentationDispatch::Rejected;
     };
@@ -8555,9 +8555,7 @@ fn finish_browser_setup(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if cfg!(all(unix, not(target_os = "macos"))) {
-        diagnostic!(
-            "Sentinel isn't available on Linux yet. We're working on it; follow https://zephium.app for news."
-        );
+        diagnostic!("Sentinel isn't available on Linux yet. It is built for macOS.");
         std::process::exit(1);
     }
     #[cfg(feature = "adblock-qa")]

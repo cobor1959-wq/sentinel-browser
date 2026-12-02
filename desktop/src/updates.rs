@@ -65,7 +65,7 @@ static INSTALL_AFTER_EXIT: Mutex<Option<(Parked, std::path::PathBuf)>> = Mutex::
 const SUPPORTED: bool = !cfg!(debug_assertions) && cfg!(any(target_os = "macos", windows));
 
 /// Sentinel has no update server of its own yet. The inherited updater
-/// endpoint belongs to upstream Zephium, whose builds must never replace
+/// endpoint belongs to the original upstream project, whose builds must never replace
 /// this app, so automatic updates stay off for every identity.
 const UPDATE_SERVER: Option<&str> = None;
 
@@ -663,7 +663,7 @@ mod highlight_tests {
     #[test]
     fn release_notes_become_a_short_plain_list() {
         let notes = "## What's Changed\n\
-* feat(browse): ask before a page opens another app by @crynta in https://github.com/zephium-browser/Sentinel/pull/60\n\
+* feat(browse): ask before a page opens another app by @crynta in https://github.com/cobor1959-wq/sentinel-browser/pull/60\n\
 - **Page dialogs** now show as a sheet ([#61](https://github.com/x/y/pull/61)).\n\
 - Fix `confirm()` returning false\n\
 - one\n- two\n- three\n\

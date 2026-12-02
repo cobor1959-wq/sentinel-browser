@@ -17,7 +17,8 @@ import { runtime } from "$domain/runtime";
 import * as notices from "./notices.svelte";
 import type { UpdateCard, UpdatePill } from "./select";
 
-const REPORT_URL = "https://github.com/zephium-browser/Sentinel/issues/new?template=bug_report.yml";
+const REPORT_URL =
+  "https://github.com/cobor1959-wq/sentinel-browser/issues/new?template=bug_report.yml";
 
 export type CardView = {
   key: string;

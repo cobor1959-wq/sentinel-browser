@@ -2198,7 +2198,7 @@ export type PageAssistBringKindV1 = "task" | "note" | "tab" | "repository" | "fo
 export type PageAssistBringV1 = {
 	kind: PageAssistBringKindV1,
 	/**
-	 *  Such as "Set up status.zephium.app", "zephium-browser/Sentinel" or
+	 *  Such as "Set up status.zephium.app", "cobor1959-wq/sentinel-browser" or
 	 *  "~/Dev/sentinel-infra".
 	 */
 	label: string,
