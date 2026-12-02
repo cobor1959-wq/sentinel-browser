@@ -47,7 +47,7 @@
     }}
     onpointerdown={(event) => event.stopPropagation()}
     oncontextmenu={(event) => event.stopPropagation()}
-    data-zephium-audio-control
+    data-sentinel-audio-control
   >
     <span class="audio-glyph"><Icon {icon} size={Math.round(size * 0.9)} /></span>
     <span class="audio-badge"><Icon {icon} size={8} strokeWidth={2.2} /></span>
@@ -62,7 +62,7 @@
     role="img"
     title={status}
     aria-label={status}
-    data-zephium-audio-control
+    data-sentinel-audio-control
   >
     <span class="audio-badge"><Icon {icon} size={8} strokeWidth={2.2} /></span>
   </span>

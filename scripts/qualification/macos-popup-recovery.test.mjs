@@ -10,7 +10,7 @@ const recover = new AsyncFunction(
   "location",
   readFileSync(
     new URL(
-      "../../crates/zephium-webext-macos/src/background/recover.js",
+      "../../crates/sentinel-webext-macos/src/background/recover.js",
       import.meta.url,
     ),
     "utf8",

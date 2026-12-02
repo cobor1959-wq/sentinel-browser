@@ -4,7 +4,7 @@ const VENDORS: Record<string, string> = {
   anthropic: "Anthropic",
   openai: "OpenAI",
   google: "Google",
-  zephium: "Zephium",
+  sentinel: "Sentinel",
   openrouter: "OpenRouter",
 };
 
@@ -13,6 +13,7 @@ const ENGINES: Record<string, string> = {
   duckduckgo: "DuckDuckGo",
   bing: "Bing",
   brave: "Brave Search",
+  searxng: "SearXNG",
 };
 
 /**

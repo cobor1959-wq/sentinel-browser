@@ -37,7 +37,7 @@ class SignPathConfigurationTests(unittest.TestCase):
         self.assertNotIn('        if:', signer)
         self.assertNotIn('working-directory:', signer)
         self.assertIn('cargo run --locked -p xtask -- sign-windows-updater', signer)
-        self.assertIn('"target/release/bundle/nsis/Zephium_${VERSION}_x64-setup.exe" "${VERSION}"', signer)
+        self.assertIn('"target/release/bundle/nsis/Sentinel_${VERSION}_x64-setup.exe" "${VERSION}"', signer)
         self.assertIn('TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}', signer)
         self.assertLess(windows.index('Copy-Item -LiteralPath $signed'), windows.index('Sign the final Windows bytes for the updater'))
         self.assertLess(windows.index('Sign the final Windows bytes for the updater'), windows.index('Stage release assets'))

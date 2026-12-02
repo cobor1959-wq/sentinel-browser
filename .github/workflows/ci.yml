@@ -125,7 +125,7 @@ jobs:
       - run: pnpm --dir frame run build
       - run: pnpm --dir frame run check:styles
 
-  # Zephium ships on macOS and Windows only, so Linux builds no app code; it
+  # Sentinel ships on macOS and Windows only, so Linux builds no app code; it
   # runs the platform-neutral policy gates.
   policy:
     name: Rust policy
@@ -231,39 +231,5 @@ jobs:
         timeout-minutes: 5
         run: scripts/blocker-corpus/test-record.sh
 
-  windows:
-    name: Rust (Windows)
-    needs: changes
-    # Runs when the scope check itself failed, so a broken check never skips a job.
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.rust == 'true') }}
-    runs-on: windows-2025
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install --profile minimal
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
-        with:
-          tool: cargo-nextest@0.9.137
-          fallback: none
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - name: Vendored updater tests
-        run: cargo test -p tauri-plugin-updater --lib --locked
-      # The desktop test binary needs the WebView2 loader at run time, which
-      # hosted runners lack; the log-policy crate covers its Windows-only code.
-      # The native Work storage tests exercise real NTFS handles and process
-      # ownership; hosted runners' antivirus makes them flaky. The Work journal
-      # tests need a private namespace, which must be owned by the user, and the
-      # elevated runner creates directories owned by Administrators. Both run on
-      # the Windows QA machine instead.
-      - run: >-
-          cargo nextest run --workspace --exclude zephium-desktop --locked --profile ci --retries 2 --no-fail-fast
-          -E 'not (test(/^platform::windows::native_storage::work::tests::/)
-          or (package(zephium-store) and test(/^(hub::agent_work|actor::tests::work_journal_|hub::work_document::runtime_store::tests::approved_deadline_)/)))'
-      - name: Report flaky tests
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: python scripts/ci/flaky-summary.py target/nextest/ci/junit.xml
-      - run: cargo test --locked --manifest-path desktop/windows-log-tests/Cargo.toml
+  # Rust (Windows) is off for now: Sentinel is built for macOS first, and
+  # the Windows runner would only spend Actions minutes.

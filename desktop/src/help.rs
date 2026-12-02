@@ -1,4 +1,4 @@
-//! The Help menu, and where its links lead. Each opens in a tab of Zephium
+//! The Help menu, and where its links lead. Each opens in a tab of Sentinel
 //! itself; About is the About page of Settings.
 
 use tauri::menu::{
@@ -18,9 +18,9 @@ const ISSUES: &str = "help.issues";
 
 pub(crate) fn url(id: &str) -> Option<&'static str> {
     match id {
-        DOCS => Some("https://zephium.app/docs"),
-        RELEASES => Some("https://zephium.app/changelog"),
-        ISSUES => Some("https://github.com/zephium-browser/Zephium/issues"),
+        DOCS => Some("https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs"),
+        RELEASES => Some("https://github.com/cobor1959-wq/sentinel-browser/commits"),
+        ISSUES => Some("https://github.com/cobor1959-wq/sentinel-browser/issues"),
         _ => None,
     }
 }
@@ -28,7 +28,7 @@ pub(crate) fn url(id: &str) -> Option<&'static str> {
 type Entries = Vec<Box<dyn IsMenuItem<tauri::Wry>>>;
 
 fn entries(handle: &tauri::AppHandle, shortcuts: &MenuItem<tauri::Wry>) -> tauri::Result<Entries> {
-    let docs = MenuItemBuilder::with_id(DOCS, menu_text::label("Zephium Help")).build(handle)?;
+    let docs = MenuItemBuilder::with_id(DOCS, menu_text::label("Sentinel Help")).build(handle)?;
     let releases =
         MenuItemBuilder::with_id(RELEASES, menu_text::label("Release Notes")).build(handle)?;
     let issues =
@@ -49,7 +49,7 @@ fn entries(handle: &tauri::AppHandle, shortcuts: &MenuItem<tauri::Wry>) -> tauri
     #[cfg(not(target_os = "macos"))]
     {
         let about =
-            MenuItemBuilder::with_id(ABOUT, menu_text::label("About Zephium")).build(handle)?;
+            MenuItemBuilder::with_id(ABOUT, menu_text::label("About Sentinel")).build(handle)?;
         entries.push(Box::new(PredefinedMenuItem::separator(handle)?));
         entries.push(Box::new(about));
     }
@@ -84,8 +84,14 @@ mod tests {
 
     #[test]
     fn links_lead_to_the_documentation_the_releases_and_the_issue_tracker() {
-        assert_eq!(url(DOCS), Some("https://zephium.app/docs"));
-        assert_eq!(url(RELEASES), Some("https://zephium.app/changelog"));
+        assert_eq!(
+            url(DOCS),
+            Some("https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs")
+        );
+        assert_eq!(
+            url(RELEASES),
+            Some("https://github.com/cobor1959-wq/sentinel-browser/commits")
+        );
         assert!(url(ISSUES).is_some_and(|url| url.ends_with("/issues")));
         assert_eq!(url(ABOUT), None);
         assert_eq!(url(DIAGNOSTICS), None);
@@ -97,7 +103,7 @@ mod tests {
         for id in [DOCS, RELEASES, ISSUES] {
             let url = url(id).unwrap();
             assert!(
-                zephium_core::navigation::external_target(url).is_some(),
+                sentinel_core::navigation::external_target(url).is_some(),
                 "{id}"
             );
         }

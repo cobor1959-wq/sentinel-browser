@@ -109,7 +109,7 @@ impl Drop for Ivars {
 define_class!(
     #[unsafe(super(NSView, NSResponder, NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "ZephiumWindowControls"]
+    #[name = "SentinelWindowControls"]
     #[ivars = Ivars]
     pub struct WindowControls;
 
@@ -337,7 +337,7 @@ impl WindowControls {
     fn tell_chrome(&self, fullscreen: bool) {
         if let Some(chrome) = self.ivars().chrome.borrow().as_ref() {
             let _ = chrome.eval(format!(
-                "window.dispatchEvent(new CustomEvent('zephium:fullscreen',{{detail:{fullscreen}}}))"
+                "window.dispatchEvent(new CustomEvent('sentinel:fullscreen',{{detail:{fullscreen}}}))"
             ));
         }
     }
@@ -544,7 +544,7 @@ pub fn set_tucked(window: &WebviewWindow, tucked: bool) {
                 fade.setTimingFunction(Some(&CAMediaTimingFunction::functionWithControlPoints(
                     0.2, 0.0, 0.0, 1.0,
                 )));
-                layer.addAnimation_forKey(&fade, Some(ns_string!("zephium.controls.untuck")));
+                layer.addAnimation_forKey(&fade, Some(ns_string!("sentinel.controls.untuck")));
             }
         }
     }

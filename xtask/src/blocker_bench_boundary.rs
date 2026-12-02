@@ -9,23 +9,23 @@ use std::path::{Path, PathBuf};
 use toml::Value;
 
 const DESKTOP_MANIFEST: &str = "desktop/Cargo.toml";
-const ENGINE_MANIFEST: &str = "crates/zephium-engine/Cargo.toml";
+const ENGINE_MANIFEST: &str = "crates/sentinel-engine/Cargo.toml";
 const DESKTOP_LIB: &str = "desktop/src/lib.rs";
-const ENGINE_ROOT: &str = "crates/zephium-engine";
+const ENGINE_ROOT: &str = "crates/sentinel-engine";
 const QA_FEATURE: &str = "adblock-qa";
 const ENGINE_FEATURE: &str = "blocker-bench";
-const ENGINE_FEATURE_IN_DESKTOP: &str = "zephium-engine/blocker-bench";
+const ENGINE_FEATURE_IN_DESKTOP: &str = "sentinel-engine/blocker-bench";
 const DRIVER_FILE: &str = "blocker_bench.rs";
 const TOKENS: [&str; 2] = ["blocker_bench", "blocker-bench"];
 /// Trees without workspace manifests or sources of ours.
 const SKIPPED: [&str; 6] = ["target", "node_modules", ".git", "vendor", "dist", "gen"];
 const DESKTOP_RELEASE_REFUSAL: &str = concat!(
-    "#[cfg(all(feature=\"adblock-qa\",any(not(any(debug_assertions,zephium_protection_qa_profile)),",
+    "#[cfg(all(feature=\"adblock-qa\",any(not(any(debug_assertions,sentinel_protection_qa_profile)),",
     "not(any(target_os=\"macos\",target_os=\"windows\")))))]",
     "compile_error!(\"protectionQArequiresamacOSorWindowsdebugorprotection-qabuild\");"
 );
 const ENGINE_RELEASE_REFUSAL: &str = concat!(
-    "#[cfg(all(feature=\"blocker-bench\",not(any(debug_assertions,zephium_protection_qa_profile))))]",
+    "#[cfg(all(feature=\"blocker-bench\",not(any(debug_assertions,sentinel_protection_qa_profile))))]",
     "compile_error!(\"theblockerbenchmarkdriverisforbiddeninoptimizedbuildsoutsideprotection-qa\");"
 );
 const ENGINE_DRIVER_MODULE: &str = concat!(
@@ -338,7 +338,7 @@ fn files(directory: &Path, name_or_extension: &str) -> Result<Vec<PathBuf>, Stri
 mod tests {
     use super::*;
 
-    const DESKTOP: &str = "[features]\ndefault = [\"work-product\"]\nwork-product = []\nadblock-qa = [\"tauri/custom-protocol\", \"zephium-engine/blocker-bench\"]\n[dependencies]\nzephium-engine = { workspace = true }\n";
+    const DESKTOP: &str = "[features]\ndefault = [\"work-product\"]\nwork-product = []\nadblock-qa = [\"tauri/custom-protocol\", \"sentinel-engine/blocker-bench\"]\n[dependencies]\nsentinel-engine = { workspace = true }\n";
     const ENGINE: &str = "[features]\nagentic-browser-qa = []\nblocker-bench = []\n";
 
     #[test]
@@ -389,13 +389,13 @@ mod tests {
             DESKTOP.replace("default = [\"work-product\"]", "default = [\"adblock-qa\"]"),
             DESKTOP.replace(
                 "work-product = []",
-                "work-product = [\"zephium-engine/blocker-bench\"]",
+                "work-product = [\"sentinel-engine/blocker-bench\"]",
             ),
             DESKTOP.replace(
                 "{ workspace = true }",
                 "{ workspace = true, features = [\"blocker-bench\"] }",
             ),
-            DESKTOP.replace(", \"zephium-engine/blocker-bench\"", ""),
+            DESKTOP.replace(", \"sentinel-engine/blocker-bench\"", ""),
         ] {
             assert!(
                 validate_manifest(DESKTOP_MANIFEST, &desktop).is_err(),
@@ -421,10 +421,10 @@ mod tests {
 
     #[test]
     fn no_other_manifest_may_reach_either_feature() {
-        let other = "[features]\nqa = [\"zephium-engine/blocker-bench\"]\n";
+        let other = "[features]\nqa = [\"sentinel-engine/blocker-bench\"]\n";
         assert!(validate_manifest("crates/other/Cargo.toml", other).is_err());
         let dependency =
-            "[dependencies]\nzephium-desktop = { path = \"../desktop\", features = [\"adblock-qa\"] }\n";
+            "[dependencies]\nsentinel-desktop = { path = \"../desktop\", features = [\"adblock-qa\"] }\n";
         assert!(validate_manifest("xtask/Cargo.toml", dependency).is_err());
         assert!(validate_manifest("xtask/Cargo.toml", "[features]\ndefault = []\n").is_ok());
     }
@@ -432,13 +432,14 @@ mod tests {
     #[test]
     fn engine_definitions_need_the_feature_attribute() {
         let gated = "#[cfg(all(\n    feature = \"blocker-bench\",\n    any(target_os = \"macos\", target_os = \"windows\")\n))]\n#[doc(hidden)]\npub fn blocker_bench_evaluate() {}\n";
-        assert!(validate_engine_source("crates/zephium-engine/src/lib.rs", gated).is_ok());
+        assert!(validate_engine_source("crates/sentinel-engine/src/lib.rs", gated).is_ok());
         let ungated =
             "fn other() {}\n\n/// QA only.\n#[doc(hidden)]\npub fn blocker_bench_evaluate() {}\n";
-        assert!(validate_engine_source("crates/zephium-engine/src/lib.rs", ungated).is_err());
+        assert!(validate_engine_source("crates/sentinel-engine/src/lib.rs", ungated).is_err());
         let wrong_feature = "#[cfg(feature = \"agentic-browser-qa\")]\nmod blocker_bench;\n";
         assert!(
-            validate_engine_source("crates/zephium-engine/src/host/mod.rs", wrong_feature).is_err()
+            validate_engine_source("crates/sentinel-engine/src/host/mod.rs", wrong_feature)
+                .is_err()
         );
     }
 

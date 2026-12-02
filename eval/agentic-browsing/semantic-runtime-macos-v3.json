@@ -2,7 +2,7 @@
   "schema_version": 3,
   "reviewed_on": "2026-09-03",
   "scope": "authorized_hidden_fixed_semantic_runtime_v3",
-  "command": "cargo run --locked -p zephium-engine --features native-agentic-semantic-probe --bin macos-agentic-semantic-probe -- --ci-hidden-fixed-dom",
+  "command": "cargo run --locked -p sentinel-engine --features native-agentic-semantic-probe --bin macos-agentic-semantic-probe -- --ci-hidden-fixed-dom",
   "platform": "macos",
   "os_version": "27.0.0",
   "os_build": "26A5425a",

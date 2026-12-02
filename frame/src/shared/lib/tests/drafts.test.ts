@@ -45,10 +45,10 @@ test("a draft left alone for a season is not brought back", () => {
 });
 
 test("damaged storage reads as no draft and never throws", () => {
-  localStorage.setItem("zephium.draft.work-composer.profile.home", "{not json");
+  localStorage.setItem("sentinel.draft.work-composer.profile.home", "{not json");
   expect(readDraft("work-composer", ["profile", "home"])).toBeNull();
   localStorage.setItem(
-    "zephium.draft.work-composer.profile.home",
+    "sentinel.draft.work-composer.profile.home",
     JSON.stringify({ v: 2, at: Date.now(), text: "Future" }),
   );
   expect(readDraft("work-composer", ["profile", "home"])).toBeNull();

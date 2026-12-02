@@ -10,7 +10,7 @@ import * as notices from "$session/notice.svelte";
 import { searchSettings } from "../lib/settings-model";
 import AboutPage from "../components/sections/AboutPage.svelte";
 
-const REPORT = vi.hoisted(() => "Zephium diagnostics\nApp: Zephium 1.0.1\nLog: 2 lines");
+const REPORT = vi.hoisted(() => "Sentinel diagnostics\nApp: Sentinel 1.0.1\nLog: 2 lines");
 
 const native = vi.hoisted(() => ({
   os: "macOS 26.1.0" as string | null,
@@ -64,7 +64,7 @@ afterEach(() => {
 test("updates are checked, downloaded and relaunched from About", async () => {
   native.status = { state: "upToDate" };
   const screen = await render(AboutPage);
-  await expect.element(screen.getByText("Zephium is up to date")).toBeVisible();
+  await expect.element(screen.getByText("Sentinel is up to date")).toBeVisible();
   await expect.element(screen.getByText("Version 1.0.1")).toBeVisible();
 
   await screen.getByRole("button", { name: "Check now" }).click();
@@ -80,7 +80,10 @@ test("updates are checked, downloaded and relaunched from About", async () => {
   expect(preferences.set).toHaveBeenCalledWith("updates.auto-check", "false");
 
   await screen.getByRole("button", { name: "Release Notes" }).click();
-  expect(native.openUrl).toHaveBeenCalledWith("https://zephium.app/changelog#v1-0-1", true);
+  expect(native.openUrl).toHaveBeenCalledWith(
+    "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-1",
+    true,
+  );
 });
 
 test("a failed check says so and can be tried again", async () => {
@@ -115,7 +118,7 @@ test("a system behind on security updates is explained where the rail sends peop
     session_set_aside: false,
     user_content_degraded_scope_count: 0,
     security_advisories: [
-      { kind: "review_overdue", update_target: "zephium" },
+      { kind: "review_overdue", update_target: "sentinel" },
       { kind: "update_recommended", update_target: "operating_system" },
     ],
   });
@@ -139,7 +142,10 @@ test("manual installation opens the exact release instead of retrying an impossi
   native.status = { state: "manualInstall", version: "1.0.2" };
   const screen = await render(AboutPage);
   await screen.getByRole("button", { name: "Download and install manually" }).click();
-  expect(native.openUrl).toHaveBeenCalledWith("https://zephium.app/changelog#v1-0-2", true);
+  expect(native.openUrl).toHaveBeenCalledWith(
+    "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-2",
+    true,
+  );
   expect(screen.getByRole("button", { name: "Relaunch to update" }).query()).toBeNull();
 });
 
@@ -182,16 +188,13 @@ test.each(["macOS 26.1.0", "Windows 11", null])(
   },
 );
 
-test("the links open Zephium's own pages in a tab", async () => {
+test("the links open Sentinel's own pages in a tab", async () => {
   native.status = { state: "upToDate" };
   const screen = await render(AboutPage);
-  const links = screen.getByRole("navigation", { name: "Zephium on the web" });
+  const links = screen.getByRole("navigation", { name: "Sentinel on the web" });
   for (const [name, url] of [
-    ["Website", "https://zephium.app"],
-    [IS_MAC ? "Docs" : "Help", "https://zephium.app/docs"],
-    ["GitHub", "https://github.com/zephium-browser/Zephium"],
-    ["Discord", "https://discord.gg/tyveTUyEp7"],
-    ["YouTube", "https://www.youtube.com/@crynta"],
+    [IS_MAC ? "Docs" : "Help", "https://github.com/cobor1959-wq/sentinel-browser/tree/main/docs"],
+    ["GitHub", "https://github.com/cobor1959-wq/sentinel-browser"],
   ] as const) {
     await links.getByRole("link", { name }).click();
     expect(native.openUrl).toHaveBeenLastCalledWith(url, true);

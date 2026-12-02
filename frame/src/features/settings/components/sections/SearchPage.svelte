@@ -19,18 +19,18 @@
     if (!editing) customUrl = value;
   });
 
-  /** Feedback only, mirroring `zephium_core::search::valid_template`. Native
+  /** Feedback only, mirroring `sentinel_core::search::valid_template`. Native
    *  remains the authority and rejects anything this misses. */
   let invalid = $derived.by(() => {
     const value = customUrl.trim();
     if (!value) return false;
     if (value.length > 2048 || value.split("{searchTerms}").length !== 2) return true;
     try {
-      const url = new URL(value.replace("{searchTerms}", "zephium-query"));
+      const url = new URL(value.replace("{searchTerms}", "sentinel-query"));
       return (
         url.protocol !== "https:" ||
-        !url.search.includes("zephium-query") ||
-        url.hostname.includes("zephium-query")
+        !url.search.includes("sentinel-query") ||
+        url.hostname.includes("sentinel-query")
       );
     } catch {
       return true;
@@ -60,6 +60,7 @@
       value={engine}
       disabled={preferences.saving()}
       options={[
+        { value: "searxng", label: "SearXNG (local)" },
         { value: "google", label: "Google" },
         { value: "duckduckgo", label: "DuckDuckGo" },
         { value: "bing", label: "Bing" },

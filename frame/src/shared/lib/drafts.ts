@@ -4,7 +4,7 @@
  * written as the person types, read once when its owner is made, and never a
  * reason to hold up closing. Anything that goes wrong here is quiet.
  */
-const ROOT = "zephium.draft.";
+const ROOT = "sentinel.draft.";
 const MAX_CHARS = 64 * 1024;
 const LIFETIME_MS = 90 * 24 * 60 * 60 * 1000;
 

@@ -1,0 +1,59 @@
+[package]
+name = "sentinel-terra-macos-probe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+build = "build.rs"
+
+[features]
+default = []
+decision-eval = ["live-probe", "dep:sentinel-agent-model-catalog", "dep:sentinel-decision", "sentinel-decision/evals"]
+durable-runtime = ["live-probe", "sentinel-agentic/probe-harness", "sentinel-work-composition/durable-runtime", "sentinel-work-composition/retained-lifetime-diagnostic", "dep:sentinel-agent-model-catalog", "dep:sentinel-private-fs"]
+live-probe = [
+    "dep:sentinel-app",
+    "sentinel-agent-controller/probe-harness",
+    "sentinel-agent-provider-transport/probe-harness",
+    "sentinel-engine/native-agentic-semantic-probe",
+    "sentinel-engine/agentic-browser-qa",
+    "sentinel-work-composition/public-qualification",
+    "sentinel-work-composition/navigation-qualification",
+]
+
+[[bin]]
+name = "macos-terra-agentic-probe"
+path = "src/main.rs"
+required-features = ["live-probe"]
+
+[[bin]]
+name = "windows-work-probe"
+path = "src/windows_main.rs"
+required-features = ["durable-runtime"]
+
+[dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["png"] }
+sentinel-agent-model-catalog = { workspace = true, optional = true }
+serde_json.workspace = true
+sha2 = "=0.10.9"
+sentinel-ipc.workspace = true
+sentinel-agent-controller.workspace = true
+sentinel-agent-provider-transport.workspace = true
+sentinel-agentic.workspace = true
+sentinel-decision = { workspace = true, optional = true }
+sentinel-engine.workspace = true
+sentinel-agent-runtime.workspace = true
+sentinel-store.workspace = true
+sentinel-core.workspace = true
+sentinel-app = { workspace = true, optional = true }
+sentinel-work-composition.workspace = true
+sentinel-blocker.workspace = true
+sentinel-blocker-service.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt", "time", "process", "io-util"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+sentinel-blocker = { workspace = true, features = ["webkit"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+sentinel-blocker = { workspace = true, features = ["runtime"] }
+sentinel-private-fs = { workspace = true, optional = true, features = ["windows-work-test-fixtures"] }

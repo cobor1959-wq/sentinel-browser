@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, time::Duration};
 
-use zephium_map_driver::{
+use sentinel_map_driver::{
     wire::{Change, Entry, Failure, Outcome, Place, Row, StartRefusal, Tier},
     Counts,
 };
@@ -283,7 +283,7 @@ fn columns(text: &str) -> usize {
 }
 
 fn clip(text: &str, limit: usize) -> String {
-    let text: String = zephium_map::clean_text(text)
+    let text: String = sentinel_map::clean_text(text)
         .chars()
         .map(|ch| {
             if ch.is_control() || ch.is_whitespace() {

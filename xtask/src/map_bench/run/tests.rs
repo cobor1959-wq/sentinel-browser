@@ -2,8 +2,8 @@ use super::*;
 use crate::map_bench::corpus::{fixture, Kind};
 use crate::map_bench::engine::{Depth, Entry, Expectation};
 use crate::map_bench::report;
+use sentinel_public_fetch::{PublicBody, StatusClass, StatusRefusal, Timings};
 use url::Url;
-use zephium_public_fetch::{PublicBody, StatusClass, StatusRefusal, Timings};
 
 const TEXT: &str = "private search secret";
 const PROBE_CLOCK: RunClock = RunClock {
@@ -449,7 +449,7 @@ fn invalid_request_cap_timeout_and_url_are_refused() {
             ..base.clone()
         },
         FetchRequest {
-            max_bytes: zephium_public_fetch::MAX_DECODED_BYTES + 1,
+            max_bytes: sentinel_public_fetch::MAX_DECODED_BYTES + 1,
             ..base.clone()
         },
         FetchRequest {
@@ -457,7 +457,7 @@ fn invalid_request_cap_timeout_and_url_are_refused() {
             ..base.clone()
         },
         FetchRequest {
-            timeout: zephium_public_fetch::MAX_READ_DURATION + Duration::from_nanos(1),
+            timeout: sentinel_public_fetch::MAX_READ_DURATION + Duration::from_nanos(1),
             ..base.clone()
         },
         request(

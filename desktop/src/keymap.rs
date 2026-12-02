@@ -5,11 +5,11 @@
 //! privileged chrome through the projection it reads back.
 
 use super::*;
+use sentinel_core::accelerator::{Accelerator, AcceleratorError, Platform};
+use sentinel_core::commands::{self, Group, KeymapError, ResolvedCommand};
+use sentinel_core::ports::engine::Shortcut;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::RwLock;
-use zephium_core::accelerator::{Accelerator, AcceleratorError, Platform};
-use zephium_core::commands::{self, Group, KeymapError, ResolvedCommand};
-use zephium_core::ports::engine::Shortcut;
 
 const SETTING: &str = "keymap";
 const FEATURES: [&str; 5] = ["ai", "work", "notes", "tasks", "time"];
@@ -285,11 +285,11 @@ pub(crate) fn shortcut(id: &str, accelerator: &str) -> Option<Shortcut> {
     })
 }
 
-pub(crate) const EVENT_KEYMAP_CHANGED: &str = "zephium:keymap-changed";
+pub(crate) const EVENT_KEYMAP_CHANGED: &str = "sentinel:keymap-changed";
 
 /// The keymap changed; read it again.
 #[derive(Clone, Debug, Serialize, Deserialize, specta::Type, tauri_specta::Event)]
-#[tauri_specta(event_name = "zephium:keymap-changed")]
+#[tauri_specta(event_name = "sentinel:keymap-changed")]
 pub(crate) struct KeymapChanged {
     pub(crate) version: u32,
 }

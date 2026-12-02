@@ -77,7 +77,7 @@ pub(crate) fn notify(identifier: &str, title: &str, body: &str) {
     let _ = (identifier, title, body);
 }
 
-/// Takes Zephium's taskbar and notification identity; called once at launch.
+/// Takes Sentinel's taskbar and notification identity; called once at launch.
 pub(crate) fn claim_identity(identifier: &str) {
     #[cfg(target_os = "windows")]
     windows::claim(identifier);
@@ -100,7 +100,7 @@ mod windows {
 
     static APP_ID: OnceLock<HSTRING> = OnceLock::new();
 
-    /// Takes the identity the installer gives Zephium's shortcuts, so the
+    /// Takes the identity the installer gives Sentinel's shortcuts, so the
     /// taskbar groups with a pinned one and a toast is shown under its name.
     pub fn claim(identifier: &str) {
         let id = HSTRING::from(identifier);
@@ -166,7 +166,7 @@ mod windows {
             // SAFETY: balanced below on this test's thread.
             let joined = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) }.is_ok();
             assert!(installed(&HSTRING::from("Microsoft.Windows.Explorer")));
-            assert!(!installed(&HSTRING::from("app.zephium.never-installed")));
+            assert!(!installed(&HSTRING::from("app.sentinel.never-installed")));
             if joined {
                 // SAFETY: pairs the CoInitializeEx above.
                 unsafe { CoUninitialize() };
@@ -216,7 +216,7 @@ fn toast_tag(identifier: &str) -> String {
     format!("{hash:016x}")
 }
 
-/// One of Zephium's windows is in front, so chrome's own notice is enough.
+/// One of Sentinel's windows is in front, so chrome's own notice is enough.
 pub(crate) fn in_front(app: &tauri::AppHandle) -> bool {
     use tauri::Manager;
     [crate::MAIN_LABEL, crate::overlay::PANEL_LABEL]
@@ -244,7 +244,7 @@ pub fn phase_ended(app: &tauri::AppHandle, alert: &str) {
         "focus" => ("Back to focus", "A new round has started."),
         _ => return,
     };
-    notify("app.zephium.focus", title, body);
+    notify("app.sentinel.focus", title, body);
 }
 
 #[cfg(test)]
@@ -269,9 +269,9 @@ mod tests {
 
     #[test]
     fn one_subject_keeps_one_short_tag() {
-        let long = format!("app.zephium.work.{}", "k".repeat(200));
+        let long = format!("app.sentinel.work.{}", "k".repeat(200));
         assert_eq!(toast_tag(&long), toast_tag(&long.clone()));
-        assert_ne!(toast_tag("app.zephium.focus"), toast_tag(&long));
+        assert_ne!(toast_tag("app.sentinel.focus"), toast_tag(&long));
         assert!(toast_tag(&long).len() <= 64);
     }
 }

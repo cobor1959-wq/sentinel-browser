@@ -1,6 +1,6 @@
 //! `cargo xtask webext-suite`: runs real Chrome Web Store extensions through
 //! the WebKit runtime's lab harness and checks each still starts, renders its
-//! popup, and does its job, as `crates/zephium-webext-macos/suite.json`
+//! popup, and does its job, as `crates/sentinel-webext-macos/suite.json`
 //! expects. A `check` loads a page (a fixture served from
 //! `suite-fixtures/`, or a real site) and asks whether the extension changed
 //! it the way it should; `popup_has`/`popup_lacks` read the popup's text and
@@ -131,7 +131,7 @@ enum Job {
 
 pub(crate) fn run(arguments: &[String]) -> Result<(), String> {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let package = repository.join("crates/zephium-webext-macos");
+    let package = repository.join("crates/sentinel-webext-macos");
     let suite: Vec<Expectation> = serde_json::from_slice(
         &std::fs::read(package.join("suite.json")).map_err(|e| e.to_string())?,
     )
@@ -161,7 +161,7 @@ pub(crate) fn run(arguments: &[String]) -> Result<(), String> {
             "build",
             "-q",
             "-p",
-            "zephium-webext-macos",
+            "sentinel-webext-macos",
             "--features",
             "lab",
             "--bin",
@@ -945,7 +945,7 @@ mod tests {
 
     #[test]
     fn the_suite_lists_each_extension_once_and_only_serves_fixtures_that_exist() {
-        let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/zephium-webext-macos");
+        let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/sentinel-webext-macos");
         let suite: Vec<Expectation> =
             serde_json::from_slice(&std::fs::read(package.join("suite.json")).unwrap()).unwrap();
         let mut names = std::collections::HashSet::new();

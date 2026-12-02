@@ -28,7 +28,7 @@ const metadata = JSON.parse(
 cargo([
   "build",
   "-p",
-  "zephium-webext-macos",
+  "sentinel-webext-macos",
   "--features",
   "lab",
   "--bin",
@@ -43,7 +43,7 @@ for (const kind of ["classic", "module"]) {
   mkdirSync(output, { recursive: true });
   const fixture = join(output, "fixture");
   cpSync(
-    join(root, "crates/zephium-webext-macos/fixtures/popup-restart"),
+    join(root, "crates/sentinel-webext-macos/fixtures/popup-restart"),
     fixture,
     { recursive: true },
   );
@@ -106,7 +106,7 @@ for (const kind of ["classic", "module"]) {
     writeFileSync(scenario, JSON.stringify([...steps, ...shutdown], null, 2));
     const result = spawnSync(binary, [scenario], {
       cwd: root,
-      env: { ...process.env, LAB_PROFILE: profile, ZEPHIUM_WEBEXT_TRACE: "1" },
+      env: { ...process.env, LAB_PROFILE: profile, SENTINEL_WEBEXT_TRACE: "1" },
       encoding: "utf8",
       timeout: 45_000,
       maxBuffer: 2 * 1024 * 1024,
@@ -179,7 +179,7 @@ for (const kind of ["classic", "module"]) {
         env: {
           ...process.env,
           LAB_PROFILE: waiterProfile,
-          ZEPHIUM_WEBEXT_TRACE: "1",
+          SENTINEL_WEBEXT_TRACE: "1",
         },
         encoding: "utf8",
         timeout: 45_000,

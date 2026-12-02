@@ -1,14 +1,14 @@
 //! Bounded observers of original attempts. No resource, task or execution owner.
+use sentinel_app::work_runtime::{WorkAttemptObserver, WorkPageFrame, WorkPageFrames};
+use sentinel_core::ids::ProfileId;
+use sentinel_core::work::{runtime::*, WorkAttemptId, WorkExecutionId, WorkId, WorkStepId};
+use sentinel_ipc::work::{WorkChangedV1, WorkPageFrameV1, WorkPageV1, WorkSignalV1};
+use sentinel_store::{WorkFrameRecord, WorkFrameStore};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
-use zephium_app::work_runtime::{WorkAttemptObserver, WorkPageFrame, WorkPageFrames};
-use zephium_core::ids::ProfileId;
-use zephium_core::work::{runtime::*, WorkAttemptId, WorkExecutionId, WorkId, WorkStepId};
-use zephium_ipc::work::{WorkChangedV1, WorkPageFrameV1, WorkPageV1, WorkSignalV1};
-use zephium_store::{WorkFrameRecord, WorkFrameStore};
 
 const MAX_PAGE_ATTEMPTS: usize = 8;
 const MAX_STORED_WORKS: usize = 8;
@@ -542,7 +542,7 @@ mod tests {
                 step,
                 url: "https://fixture.invalid/private".into(),
                 live: false,
-                frame: Some(Arc::new(zephium_agentic::WorkBrowserFrame {
+                frame: Some(Arc::new(sentinel_agentic::WorkBrowserFrame {
                     generation: 1,
                     width: 1,
                     height: 1,
@@ -581,7 +581,7 @@ mod tests {
                     step,
                     url: "https://fixture.invalid/final".into(),
                     live: false,
-                    frame: Some(Arc::new(zephium_agentic::WorkBrowserFrame {
+                    frame: Some(Arc::new(sentinel_agentic::WorkBrowserFrame {
                         generation,
                         width: 4,
                         height: 2,
@@ -619,7 +619,7 @@ mod tests {
                     step,
                     url: "https://fixture.invalid/".into(),
                     live: false,
-                    frame: Some(Arc::new(zephium_agentic::WorkBrowserFrame {
+                    frame: Some(Arc::new(sentinel_agentic::WorkBrowserFrame {
                         generation: 1,
                         width: 4,
                         height: 2,

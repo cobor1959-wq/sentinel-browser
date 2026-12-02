@@ -4,25 +4,25 @@
 //! it with no model; the chosen models' own search, or the OpenAI public
 //! search, answers only when that page cannot be used, a few times a run.
 use super::*;
-use zephium_app::work_lead::{LeadModel, WorkLeadModels, WorkLeadService};
-use zephium_core::work::model::WorkModelRole;
+use sentinel_app::work_lead::{LeadModel, WorkLeadModels, WorkLeadService};
+use sentinel_core::work::model::WorkModelRole;
 
 /// The models for each role; a helper role without its own model uses the
 /// lead's. `None` when no lead model resolves, and the run is refused.
 pub(crate) async fn models(
     profile: ProfileId,
-    work: Option<zephium_core::work::WorkId>,
+    work: Option<sentinel_core::work::WorkId>,
 ) -> Option<WorkLeadModels> {
     // Hosted calls are noted against their task on this computer, for the
     // usage history; the service is never told the task.
-    let source = work.map(|work| zephium_app::work_models::WorkCallSource::Task {
+    let source = work.map(|work| sentinel_app::work_models::WorkCallSource::Task {
         profile: profile.to_string(),
         work: work.to_string(),
     });
     let resolve = |role| {
         let source = source.clone();
         async move {
-            zephium_app::work_models::resolve_entry_for(profile, role, source)
+            sentinel_app::work_models::resolve_entry_for(profile, role, source)
                 .await
                 .ok()
                 .map(|(entry, client)| LeadModel { entry, client })
@@ -47,10 +47,10 @@ pub(crate) async fn models(
 async fn search_backend(
     profile: ProfileId,
     models: &WorkLeadModels,
-) -> Result<Box<dyn zephium_core::work::search::WorkPublicSearchProvider>, WorkError> {
+) -> Result<Box<dyn sentinel_core::work::search::WorkPublicSearchProvider>, WorkError> {
     let fallback = provider_search(profile, models).await?;
     let (engine, template) = search_engine().await;
-    let Ok(browser) = zephium_agentic::BrowserSearch::try_new(engine, &template) else {
+    let Ok(browser) = sentinel_agentic::BrowserSearch::try_new(engine, &template) else {
         return Ok(match fallback {
             Some((search, _)) => search,
             None => {
@@ -65,9 +65,9 @@ async fn search_backend(
         fallback
             .as_ref()
             .map_or("none", |(_, grant)| match grant.provider {
-                zephium_core::work::search::WorkSearchProvider::Native => "native",
-                zephium_core::work::search::WorkSearchProvider::OpenAi => "openai",
-                zephium_core::work::search::WorkSearchProvider::Browser => "browser",
+                sentinel_core::work::search::WorkSearchProvider::Native => "native",
+                sentinel_core::work::search::WorkSearchProvider::OpenAi => "openai",
+                sentinel_core::work::search::WorkSearchProvider::Browser => "browser",
             })
     ));
     Ok(match fallback {
@@ -78,15 +78,15 @@ async fn search_backend(
 
 /// The engine the person searches with in the address bar, and their
 /// custom engine's address.
-async fn search_engine() -> (zephium_core::search::SearchEngine, String) {
-    use zephium_core::ports::store::Store;
+async fn search_engine() -> (sentinel_core::search::SearchEngine, String) {
+    use sentinel_core::ports::store::Store;
     tauri::async_runtime::spawn_blocking(|| {
         let store = crate::APP_STORE.get()?;
         Some((
             store
                 .app_setting("search.engine")
                 .as_deref()
-                .and_then(zephium_core::search::SearchEngine::from_id)
+                .and_then(sentinel_core::search::SearchEngine::from_id)
                 .unwrap_or_default(),
             store.app_setting("search.custom-url").unwrap_or_default(),
         ))
@@ -105,8 +105,8 @@ async fn provider_search(
     models: &WorkLeadModels,
 ) -> Result<
     Option<(
-        Box<dyn zephium_core::work::search::WorkPublicSearchProvider>,
-        zephium_core::work::search::WorkSearchFallbackV1,
+        Box<dyn sentinel_core::work::search::WorkPublicSearchProvider>,
+        sentinel_core::work::search::WorkSearchFallbackV1,
     )>,
     WorkError,
 > {
@@ -115,17 +115,17 @@ async fn provider_search(
     if models.all_free() {
         return Ok(None);
     }
-    use zephium_agentic::{AgentProviderTransport, AgentProviderTransportConfig};
-    use zephium_core::work::search::{WorkSearchFallbackV1, WorkSearchProvider};
+    use sentinel_agentic::{AgentProviderTransport, AgentProviderTransportConfig};
+    use sentinel_core::work::search::{WorkSearchFallbackV1, WorkSearchProvider};
     for model in [&models.light, &models.lead, &models.page] {
         if let Ok(search) =
-            zephium_agentic::ModelNativeSearch::try_new(model.entry.clone(), model.client.clone())
+            sentinel_agentic::ModelNativeSearch::try_new(model.entry.clone(), model.client.clone())
         {
             record_diagnostic(format_args!(
                 "work: phase=lead state=search provider=native model={}",
                 model.entry.id
             ));
-            let search: Box<dyn zephium_core::work::search::WorkPublicSearchProvider> =
+            let search: Box<dyn sentinel_core::work::search::WorkPublicSearchProvider> =
                 Box::new(search);
             return Ok(Some((
                 search,
@@ -141,25 +141,25 @@ async fn provider_search(
     };
     let transport = AgentProviderTransport::try_new(AgentProviderTransportConfig::STANDARD)
         .map_err(|_| WorkError::Unavailable)?;
-    let config = zephium_agentic::OpenAiPublicSearchConfig::try_new(
-        zephium_agent_model_catalog::try_public_search_provider_exact_call_config(
-            zephium_core::work::search::PUBLIC_SEARCH_MODEL,
+    let config = sentinel_agentic::OpenAiPublicSearchConfig::try_new(
+        sentinel_agent_model_catalog::try_public_search_provider_exact_call_config(
+            sentinel_core::work::search::PUBLIC_SEARCH_MODEL,
             4096,
         )
         .map_err(|_| WorkError::Unavailable)?,
     )?;
     let search =
-        zephium_agentic::OpenAiPublicSearch::try_new(transport.clone(), credential, config)?;
+        sentinel_agentic::OpenAiPublicSearch::try_new(transport.clone(), credential, config)?;
     record_diagnostic(format_args!(
         "work: phase=lead state=search provider=openai"
     ));
-    let search: Box<dyn zephium_core::work::search::WorkPublicSearchProvider> =
+    let search: Box<dyn sentinel_core::work::search::WorkPublicSearchProvider> =
         Box::new(configure_search_ranking(search, profile, transport).await?);
     Ok(Some((
         search,
         WorkSearchFallbackV1 {
             provider: WorkSearchProvider::OpenAi,
-            model: zephium_core::work::search::PUBLIC_SEARCH_MODEL.into(),
+            model: sentinel_core::work::search::PUBLIC_SEARCH_MODEL.into(),
         },
     )))
 }
@@ -168,10 +168,10 @@ async fn provider_search(
 /// cannot call tools leaves the page to the lead model.
 fn page_model(
     models: &WorkLeadModels,
-) -> Result<zephium_agentic::AgentProviderModelClient, WorkError> {
+) -> Result<sentinel_agentic::AgentProviderModelClient, WorkError> {
     for model in [&models.page, &models.lead] {
         if let Ok(page) =
-            zephium_agentic::AgentProviderModelClient::try_new(&model.entry, model.client.clone())
+            sentinel_agentic::AgentProviderModelClient::try_new(&model.entry, model.client.clone())
         {
             record_diagnostic(format_args!(
                 "work: phase=lead state=page_model model={} vision={} priced={}",
@@ -199,26 +199,26 @@ impl NoSearch {
     }
 }
 
-impl zephium_core::work::search::WorkPublicSearchProvider for NoSearch {
-    fn grant(&self) -> Option<(zephium_core::work::search::WorkSearchProvider, String)> {
+impl sentinel_core::work::search::WorkPublicSearchProvider for NoSearch {
+    fn grant(&self) -> Option<(sentinel_core::work::search::WorkSearchProvider, String)> {
         // Only an all-free run may proceed without a usable search backend.
         // This grant admits no search dispatch or billed fallback.
         self.free_models.then(|| {
             (
-                zephium_core::work::search::WorkSearchProvider::Browser,
+                sentinel_core::work::search::WorkSearchProvider::Browser,
                 "custom".into(),
             )
         })
     }
     fn search<'a>(
         &'a self,
-        _scope: &'a zephium_core::work::search::WorkPublicSearchScope,
-        _context: &'a [zephium_core::work::context::WorkContextBody],
-        _limits: zephium_core::work::runtime::WorkExecutionLimits,
-    ) -> zephium_core::work::search::WorkPublicSearchFuture<'a> {
+        _scope: &'a sentinel_core::work::search::WorkPublicSearchScope,
+        _context: &'a [sentinel_core::work::context::WorkContextBody],
+        _limits: sentinel_core::work::runtime::WorkExecutionLimits,
+    ) -> sentinel_core::work::search::WorkPublicSearchFuture<'a> {
         Box::pin(async {
             Err(
-                zephium_core::work::search::WorkPublicSearchError::NotDispatched(
+                sentinel_core::work::search::WorkPublicSearchError::NotDispatched(
                     WorkError::Unavailable,
                 ),
             )
@@ -229,16 +229,16 @@ impl zephium_core::work::search::WorkPublicSearchProvider for NoSearch {
 impl WorkProviders {
     pub(super) async fn lead(
         &self,
-        shell: zephium_app::Handle,
+        shell: sentinel_app::Handle,
         profile: ProfileId,
-        command: zephium_ipc::work::WorkCommandV1,
-        context: Option<zephium_core::work::context::WorkContextSelectionV1>,
+        command: sentinel_ipc::work::WorkCommandV1,
+        context: Option<sentinel_core::work::context::WorkContextSelectionV1>,
         models: WorkLeadModels,
     ) -> Result<WorkOperationStateV1, WorkError> {
-        use zephium_agentic::AgentProviderTransportConfig;
+        use sentinel_agentic::AgentProviderTransportConfig;
         if !matches!(
             command.intent,
-            zephium_core::work::runtime::WorkRuntimeIntent::BeginAgent { .. }
+            sentinel_core::work::runtime::WorkRuntimeIntent::BeginAgent { .. }
         ) {
             return Err(WorkError::Invalid);
         }
@@ -253,7 +253,7 @@ impl WorkProviders {
         })
         .await
         .map_err(|_| WorkError::Unavailable)?;
-        let zephium_app::AgentWorkProfileReadiness::Ready(binding) = binding else {
+        let sentinel_app::AgentWorkProfileReadiness::Ready(binding) = binding else {
             return Err(WorkError::ProfileUnavailable);
         };
         if binding.profile() != profile {
@@ -267,7 +267,7 @@ impl WorkProviders {
         let page = page_model(&models)?;
         // Typed decisions the recommended backend leaves open go to the light
         // model; one that cannot call tools leaves them to the page model.
-        let light = zephium_agentic::AgentProviderModelClient::try_new(
+        let light = sentinel_agentic::AgentProviderModelClient::try_new(
             &models.light.entry,
             models.light.client.clone(),
         )
@@ -292,14 +292,14 @@ impl WorkProviders {
                     let light = light.clone();
                     async move {
                         // The catalog model is unused: the chosen page model carries its own.
-                        let mut settings = zephium_work_composition::durable_runtime::WorkBrowserAdapterSettings::new(
+                        let mut settings = sentinel_work_composition::durable_runtime::WorkBrowserAdapterSettings::new(
                             binding,
-                            zephium_agent_controller::AgentBrowserModel::Gpt6Luna,
-                            zephium_app::AgentWorkApplicationConfig::new(
-                                zephium_agent_runtime::AgentRuntimeConfig::STANDARD,
+                            sentinel_agent_controller::AgentBrowserModel::Gpt6Luna,
+                            sentinel_app::AgentWorkApplicationConfig::new(
+                                sentinel_agent_runtime::AgentRuntimeConfig::STANDARD,
                                 AgentProviderTransportConfig::STANDARD,
                             ),
-                            zephium_agent_controller::AgentBrowserModelAccess::Chosen(page),
+                            sentinel_agent_controller::AgentBrowserModelAccess::Chosen(page),
                         );
                         settings.decisions = decisions_for_models(local_models, super::super::work_decision::composition_preference(
                             super::super::work_decision::selected_choice(profile).await,
@@ -366,9 +366,9 @@ impl WorkProviders {
 
 fn decisions_for_models(
     local_models: bool,
-    selected: zephium_work_composition::durable_runtime::WorkDecisionPreference,
-) -> zephium_work_composition::durable_runtime::WorkDecisionPreference {
-    use zephium_work_composition::durable_runtime::WorkDecisionPreference as Preference;
+    selected: sentinel_work_composition::durable_runtime::WorkDecisionPreference,
+) -> sentinel_work_composition::durable_runtime::WorkDecisionPreference {
+    use sentinel_work_composition::durable_runtime::WorkDecisionPreference as Preference;
     match (local_models, selected) {
         (true, Preference::Recommended | Preference::Interactions) => Preference::Emulation,
         _ => selected,
@@ -378,34 +378,36 @@ fn decisions_for_models(
 #[cfg(test)]
 mod local_decision_tests {
     use super::*;
-    use zephium_work_composition::durable_runtime::WorkDecisionPreference as Preference;
+    use sentinel_work_composition::durable_runtime::WorkDecisionPreference as Preference;
 
     struct Unused;
-    impl zephium_core::work::model::WorkModelClient for Unused {
+    impl sentinel_core::work::model::WorkModelClient for Unused {
         fn call<'a>(
             &'a self,
-            _: zephium_core::work::model::WorkModelRequest,
-            _: &'a (dyn Fn(zephium_core::work::model::WorkModelEvent) + Send + Sync),
-        ) -> zephium_core::work::model::WorkModelFuture<'a> {
+            _: sentinel_core::work::model::WorkModelRequest,
+            _: &'a (dyn Fn(sentinel_core::work::model::WorkModelEvent) + Send + Sync),
+        ) -> sentinel_core::work::model::WorkModelFuture<'a> {
             panic!("no provider calls")
         }
     }
 
     #[tokio::test]
     async fn fully_local_models_never_acquire_a_provider_search_fallback() {
-        let mut entry = zephium_agentic::lead::models::builtin()
+        let mut entry = sentinel_agentic::lead::models::builtin()
             .into_iter()
             .next()
             .unwrap();
-        entry.model.provider = zephium_core::work::model::WorkModelProvider::Compatible;
-        entry.price = Some(zephium_core::work::model::WorkModelPrice {
+        entry.model.provider = sentinel_core::work::model::WorkModelProvider::Compatible;
+        entry.price = Some(sentinel_core::work::model::WorkModelPrice {
             input: 0,
             cached_input: 0,
             output: 0,
         });
         entry.supports.native_search = true;
         let client = std::sync::Arc::new(Unused);
-        assert!(zephium_agentic::ModelNativeSearch::try_new(entry.clone(), client.clone()).is_ok());
+        assert!(
+            sentinel_agentic::ModelNativeSearch::try_new(entry.clone(), client.clone()).is_ok()
+        );
         let lead = LeadModel { entry, client };
         let models = WorkLeadModels {
             lead: lead.clone(),
@@ -420,9 +422,9 @@ mod local_decision_tests {
 
     #[test]
     fn no_search_grant_is_limited_to_fully_free_models() {
-        use zephium_core::work::model::{WorkModelPrice, WorkModelProvider};
-        use zephium_core::work::search::{WorkPublicSearchProvider, WorkSearchProvider};
-        let mut entry = zephium_agentic::lead::models::builtin()
+        use sentinel_core::work::model::{WorkModelPrice, WorkModelProvider};
+        use sentinel_core::work::search::{WorkPublicSearchProvider, WorkSearchProvider};
+        let mut entry = sentinel_agentic::lead::models::builtin()
             .into_iter()
             .next()
             .unwrap();

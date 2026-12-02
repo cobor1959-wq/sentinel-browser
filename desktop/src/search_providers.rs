@@ -1,17 +1,17 @@
 //! Bounded supplementary providers. Query replacement aborts network observation;
 //! the actor independently checks exact context before admitting any result.
+use sentinel_app::{Command, Handle};
+use sentinel_core::notes::{NoteCall, NoteQuery, NoteResponse};
+use sentinel_core::ports::store::Store;
+use sentinel_core::search::{
+    remote_query_allowed, scoped_query, ParsedSearch, SearchEngine, SearchScope, ShortcutRegistry,
+};
+use sentinel_ipc::{SearchAction, SearchContext, SearchResult};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 use tauri::{Manager, WebviewWindow};
-use zephium_app::{Command, Handle};
-use zephium_core::notes::{NoteCall, NoteQuery, NoteResponse};
-use zephium_core::ports::store::Store;
-use zephium_core::search::{
-    remote_query_allowed, scoped_query, ParsedSearch, SearchEngine, SearchScope, ShortcutRegistry,
-};
-use zephium_ipc::{SearchAction, SearchContext, SearchResult};
 
 struct Pending {
     token: u64,
@@ -24,6 +24,10 @@ struct Pending {
 static PENDING: Mutex<Option<HashMap<String, Pending>>> = Mutex::new(None);
 static NEXT_TOKEN: AtomicU64 = AtomicU64::new(1);
 static CLIENT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
+/// The local SearXNG answers over plain HTTP on loopback only. Its client is
+/// kept apart from the HTTPS one, never uses a proxy, and is only handed
+/// endpoints on the SearXNG origin.
+static LOCAL_CLIENT: OnceLock<Option<reqwest::Client>> = OnceLock::new();
 
 /// Delay before touching the note index. Wide enough that ordinary typing
 /// replaces the task first, which bounds index work by time rather than by
@@ -195,7 +199,7 @@ pub(super) fn schedule(
                 Some((
                     store
                         .app_setting("search.engine")
-                        .unwrap_or_else(|| "duckduckgo".into()),
+                        .unwrap_or_else(|| SearchEngine::default().id().into()),
                     store.app_setting("search.suggestions").as_deref() != Some("false"),
                     store
                         .app_setting("search.shortcuts")
@@ -221,16 +225,30 @@ pub(super) fn schedule(
             let Some(endpoint) = engine.suggestions(&parsed.query) else {
                 return;
             };
-            let client = CLIENT.get_or_init(|| {
-                reqwest::Client::builder()
-                    .https_only(true)
-                    .redirect(reqwest::redirect::Policy::none())
-                    .connect_timeout(Duration::from_secs(1))
-                    .timeout(Duration::from_secs(2))
-                    .pool_max_idle_per_host(1)
-                    .build()
-                    .ok()
-            });
+            let local = sentinel_core::search::is_searxng_origin(&endpoint);
+            let client = if local {
+                LOCAL_CLIENT.get_or_init(|| {
+                    reqwest::Client::builder()
+                        .no_proxy()
+                        .redirect(reqwest::redirect::Policy::none())
+                        .connect_timeout(Duration::from_millis(300))
+                        .timeout(Duration::from_secs(2))
+                        .pool_max_idle_per_host(1)
+                        .build()
+                        .ok()
+                })
+            } else {
+                CLIENT.get_or_init(|| {
+                    reqwest::Client::builder()
+                        .https_only(true)
+                        .redirect(reqwest::redirect::Policy::none())
+                        .connect_timeout(Duration::from_secs(1))
+                        .timeout(Duration::from_secs(2))
+                        .pool_max_idle_per_host(1)
+                        .build()
+                        .ok()
+                })
+            };
             let Some(client) = client else {
                 return;
             };

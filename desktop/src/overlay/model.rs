@@ -1,4 +1,4 @@
-use zephium_ipc::{PanelState, SearchContext};
+use sentinel_ipc::{PanelState, SearchContext};
 /// The launcher's corner. Windows draws its own window corners and rim at
 /// the system radius, and the card has to agree with them.
 pub const RADIUS: u16 = if cfg!(target_os = "windows") { 8 } else { 20 };
@@ -27,7 +27,7 @@ pub struct Model {
     pub error: bool,
     /// The tab whose address this presentation edits, and that address.
     editing: Option<(String, String)>,
-    pub switcher: Option<zephium_ipc::TabSwitcherState>,
+    pub switcher: Option<sentinel_ipc::TabSwitcherState>,
     /// This presentation chooses a page for a mini window: a new one, or
     /// the one whose address it edits.
     mini: bool,
@@ -118,7 +118,7 @@ impl Model {
             self.editing = Some((tab, url));
         }
     }
-    pub fn show_switcher(&mut self, switcher: zephium_ipc::TabSwitcherState) {
+    pub fn show_switcher(&mut self, switcher: sentinel_ipc::TabSwitcherState) {
         if self.switcher.as_ref().map(|s| &s.session_id) != Some(&switcher.session_id) {
             self.search();
         }
@@ -152,7 +152,7 @@ impl Model {
     }
     /// A launcher is transient: it goes away when focus moves to the browser
     /// or to another application. An owned native surface, such as a menu or
-    /// dialog, keeps Zephium active and does not count as leaving.
+    /// dialog, keeps Sentinel active and does not count as leaving.
     pub fn focus(
         &mut self,
         observed: FocusChange,
@@ -224,7 +224,7 @@ mod tests {
         model.set_owner(Some(owner("one", "p", "s")));
         model.search();
         let context = model.context("1").unwrap();
-        model.show_switcher(zephium_ipc::TabSwitcherState {
+        model.show_switcher(sentinel_ipc::TabSwitcherState {
             session_id: "1".into(),
             window_id: "one".into(),
             entries: Vec::new(),
@@ -328,7 +328,7 @@ mod tests {
     fn owned_native_surface_does_not_dismiss_search() {
         let mut m = Model::default();
         m.search();
-        // A menu/dialog owns focus, but Zephium is still the active application.
+        // A menu/dialog owns focus, but Sentinel is still the active application.
         let observed = m.record_focus_change();
         m.focus(observed, false, false, true);
         assert!(m.snapshot().visible);

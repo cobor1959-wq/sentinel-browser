@@ -3,12 +3,12 @@ use std::io::{ErrorKind, Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::time::Duration;
 
+use sentinel_public_fetch::{
+    PublicBody, ReadRefusal, SizeLimit, StatusClass, Timings, MAX_DECODED_BYTES,
+};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use url::Url;
-use zephium_public_fetch::{
-    PublicBody, ReadRefusal, SizeLimit, StatusClass, Timings, MAX_DECODED_BYTES,
-};
 
 use super::corpus::valid_id;
 use super::engine::{

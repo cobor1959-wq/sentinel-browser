@@ -59,7 +59,7 @@
   aria-haspopup="menu"
   onclick={open}
   onpointerdown={(event) => event.stopPropagation()}
-  data-zephium-capture-control
+  data-sentinel-capture-control
 >
   <Icon icon={camera ? Camera01Icon : Mic01Icon} size={badge ? 10 : 13} />
   <span class="sr-only">{title}</span>

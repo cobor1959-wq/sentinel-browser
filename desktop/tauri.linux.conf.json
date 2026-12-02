@@ -1,12 +1,12 @@
 {
-  "productName": "app.zephium",
+  "productName": "app.sentinel",
   "app": {
     "enableGTKAppId": true,
     "windows": [
       {
         "label": "main",
         "create": false,
-        "title": "Zephium",
+        "title": "Sentinel",
         "width": 1200,
         "height": 800,
         "minWidth": 680,
@@ -19,10 +19,10 @@
   "bundle": {
     "linux": {
       "deb": {
-        "desktopTemplate": "linux/zephium.desktop.hbs"
+        "desktopTemplate": "linux/sentinel.desktop.hbs"
       },
       "rpm": {
-        "desktopTemplate": "linux/zephium.desktop.hbs"
+        "desktopTemplate": "linux/sentinel.desktop.hbs"
       }
     }
   }

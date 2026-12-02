@@ -1,0 +1,20 @@
+[package]
+name = "sentinel-model-gateway"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "The only path from agents and app features to a model: routing, Local Only, data classes and secret redaction (ADR-009)."
+
+[dependencies]
+reqwest = { version = "=0.13.4", default-features = false, features = ["http2", "rustls"] }
+sentinel-agent-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["time"] }
+url.workspace = true
+sentinel-public-fetch = { path = "../sentinel-public-fetch", version = "=0.1.0" }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros"] }

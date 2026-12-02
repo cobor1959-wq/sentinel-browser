@@ -15,23 +15,29 @@ describe("versions", () => {
   });
 
   it("links a version's entry on the site's changelog", () => {
-    expect(releaseNotesUrl("1.0.3")).toBe("https://zephium.app/changelog#v1-0-3");
-    expect(releaseNotesUrl("1.0.0-beta.2")).toBe("https://zephium.app/changelog#v1-0-0-beta-2");
-    expect(releaseNotesUrl("1.0.0+7")).toBe("https://zephium.app/changelog#v1-0-0");
+    expect(releaseNotesUrl("1.0.3")).toBe(
+      "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-3",
+    );
+    expect(releaseNotesUrl("1.0.0-beta.2")).toBe(
+      "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-0-beta-2",
+    );
+    expect(releaseNotesUrl("1.0.0+7")).toBe(
+      "https://github.com/cobor1959-wq/sentinel-browser/commits#v1-0-0",
+    );
   });
 
   it("surfaces only platform updates a person can install", () => {
     expect(systemUpdateTarget([])).toBeNull();
     expect(
       systemUpdateTarget([
-        { kind: "review_overdue", update_target: "zephium" },
+        { kind: "review_overdue", update_target: "sentinel" },
         { kind: "unreviewed_runtime", update_target: "browser_runtime" },
-        { kind: "update_recommended", update_target: "zephium" },
+        { kind: "update_recommended", update_target: "sentinel" },
       ]),
     ).toBeNull();
     expect(
       systemUpdateTarget([
-        { kind: "review_overdue", update_target: "zephium" },
+        { kind: "review_overdue", update_target: "sentinel" },
         { kind: "update_recommended", update_target: "operating_system" },
       ]),
     ).toBe("operating_system");

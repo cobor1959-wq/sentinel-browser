@@ -194,10 +194,10 @@ pub(super) fn score(query: &CorpusQuery, outcome: &Outcome, activity: &Activity)
         .flatten();
     let focus_right = (query.label.kind == Kind::Place
         && !query.want.is_empty()
-        && zephium_map::read_query(&query.text).is_ok_and(|q| {
+        && sentinel_map::read_query(&query.text).is_ok_and(|q| {
             matches!(
                 q.kind(),
-                zephium_map::QueryKind::Place {
+                sentinel_map::QueryKind::Place {
                     section: Some(_),
                     ..
                 }
@@ -507,7 +507,7 @@ mod tests {
     #[test]
     fn overall_verdicts_cover_every_class() {
         use crate::map_bench::engine::FetchRefusal;
-        use zephium_public_fetch::{ReadRefusal, StatusRefusal};
+        use sentinel_public_fetch::{ReadRefusal, StatusRefusal};
 
         let mut denied = Activity::default();
         denied.called(&Err(FetchRefusal::Reader(ReadRefusal::Status(

@@ -1,5 +1,5 @@
 use super::*;
-use zephium_map::{read_results, Doc, DocLimits, ResultsRead};
+use sentinel_map::{read_results, Doc, DocLimits, ResultsRead};
 
 fn args(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| (*value).to_owned()).collect()
@@ -180,7 +180,7 @@ fn rejects_each_non_public_or_non_bare_host_shape() {
 
 #[test]
 fn query_refusal_uses_the_engines_byte_and_term_limits() {
-    use zephium_map::query::{MAX_QUERY_BYTES, MAX_QUERY_TERMS};
+    use sentinel_map::query::{MAX_QUERY_BYTES, MAX_QUERY_TERMS};
     for query in [
         "a".repeat(MAX_QUERY_BYTES + 1),
         "a ".repeat(MAX_QUERY_TERMS + 1),

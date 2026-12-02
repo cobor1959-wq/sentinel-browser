@@ -1,4 +1,4 @@
-//! Release tooling for `crates/zephium-blocker/src/webkit_pruned.txt`: the
+//! Release tooling for `crates/sentinel-blocker/src/webkit_pruned.txt`: the
 //! wildcard block rules a recorded page corpus never matched. The corpus is
 //! recorded and replayed through WebKit with `scripts/blocker-corpus`; this
 //! turns WebKit's own match output into the shipped digest list. The steps are
@@ -203,7 +203,7 @@ fn host_floor() -> Result<(), String> {
 }
 
 fn meets_host_floor(macos: &str, safari: &str) -> Result<(), String> {
-    use zephium_core::macos::{
+    use sentinel_core::macos::{
         ProductVersion, GOLDEN_GATE_SECURITY_FLOOR, SAFARI_SECURITY_FLOOR, SEQUOIA_SECURITY_FLOOR,
         SONOMA_SECURITY_FLOOR, TAHOE_SECURITY_FLOOR,
     };

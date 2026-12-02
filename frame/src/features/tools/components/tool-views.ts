@@ -25,9 +25,9 @@ export const tools = {
     load: () => import("./previews/TasksView.svelte"),
   },
   ai: {
-    title: m.tool_zephium,
-    description: m.tool_zephium_help,
-    empty: m.tool_zephium,
+    title: m.tool_sentinel,
+    description: m.tool_sentinel_help,
+    empty: m.tool_sentinel,
     icon: BubbleChatIcon,
     load: () => import("./previews/ChatView.svelte"),
   },

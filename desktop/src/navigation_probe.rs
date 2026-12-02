@@ -1,41 +1,34 @@
 //! Development-only observer around actual trusted application admission.
 //! No engine/store/native/runtime owner or replacement lifecycle lives here.
-use std::sync::{
-    atomic::{AtomicBool, Ordering},
-    Arc, Mutex,
-};
-use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
-use tauri::Manager;
 #[cfg(not(feature = "macos-work-retained-product-probe"))]
-use zephium_app::AgentWorkApplicationHandle;
+use sentinel_app::AgentWorkApplicationHandle;
 #[cfg(feature = "macos-work-retained-product-probe")]
-use zephium_app::RetainedWorkHandle as AgentWorkApplicationHandle;
+use sentinel_app::RetainedWorkHandle as AgentWorkApplicationHandle;
 #[cfg(feature = "macos-work-discovery-probe")]
-use zephium_work_composition::discovery_qualification::{
+use sentinel_work_composition::discovery_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(not(any(
     feature = "macos-work-discovery-probe",
     feature = "macos-work-retained-product-probe"
 )))]
-use zephium_work_composition::navigation_qualification::{
+use sentinel_work_composition::navigation_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(feature = "macos-work-retained-action-probe")]
-use zephium_work_composition::retained_action_qualification::{
+use sentinel_work_composition::retained_action_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(feature = "macos-work-retained-back-probe")]
-use zephium_work_composition::retained_back_qualification::{
+use sentinel_work_composition::retained_back_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(feature = "macos-work-retained-notion-probe")]
-use zephium_work_composition::retained_notion_qualification::{
+use sentinel_work_composition::retained_notion_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(feature = "macos-work-retained-notion-write-probe")]
-use zephium_work_composition::retained_notion_write_qualification::{
+use sentinel_work_composition::retained_notion_write_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
 #[cfg(all(
@@ -45,9 +38,16 @@ use zephium_work_composition::retained_notion_write_qualification::{
     not(feature = "macos-work-retained-notion-probe"),
     not(feature = "macos-work-retained-notion-write-probe")
 ))]
-use zephium_work_composition::retained_product_qualification::{
+use sentinel_work_composition::retained_product_qualification::{
     self as qualifier, ApplicationObserver, ApplicationReport,
 };
+use std::sync::{
+    atomic::{AtomicBool, Ordering},
+    Arc, Mutex,
+};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
+use tauri::Manager;
 
 #[path = "../navigation_probe_config.rs"]
 mod configuration;
@@ -388,11 +388,11 @@ fn wait_for_profile(
     app: &tauri::AppHandle,
     control: &Control,
     started: Instant,
-    mut pinned: Option<zephium_app::AgentWorkProfileBinding>,
-) -> Result<zephium_app::AgentWorkProfileBinding, &'static str> {
-    use zephium_app::AgentWorkProfileReadiness as Readiness;
+    mut pinned: Option<sentinel_app::AgentWorkProfileBinding>,
+) -> Result<sentinel_app::AgentWorkProfileBinding, &'static str> {
+    use sentinel_app::AgentWorkProfileReadiness as Readiness;
     let shell = app
-        .try_state::<zephium_app::Handle>()
+        .try_state::<sentinel_app::Handle>()
         .ok_or("profile_owner")?;
     let mut pending = None;
     let mut prior = None;

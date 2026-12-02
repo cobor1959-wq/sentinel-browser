@@ -53,7 +53,7 @@
       if (work && tool !== null) {
         tools.close();
         if (settledInWork)
-          window.dispatchEvent(new CustomEvent("zephium:work-tool", { detail: tool }));
+          window.dispatchEvent(new CustomEvent("sentinel:work-tool", { detail: tool }));
       }
       settledInWork = work;
     });
@@ -128,7 +128,7 @@
   // takes its room, or drawn back in as it gives it up.
   let leaving = $state<DOMRect | null>(null);
   const beside = () =>
-    document.querySelector<HTMLElement>("[data-zephium-new-tab], .internal-stage");
+    document.querySelector<HTMLElement>("[data-sentinel-new-tab], .internal-stage");
   const pushTiming = () => ({
     duration: duration("page"),
     easing:
@@ -369,8 +369,8 @@
       if (atEdge) peek();
       else if (peeking && !pointerIn && !overCard) release();
     };
-    window.addEventListener("zephium:sidebar-edge", edge);
-    return () => window.removeEventListener("zephium:sidebar-edge", edge);
+    window.addEventListener("sentinel:sidebar-edge", edge);
+    return () => window.removeEventListener("sentinel:sidebar-edge", edge);
   });
   // A tool opened while the column is put away comes out on the card, and
   // from then on the card keeps its own rules: it stays while the pointer is

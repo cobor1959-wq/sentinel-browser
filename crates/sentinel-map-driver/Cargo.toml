@@ -1,0 +1,22 @@
+[package]
+name = "sentinel-map-driver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+ipc-types = ["dep:specta"]
+
+[dependencies]
+serde.workspace = true
+specta = { workspace = true, optional = true }
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros"] }
+url.workspace = true
+sentinel-core.workspace = true
+sentinel-map = { version = "=0.1.0", path = "../sentinel-map" }
+sentinel-public-fetch = { version = "=0.1.0", path = "../sentinel-public-fetch" }
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt", "sync", "time", "macros", "test-util"] }

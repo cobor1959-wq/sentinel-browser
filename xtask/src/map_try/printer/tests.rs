@@ -1,5 +1,5 @@
 use super::*;
-use zephium_map_driver::wire::{Confidence, Network, Official};
+use sentinel_map_driver::wire::{Confidence, Network, Official};
 
 fn entry(id: &str, label: &str, path: &str) -> Entry {
     Entry {

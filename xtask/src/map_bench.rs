@@ -15,7 +15,7 @@ use engine::{Engine, EngineKind};
 
 use corpus::{valid_id, Corpus, CorpusQuery, MAX_CORPUS_FILES, MAX_QUERIES};
 
-const MAX_URL_BYTES: usize = zephium_public_fetch::MAX_LOCATION_BYTES;
+const MAX_URL_BYTES: usize = sentinel_public_fetch::MAX_LOCATION_BYTES;
 const USAGE: &str = "\
 cargo xtask map-bench record --corpus <file>... --out <dir> [--only <id>...] [--limit N] [--resume] [--engine probe|session]
 cargo xtask map-bench replay --corpus <file>... --from <dir> [--only <id>...] [--engine probe|session]
