@@ -407,6 +407,7 @@ impl Hub {
         }
         let result = self.profile_conn(profile).and_then(|conn| {
             let tx = conn.transaction()?;
+            enable_fts_secure_delete(&tx)?;
             let mut removed = 0usize;
             {
                 let mut delete = tx.prepare_cached("DELETE FROM history WHERE url = ?1")?;
@@ -423,6 +424,7 @@ impl Hub {
                 }
             }
             tx.commit()?;
+            truncate_log(conn);
             Ok(removed)
         });
         match result {
@@ -458,6 +460,7 @@ impl Hub {
         }
         let result = self.profile_conn(profile).and_then(|conn| {
             let tx = conn.transaction()?;
+            enable_fts_secure_delete(&tx)?;
             let removed = match since {
                 Some(since) => tx.execute("DELETE FROM history WHERE visited_at >= ?1", [since])?,
                 None => tx.execute("DELETE FROM history", [])?,
@@ -482,6 +485,7 @@ impl Hub {
             };
             tx.execute("DELETE FROM blocker_statistics", [])?;
             tx.commit()?;
+            truncate_log(conn);
             Ok(removed)
         });
         match result {
@@ -1346,4 +1350,21 @@ mod extension_tests {
             }
         );
     }
+}
+
+/// The search index keeps a forgotten page's words in its own pages until
+/// they merge; secure-delete removes them with the row. It is a stored
+/// setting, so turning it on again is harmless.
+fn enable_fts_secure_delete(tx: &rusqlite::Transaction<'_>) -> rusqlite::Result<()> {
+    tx.execute(
+        "INSERT INTO history_fts(history_fts, rank) VALUES('secure-delete', 1)",
+        [],
+    )
+    .map(|_| ())
+}
+
+/// secure_delete overwrote the freed pages; truncating the write-ahead log
+/// removes the copies it still held. Best effort: a reader may hold it.
+fn truncate_log(conn: &rusqlite::Connection) {
+    let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
 }

@@ -30,6 +30,15 @@ export const PRESETS: { name: string; url: string; auth: WorkServerAuthV1 }[] = 
   { name: "Figma", url: "http://127.0.0.1:3845/mcp", auth: "none" },
 ];
 
+/**
+ * Sentinel's own free MCP servers, each started in its own lightweight VM on
+ * this Mac by `sentinel-mcp-vm` (ADR-010). `scripts/mcp/setup-vms.sh` builds
+ * them; see docs/sentinel/mcp-servers.md.
+ */
+export const LOCAL_PRESETS: { name: string; command: string }[] = [
+  { name: "Files", command: "sentinel-mcp-vm files" },
+];
+
 /** Names that hold a secret unless the person says otherwise. */
 const SECRET = /TOKEN|KEY|SECRET|PASSWORD|PASS|CREDENTIAL|AUTH/u;
 

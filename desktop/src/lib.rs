@@ -123,6 +123,8 @@ mod relaunch;
 mod renderer_recovery;
 mod resource_close;
 mod search_providers;
+#[cfg(target_os = "macos")]
+mod searxng_vm;
 #[cfg_attr(not(target_os = "macos"), path = "sentinel_unavailable.rs")]
 mod sentinel;
 mod spaces;
@@ -7151,6 +7153,8 @@ fn handle_run_event(app: &tauri::AppHandle, event: tauri::RunEvent) {
     }
     if matches!(&event, tauri::RunEvent::Exit) {
         sentinel::shutdown();
+        #[cfg(target_os = "macos")]
+        searxng_vm::shutdown();
     }
     #[cfg(target_os = "macos")]
     if matches!(&event, tauri::RunEvent::Exit) {
@@ -8080,6 +8084,9 @@ fn finish_browser_setup(
             .name("sentinel-install".into())
             .spawn(move || sentinel::install(engine, store, &data_dir));
     }
+    // The local SearXNG search engine runs in its own VM (macOS only).
+    #[cfg(target_os = "macos")]
+    searxng_vm::install(store.clone());
     mini::install(
         app,
         engine.clone(),

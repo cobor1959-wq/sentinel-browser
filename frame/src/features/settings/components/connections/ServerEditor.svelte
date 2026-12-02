@@ -11,6 +11,7 @@
   import { serviceKey, serviceMark } from "$domain/connections";
   import * as m from "$shared/i18n/messages";
   import {
+    LOCAL_PRESETS,
     PRESETS,
     draftOf,
     emptyForm,
@@ -79,6 +80,12 @@
     form = { ...form, name: chosen.name, kind: "http", url: chosen.url, auth: chosen.auth };
   }
 
+  function localPreset(index: number) {
+    const chosen = LOCAL_PRESETS[index];
+    if (!chosen) return;
+    form = { ...form, name: chosen.name, kind: "stdio", command: chosen.command, env: [] };
+  }
+
   function addVariable() {
     form.env = [...form.env, { name: "", value: "", secret: true, held: false }];
     void tick().then(() => {
@@ -125,6 +132,20 @@
   }}
 >
   {#if !editing}
+    <div class="presets" role="group" aria-label={m.connections_presets_local()}>
+      <span class="group">{m.connections_presets_local()}</span>
+      {#each LOCAL_PRESETS as item, index (item.name)}<button
+          type="button"
+          class="preset"
+          aria-pressed={form.kind === "stdio" && form.command === item.command}
+          onclick={() => localPreset(index)}
+          ><Icon
+            icon={serviceMark(serviceKey(item.name))}
+            size={13}
+            strokeWidth={1.6}
+          />{item.name}</button
+        >{/each}
+    </div>
     <div class="presets" role="group" aria-label={m.connections_presets()}>
       {#each PRESETS as item, index (item.name)}<button
           type="button"
@@ -312,6 +333,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+
+  .group {
+    flex-basis: 100%;
+    color: var(--color-muted);
+    font-size: var(--text-label);
   }
 
   .preset {

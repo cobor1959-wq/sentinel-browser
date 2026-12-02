@@ -2736,6 +2736,7 @@
   "connections_timeout": "Не ответил вовремя",
   "connections_failed": "Не удалось подключиться",
   "connections_presets": "Рекомендуемые серверы",
+  "connections_presets_local": "На этом Mac, каждый в своей ВМ",
   "connections_name": "Название",
   "connections_kind": "Работает",
   "connections_kind_http": "По адресу",

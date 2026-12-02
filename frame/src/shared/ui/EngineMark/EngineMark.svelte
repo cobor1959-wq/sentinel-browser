@@ -3,6 +3,7 @@
   import duckduckgo from "./marks/duckduckgo.png?no-inline";
   import bing from "./marks/bing.png?no-inline";
   import brave from "./marks/brave.png?no-inline";
+  import searxng from "./marks/searxng.png?no-inline";
   import kagi from "./marks/kagi.png?no-inline";
   import perplexity from "./marks/perplexity.png?no-inline";
   import chatgpt from "./marks/chatgpt.png?no-inline";
@@ -36,6 +37,7 @@
     duckduckgo,
     bing,
     brave,
+    searxng,
     kagi,
     perplexity,
     chatgpt,

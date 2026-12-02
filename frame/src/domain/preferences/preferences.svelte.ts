@@ -8,7 +8,7 @@ import { IS_MAC, IS_WINDOWS } from "$shared/platform";
 const defaults = {
   appearance: "system",
   "search.shortcuts": "",
-  "search.engine": "duckduckgo",
+  "search.engine": "searxng",
   "search.custom-url": "",
   "search.suggestions": "true",
   "sidebar.mode": "default",

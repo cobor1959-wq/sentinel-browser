@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# sentinel-mcp-vm: start one of Sentinel's local MCP servers in its own VM.
+#
+# Sentinel runs this as the server's command (Settings > Connections), for
+# example `sentinel-mcp-vm files`. It starts a fresh lightweight VM with
+# Apple's `container` tool, joins its stdin/stdout to the MCP stream, and the
+# VM is deleted when Sentinel closes the connection. Nothing is published on
+# any port. setup-vms.sh installs this file into ~/.local/bin.
+#
+# stdout belongs to the MCP stream, so every message here goes to stderr.
+set -euo pipefail
+
+say() { printf 'sentinel-mcp-vm: %s\n' "$*" >&2; }
+die() { say "$*"; exit 1; }
+
+id="${1:-}"
+WORKSPACE="${SENTINEL_WORKSPACE:-$HOME/SentinelWorkspace}"
+
+# Resources, network and folders per server. "offline" servers also cut
+# their own network inside the VM (sentinel-offline) and refuse to start if
+# they cannot; --no-dns is a second lock. Add a line here per new server.
+case "$id" in
+  files)      memory=512M; cpus=1; network=offline
+              folders=(--volume "$WORKSPACE:/workspace") ;;
+  *) die "unknown server '${id}'. Use one of: files" ;;
+esac
+
+CLI=""
+for candidate in /usr/local/bin/container /opt/homebrew/bin/container; do
+  if [ -x "$candidate" ]; then CLI="$candidate"; break; fi
+done
+[ -n "$CLI" ] || die "Apple's container tool is not installed (see docs/sentinel/mcp-servers.md)."
+
+IMAGE="sentinel-mcp-$id:local"
+if ! "$CLI" system status >/dev/null 2>&1; then
+  "$CLI" system start </dev/null >&2 2>&1 || die "could not start the container service."
+fi
+"$CLI" image inspect "$IMAGE" >/dev/null 2>&1 \
+  || die "image $IMAGE is not built. Run scripts/mcp/setup-vms.sh $id from the Sentinel checkout."
+
+if [ "${#folders[@]}" -gt 0 ]; then
+  mkdir -p "$WORKSPACE"
+fi
+extra=()
+[ "$network" = offline ] && extra+=(--no-dns)
+
+exec "$CLI" run --interactive --rm \
+  --name "sentinel-mcp-$id-$$" \
+  --memory "$memory" --cpus "$cpus" \
+  ${extra[@]+"${extra[@]}"} \
+  ${folders[@]+"${folders[@]}"} \
+  "$IMAGE"

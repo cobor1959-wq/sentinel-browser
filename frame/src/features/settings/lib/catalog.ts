@@ -353,8 +353,9 @@ export const fields = {
     section: "search",
     label: m.pref_search_provider,
     description: m.pref_search_provider_help,
-    initial: "DuckDuckGo",
+    initial: "SearXNG",
     options: [
+      { value: "SearXNG", label: () => "SearXNG" },
       { value: "DuckDuckGo", label: m.pref_search_provider_option_0 },
       { value: "Google", label: m.pref_search_provider_option_1 },
       { value: "Bing", label: m.pref_search_provider_option_2 },

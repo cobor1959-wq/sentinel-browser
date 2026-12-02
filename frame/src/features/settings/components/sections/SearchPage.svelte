@@ -60,6 +60,7 @@
       value={engine}
       disabled={preferences.saving()}
       options={[
+        { value: "searxng", label: "SearXNG (local)" },
         { value: "google", label: "Google" },
         { value: "duckduckgo", label: "DuckDuckGo" },
         { value: "bing", label: "Bing" },

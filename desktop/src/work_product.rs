@@ -564,7 +564,7 @@ pub(crate) async fn work_call(
             Err(_) => failed(WorkError::OutcomeUnknown),
         };
     if let sentinel_ipc::work::WorkReplyV1::Error { error } = &response.reply {
-        if name.starts_with("environment:c") {
+        if name.starts_with("environment:c") || name == "environment:delete" {
             trace(format_args!("work: phase=call call={name} error={error:?}"));
         }
     }
@@ -649,6 +649,7 @@ fn call_name(call: &WorkCallV1) -> &'static str {
             WorkEnvironmentCall::Open { .. } => "environment:open",
             WorkEnvironmentCall::Read { .. } => "environment:read",
             WorkEnvironmentCall::List { .. } => "environment:list",
+            WorkEnvironmentCall::Delete { .. } => "environment:delete",
         },
         WorkCallV1::Query { .. } => "query",
         WorkCallV1::Author { .. } => "author",

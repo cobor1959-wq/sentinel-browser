@@ -252,6 +252,22 @@ impl crate::Shell {
                             ));
                         }
                     }
+                    // Other windows drop a deleted Work from their lists.
+                    if let Ok(WorkReply::Environment(
+                        sentinel_core::work::environment::WorkEnvironmentReply::Deleted {
+                            id, ..
+                        },
+                    )) = &result
+                    {
+                        if let Some(queue) = &queue {
+                            let _ = queue.try_push(crate::Command::WorkEnvironmentChanged(
+                                sentinel_ipc::work::WorkEnvironmentChangedV1 {
+                                    profile: profile.to_string(),
+                                    environment: *id,
+                                },
+                            ));
+                        }
+                    }
                     let work = match &result {
                         Ok(WorkReply::Snapshot(snapshot)) => Some(snapshot.id),
                         Ok(
