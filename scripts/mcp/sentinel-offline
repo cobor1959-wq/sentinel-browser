@@ -1,0 +1,37 @@
+#!/bin/sh
+# sentinel-offline: run a command with no network at all.
+#
+# It starts the command in a fresh Linux network namespace that has only the
+# loopback interface, so nothing it starts can reach the internet, your Mac or
+# other VMs. Used inside the VMs of Sentinel's offline MCP servers. If the
+# namespace cannot be made, it refuses to start the server (fails closed).
+set -eu
+
+if [ "${SENTINEL_OFFLINE_INNER:-}" = 1 ]; then
+  unset SENTINEL_OFFLINE_INNER
+  # Bring up loopback so processes inside the VM can still talk to each other.
+  ip link set lo up 2>/dev/null || python3 - <<'PY' 2>/dev/null || true
+import fcntl, socket, struct
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+flags = struct.unpack("16sH", fcntl.ioctl(s, 0x8913, struct.pack("16sH", b"lo", 0)))[1]
+fcntl.ioctl(s, 0x8914, struct.pack("16sH", b"lo", flags | 1))
+PY
+  # /proc/self/net/dev lists this namespace's interfaces (unlike /sys).
+  for name in $(sed -n 's/^ *\([^:]*\):.*/\1/p' /proc/self/net/dev); do
+    if [ "$name" != lo ]; then
+      echo "sentinel-offline: refusing to start, network interface $name is present" >&2
+      exit 97
+    fi
+  done
+  exec "$@"
+fi
+
+export SENTINEL_OFFLINE_INNER=1
+if unshare --net true 2>/dev/null; then
+  exec unshare --net -- "$0" "$@"
+fi
+if unshare --user --map-root-user --net true 2>/dev/null; then
+  exec unshare --user --map-root-user --net -- "$0" "$@"
+fi
+echo "sentinel-offline: refusing to start, could not cut this VM's network" >&2
+exit 96

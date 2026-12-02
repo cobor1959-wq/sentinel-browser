@@ -2736,6 +2736,7 @@
   "connections_timeout": "Zamanında yanıt vermedi",
   "connections_failed": "Bağlanılamadı",
   "connections_presets": "Önerilen sunucular",
+  "connections_presets_local": "Bu Mac'te, her biri kendi VM'inde",
   "connections_name": "Ad",
   "connections_kind": "Çalıştığı yer",
   "connections_kind_http": "Bir adreste",

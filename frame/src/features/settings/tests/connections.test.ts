@@ -6,6 +6,7 @@ import {
   formFault,
   formOf,
   joinCommand,
+  LOCAL_PRESETS,
   serverId,
   splitCommand,
 } from "../lib/connections";
@@ -97,5 +98,28 @@ describe("the server form", () => {
     });
     expect(formFault({ ...form, url: "http://example.com" }, row)).toBe("url");
     expect(formFault({ ...form, name: "" }, row)).toBe("name");
+  });
+});
+
+describe("Sentinel's local servers", () => {
+  test("each starts its own VM through the launcher and saves as a stdio server", () => {
+    const servers = LOCAL_PRESETS.map((preset) => {
+      const form = {
+        ...emptyForm(),
+        name: preset.name,
+        kind: "stdio" as const,
+        command: preset.command,
+      };
+      expect(formFault(form, null)).toBeNull();
+      return draftOf(form, null, []).server;
+    });
+    expect(servers.map((server) => server.transport)).toEqual(
+      ["files", "markitdown", "translate", "crawl4ai", "video", "osv"].map((id) => ({
+        kind: "stdio",
+        command: "sentinel-mcp-vm",
+        args: [id],
+        env: [],
+      })),
+    );
   });
 });

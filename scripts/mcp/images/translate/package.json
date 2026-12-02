@@ -1,0 +1,8 @@
+{
+  "name": "sentinel-mcp-translate",
+  "private": true,
+  "description": "Pinned dependencies for Sentinel's Translate MCP server VM.",
+  "dependencies": {
+    "@libretranslate/mcp": "1.0.2"
+  }
+}
