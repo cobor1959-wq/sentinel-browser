@@ -2736,6 +2736,7 @@
   "connections_timeout": "未及时响应",
   "connections_failed": "无法连接",
   "connections_presets": "推荐的服务器",
+  "connections_presets_local": "在这台 Mac 上，各自运行在独立虚拟机中",
   "connections_name": "名称",
   "connections_kind": "运行方式",
   "connections_kind_http": "通过地址",

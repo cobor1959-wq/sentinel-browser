@@ -2736,6 +2736,7 @@
   "connections_timeout": "Не відповіли вчасно",
   "connections_failed": "Не вдалося підключитися",
   "connections_presets": "Пропоновані сервери",
+  "connections_presets_local": "На цьому Mac, кожен у власній ВМ",
   "connections_name": "Назва",
   "connections_kind": "Запускається",
   "connections_kind_http": "За адресою",

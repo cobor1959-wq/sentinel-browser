@@ -2767,6 +2767,7 @@
   "connections_timeout": "Didn’t answer in time",
   "connections_failed": "Couldn’t connect",
   "connections_presets": "Suggested servers",
+  "connections_presets_local": "On this Mac, each in its own VM",
   "connections_name": "Name",
   "connections_kind": "Runs",
   "connections_kind_http": "At an address",
