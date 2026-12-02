@@ -178,8 +178,8 @@ fn serve(
                 respond(stream, "text/plain", "");
             } else if bytes[..length].starts_with(b"GET /verified HTTP/1.") {
                 let cookie = bytes[..length]
-                    .windows(b"zephium_fixture=present".len())
-                    .any(|value| value == b"zephium_fixture=present");
+                    .windows(b"sentinel_fixture=present".len())
+                    .any(|value| value == b"sentinel_fixture=present");
                 verified.store(cookie, Ordering::Release);
                 eprintln!("liveness_fixture route=Verified session_cookie={cookie}");
                 respond(

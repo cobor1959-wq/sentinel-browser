@@ -8,7 +8,7 @@ private let nativeDeadlineSeconds: TimeInterval = 170
 private let productionColdCompileBudgetSeconds: TimeInterval = 15
 private let duplicateCallbackDrainSeconds: TimeInterval = 0.25
 private let identifierPrefix = "app.sentinel.rules.v1."
-private let artifactDigestDomain = Data("sentinel-webkit-content-rules".utf8)
+private let artifactDigestDomain = Data("zephium-webkit-content-rules".utf8)
 private let artifactFormatVersion: UInt32 = 4
 private let expectedReleaseArtifactDigest =
     "620bbf5ffb295455702ed5bf22bb58de747c682c4209e1399bd57f097933aa16"
