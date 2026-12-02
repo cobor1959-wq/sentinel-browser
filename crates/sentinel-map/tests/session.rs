@@ -26,6 +26,8 @@ fn cfg() -> Config {
         now: 100,
         concurrent: 1,
         host_concurrent: 1,
+        // The fixtures answer as DuckDuckGo, whatever the default engine is.
+        engine: sentinel_core::search::SearchEngine::DuckDuckGo,
         ..Default::default()
     }
 }

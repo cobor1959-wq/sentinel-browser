@@ -54,6 +54,7 @@
   // The engines a search can go to without a URL of one's own; a custom
   // engine stays in Settings.
   const ENGINES = [
+    ["searxng", "SearXNG"],
     ["google", "Google"],
     ["duckduckgo", "DuckDuckGo"],
     ["bing", "Bing"],

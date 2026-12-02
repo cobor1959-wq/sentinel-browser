@@ -1,5 +1,19 @@
 [
   {
+    "id": "searxng",
+    "name": "SearXNG",
+    "keywords": [
+      "sx",
+      "searx",
+      "searxng"
+    ],
+    "search_url": "http://127.0.0.1:8888/search?q={query}",
+    "home_url": "http://127.0.0.1:8888/",
+    "domain": "127.0.0.1",
+    "suggestions": "searxng",
+    "enabled": true
+  },
+  {
     "id": "google",
     "name": "Google",
     "keywords": [

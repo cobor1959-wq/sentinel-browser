@@ -11,11 +11,23 @@ pub use shortcuts::*;
 #[serde(rename_all = "lowercase")]
 pub enum SearchEngine {
     Google,
-    #[default]
     DuckDuckGo,
     Bing,
     Brave,
+    /// The user's own SearXNG, served from this Mac's loopback interface.
+    #[default]
+    Searxng,
     Custom,
+}
+
+/// Where the local SearXNG listens. Loopback only, so a search never leaves
+/// the machine on its way to the metasearch server; `scripts/searxng` binds
+/// the service to exactly this address.
+pub const SEARXNG_BASE: &str = "http://127.0.0.1:8888/";
+
+/// Whether `url` is the local SearXNG origin.
+pub fn is_searxng_origin(url: &Url) -> bool {
+    url.scheme() == "http" && url.host_str() == Some("127.0.0.1") && url.port() == Some(8888)
 }
 
 impl SearchEngine {
@@ -25,6 +37,7 @@ impl SearchEngine {
             "duckduckgo" => Some(Self::DuckDuckGo),
             "bing" => Some(Self::Bing),
             "brave" => Some(Self::Brave),
+            "searxng" => Some(Self::Searxng),
             "custom" => Some(Self::Custom),
             _ => None,
         }
@@ -37,6 +50,7 @@ impl SearchEngine {
             Self::DuckDuckGo => "duckduckgo",
             Self::Bing => "bing",
             Self::Brave => "brave",
+            Self::Searxng => "searxng",
             Self::Custom => "custom",
         }
     }
@@ -47,6 +61,7 @@ impl SearchEngine {
             Self::DuckDuckGo => "DuckDuckGo",
             Self::Bing => "Bing",
             Self::Brave => "Brave Search",
+            Self::Searxng => "SearXNG",
             Self::Custom => "Custom search",
         }
     }
@@ -59,6 +74,7 @@ impl SearchEngine {
             Self::DuckDuckGo => "https://duckduckgo.com/",
             Self::Bing => "https://www.bing.com/search",
             Self::Brave => "https://search.brave.com/search",
+            Self::Searxng => "http://127.0.0.1:8888/search",
             Self::Custom => return None,
         };
         let mut url = Url::parse(base).ok()?;
@@ -79,6 +95,7 @@ impl SearchEngine {
             Self::DuckDuckGo => ("https://duckduckgo.com/ac/", "q", &[("type", "list")]),
             Self::Bing => ("https://www.bing.com/osjson.aspx", "query", &[]),
             Self::Brave => ("https://search.brave.com/api/suggest", "q", &[]),
+            Self::Searxng => ("http://127.0.0.1:8888/autocompleter", "q", &[]),
             Self::Custom => return None,
         };
         let mut url = Url::parse(base).ok()?;
@@ -325,6 +342,15 @@ mod tests {
             assert_eq!(url.scheme(), "https");
             assert!(url.query_pairs().any(|(_, value)| value == "rust book"));
         }
+        // SearXNG is the one engine reached over plain HTTP, and only on
+        // loopback: the request never crosses a network.
+        let local = SearchEngine::Searxng.suggestions(" rust book ").unwrap();
+        assert!(is_searxng_origin(&local));
+        assert_eq!(local.path(), "/autocompleter");
+        for engine in [SearchEngine::Searxng] {
+            let url = engine.suggestions(" rust book ").expect("named engine");
+            assert!(url.query_pairs().any(|(_, value)| value == "rust book"));
+        }
         assert!(SearchEngine::Custom.suggestions("rust").is_none());
     }
     #[test]
@@ -334,6 +360,7 @@ mod tests {
             SearchEngine::DuckDuckGo,
             SearchEngine::Bing,
             SearchEngine::Brave,
+            SearchEngine::Searxng,
         ] {
             assert_eq!(SearchEngine::from_id(engine.id()), Some(engine));
             let url = engine.search("rust & svelte 日本").unwrap();
@@ -522,9 +549,28 @@ mod policy_tests {
 /// Recognizes built-in search result pages for local source labeling.
 pub fn is_search_url(value: &str) -> bool {
     Url::parse(value).is_ok_and(|url| {
-        matches!(
+        (matches!(
             url.host_str(),
             Some("www.google.com" | "duckduckgo.com" | "www.bing.com" | "search.brave.com")
-        ) && url.query_pairs().any(|(key, _)| key == "q")
+        ) || (is_searxng_origin(&url) && url.path() == "/search"))
+            && url.query_pairs().any(|(key, _)| key == "q")
     })
+}
+
+#[cfg(test)]
+mod searxng_tests {
+    use super::*;
+
+    #[test]
+    fn searxng_is_the_default_and_stays_on_loopback() {
+        assert_eq!(SearchEngine::default(), SearchEngine::Searxng);
+        let url = SearchEngine::Searxng.search("rust book").unwrap();
+        assert_eq!(url.as_str(), "http://127.0.0.1:8888/search?q=rust+book");
+        assert!(is_search_url(url.as_str()));
+        assert!(!is_search_url("http://127.0.0.1:8888/preferences?q=x"));
+        assert!(!is_search_url("http://127.0.0.1:9999/search?q=x"));
+        assert!(SearchEngine::Searxng
+            .search("file:///private.txt")
+            .is_none());
+    }
 }
