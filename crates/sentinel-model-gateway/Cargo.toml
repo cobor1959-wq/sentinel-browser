@@ -14,7 +14,7 @@ serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["time"] }
 url.workspace = true
-sentinel-public-fetch = { path = "../sentinel-public-fetch" }
+sentinel-public-fetch = { path = "../sentinel-public-fetch", version = "=0.1.0" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt", "macros"] }
