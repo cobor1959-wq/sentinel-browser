@@ -282,9 +282,13 @@ where
                     skill_label(name)
                 ));
             }
-        } else if let Some((name, repo)) = super::skills::preloaded(&self.objective)
-            .filter(|(name, _)| self.skills.iter().any(|skill| skill.name == *name))
-        {
+        }
+        // A linked repository also loads its skill beside a workflow the
+        // person started (Explain code), which reads only local folders.
+        if let Some((name, repo)) = super::skills::preloaded(&self.objective).filter(|(name, _)| {
+            self.run.grant.skill.as_deref() != Some(*name)
+                && self.skills.iter().any(|skill| skill.name == *name)
+        }) {
             let (body, refused) = self.load_skill(&serde_json::json!({ "name": name })).await;
             if !refused {
                 context.push_str(&format!(
@@ -1791,7 +1795,16 @@ where
             .unwrap_or_default();
         let reply_stood = self.state().reply.is_some();
         if !reply_stood {
-            let (headline, text) = closing(&placed, &parts, stall);
+            let (headline, mut text) = closing(&placed, &parts, stall);
+            let lead = &self.models.lead.entry.model;
+            if stall == Stall::Model(WorkModelError::BadRequest)
+                && lead.provider == sentinel_core::work::model::WorkModelProvider::Compatible
+            {
+                text = text.replace(
+                    model_stop(WorkModelError::BadRequest),
+                    &local_refused(&lead.model),
+                );
+            }
             let data = sentinel_core::work::artifact::WorkArtifactDataV1::Reply {
                 headline,
                 text,
@@ -2182,6 +2195,15 @@ fn model_stop(error: WorkModelError) -> &'static str {
     }
 }
 
+/// A local model (Ollama) that refuses every request: Work sends tools, and
+/// a model built without tool support answers 400 at once.
+fn local_refused(model: &str) -> String {
+    let model = super::call::clip(model.trim(), 60);
+    format!(
+        "Your local model {model} refused every request. Work needs a model that can use tools, and this one most likely cannot: choose one that lists tools under `ollama show`, such as qwen3, llama3.1 or llama3.2 pulled from Ollama, in the model menu below."
+    )
+}
+
 /// A refused model call in the words the person acts on.
 fn model_fault(error: WorkModelError, hosted: bool) -> Option<WorkModelFaultV1> {
     Some(match error {
@@ -2479,6 +2501,13 @@ mod compact_tests {
                 is_error: false,
             }]),
         ]
+    }
+
+    #[test]
+    fn a_refusing_local_model_is_named_with_its_fix() {
+        let text = local_refused("llama32:latest");
+        assert!(text.contains("llama32:latest"));
+        assert!(text.contains("tools"));
     }
 
     #[test]

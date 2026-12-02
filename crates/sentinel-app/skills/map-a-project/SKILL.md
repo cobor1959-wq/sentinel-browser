@@ -6,6 +6,7 @@ tools: [describe_project, start_part, create, finish]
 # Map a project
 
 ## Read (in one turn)
+- A github.com repository link instead of a folder: github_repo, then github_files on its main folders and github_read of the entry points; no describe_project or computer part.
 - describe_project on the folder: its project object (stack, structure, scripts, git state) is the first half of the map.
 - One computer part, **Architecture**, in the same folder. Its brief: find the entry points (main, the server's routes, the app's root component, the CLI's commands), the modules or packages and which of them import which, and the external services the code calls (databases, queues, third-party APIs, found in config and client setup). Return each module with its path and one line on its job, each dependency between modules, and each external service with its host. It reads only and stops after about twenty files.
 
