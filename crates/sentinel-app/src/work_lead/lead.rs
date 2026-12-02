@@ -282,6 +282,15 @@ where
                     skill_label(name)
                 ));
             }
+        } else if let Some((name, repo)) = super::skills::preloaded(&self.objective)
+            .filter(|(name, _)| self.skills.iter().any(|skill| skill.name == *name))
+        {
+            let (body, refused) = self.load_skill(&serde_json::json!({ "name": name })).await;
+            if !refused {
+                context.push_str(&format!(
+                    "\n\nThe request links the public GitHub repository {repo}. Its skill is loaded; follow it, starting with github_repo:\n{body}"
+                ));
+            }
         }
         let mut messages = vec![WorkModelMessage::User(vec![WorkModelPart::Text(context)])];
         let mut idle = 0u8;
@@ -743,6 +752,33 @@ where
                         )),
                         Err(fault) => answers[index] = Some((fault, true)),
                     }
+                }
+                // A repository's code is read through the GitHub reader, not
+                // as a rendered github.com page: the page needs a large model
+                // and shows little of the code.
+                "web_fetch"
+                    if args
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .and_then(super::github::Request::from_address)
+                        .is_some() =>
+                {
+                    let (name, arguments) = args
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .and_then(super::github::Request::from_address)
+                        .expect("checked above");
+                    let mut tool_call = tool_call.clone();
+                    tool_call.name = name.into();
+                    tool_call.arguments = arguments;
+                    pending.push(Box::pin(async move {
+                        let context = LeadToolContext {
+                            run: self.run,
+                            part: None,
+                        };
+                        let outcome = super::github::GithubTools.call(context, tool_call).await;
+                        vec![(index, outcome.content, outcome.is_error)]
+                    }))
                 }
                 "web_fetch" => match parts::step_request("read", args, self.run) {
                     Ok(_) if !self.spend(false) => {

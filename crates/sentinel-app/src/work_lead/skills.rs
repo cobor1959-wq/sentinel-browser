@@ -64,6 +64,7 @@ const BUILTIN: &[&str] = &[
     include_str!("../../skills/job-search/SKILL.md"),
     include_str!("../../skills/learning-path/SKILL.md"),
     include_str!("../../skills/explain-code/SKILL.md"),
+    include_str!("../../skills/explain-a-github-repo/SKILL.md"),
     include_str!("../../skills/map-a-project/SKILL.md"),
     include_str!("../../skills/review-a-change/SKILL.md"),
     include_str!("../../skills/ui-teardown/SKILL.md"),
@@ -107,6 +108,23 @@ pub fn for_request(skills: Vec<Skill>, request: &str, started: Option<&str>) -> 
         .collect()
 }
 
+/// The skill a request gets loaded before the first turn, when the request
+/// itself settles which one: a linked public GitHub repository. Small local
+/// models rarely load a skill on their own.
+pub fn preloaded(request: &str) -> Option<(&'static str, String)> {
+    let repo = request.split_whitespace().find_map(|word| {
+        let word =
+            word.trim_matches(|c: char| matches!(c, '(' | ')' | ',' | '.' | ';' | '!' | '?'));
+        (word.contains("github.com/") || word.contains("githubusercontent.com/"))
+            .then(|| super::github::name(word))
+            .flatten()
+    })?;
+    Some((
+        "explain-a-github-repo",
+        format!("{}/{}", repo.owner, repo.name),
+    ))
+}
+
 /// Skills that gather the person's day across their apps: a request about
 /// one app ("check my Slack") reads that app instead.
 const ACROSS_APPS: [&str; 2] = ["plan-my-day", "today-from-my-messages"];
@@ -130,6 +148,16 @@ fn about_the_day(request: &str) -> bool {
 
 /// "Plan my day", "what's new in my Slack", "my inbox", "prep my next meeting".
 pub(crate) fn about_own_apps(request: &str) -> bool {
+    // A pasted address (github.com/owner/name) names a public page, not the
+    // person's own account.
+    let request: String = request
+        .split_whitespace()
+        .filter(|word| {
+            !word.contains("://") && !word.contains(".com/") && !word.starts_with("www.")
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let request = request.as_str();
     const PHRASES: [&str; 14] = [
         "my day",
         "today",
@@ -350,9 +378,33 @@ mod tests {
         assert!(names("Hi", Some("plan-my-day"))
             .iter()
             .any(|name| name == "plan-my-day"));
+        let pasted = names(
+            "What does https://github.com/tokio-rs/axum/blob/main/axum/src/lib.rs do?",
+            None,
+        );
+        assert!(!pasted.iter().any(|name| name == "inbox-triage"));
+        assert!(pasted.iter().any(|name| name == "explain-a-github-repo"));
+        assert!(names("Any new github notifications today?", None)
+            .iter()
+            .any(|name| name == "today-from-my-messages"));
         assert!(!names("Compare Vercel and Hetzner", None)
             .iter()
             .any(|name| name == "inbox-triage"));
+    }
+
+    #[test]
+    fn a_linked_repository_preloads_its_skill() {
+        assert_eq!(
+            preloaded("explain how auth works in https://github.com/a/b."),
+            Some(("explain-a-github-repo", "a/b".into()))
+        );
+        assert_eq!(
+            preloaded("(github.com/a/b/blob/main/x.rs)"),
+            Some(("explain-a-github-repo", "a/b".into()))
+        );
+        assert_eq!(preloaded("check my github notifications"), None);
+        assert_eq!(preloaded("https://github.com/settings/tokens"), None);
+        assert_eq!(preloaded("compare a/b and c/d"), None);
     }
 
     #[test]

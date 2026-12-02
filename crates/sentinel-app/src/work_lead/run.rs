@@ -918,7 +918,8 @@ fn reads_private(kind: WorkInputKindV1) -> bool {
 /// Whether a lead tool answers with the person's own data. Remembering and
 /// recalling memory do not.
 pub(crate) fn tool_reads_private(name: &str) -> bool {
-    !matches!(name, "remember" | "recall")
+    // Public GitHub reads carry nothing of the person's.
+    !matches!(name, "remember" | "recall") && !super::github::TOOL_NAMES.contains(&name)
 }
 
 /// Whether a request asks to create or change something: "create an

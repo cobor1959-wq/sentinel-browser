@@ -56,6 +56,12 @@ pub(crate) enum Call {
         summary: String,
         bring: BringRequest,
     },
+    /// A read of a public GitHub repository's code; the reader admits its
+    /// arguments again.
+    Github {
+        tool: &'static str,
+        arguments: Value,
+    },
 }
 
 fn tool(name: &str, description: &str, schema: Value) -> WorkModelTool {
@@ -198,6 +204,9 @@ pub(crate) fn definitions() -> Vec<WorkModelTool> {
             }),
         ),
     ]
+    .into_iter()
+    .chain(sentinel_app::work_lead::github::definitions())
+    .collect()
 }
 
 fn string(value: &Value, key: &str) -> Option<String> {
@@ -242,6 +251,7 @@ pub(crate) fn known(name: &str) -> &'static str {
         "hand_off",
     ]
     .into_iter()
+    .chain(sentinel_app::work_lead::github::TOOL_NAMES)
     .find(|known| *known == name)
     .unwrap_or("unknown")
 }
@@ -338,7 +348,18 @@ pub(crate) fn parse(name: &str, arguments: &Value) -> Option<Call> {
                 folder: bounded(arguments, "folder", 260),
             },
         },
-        _ => return None,
+        name => {
+            let tool = sentinel_app::work_lead::github::TOOL_NAMES
+                .into_iter()
+                .find(|tool| *tool == name)?;
+            if !arguments.is_object() || arguments.to_string().len() > 4096 {
+                return None;
+            }
+            Call::Github {
+                tool,
+                arguments: arguments.clone(),
+            }
+        }
     })
 }
 
@@ -367,6 +388,10 @@ mod tests {
                 "hand_off",
                 json!({"title": "Status page", "summary": "Compare three monitors."}),
             ),
+            ("github_repo", json!({"repo": "https://github.com/a/b"})),
+            ("github_files", json!({"repo": "a/b"})),
+            ("github_find", json!({"repo": "a/b", "name": "auth"})),
+            ("github_read", json!({"repo": "a/b", "path": "src/lib.rs"})),
         ];
         let names: Vec<String> = definitions().into_iter().map(|tool| tool.name).collect();
         assert_eq!(names.len(), calls.len());
@@ -379,6 +404,7 @@ mod tests {
     #[test]
     fn calls_outside_their_shape_are_refused() {
         assert_eq!(parse("eval", &json!({})), None);
+        assert_eq!(parse("github_repo", &json!("a/b")), None);
         assert_eq!(parse("show_items", &json!({"items": []})), None);
         assert_eq!(
             parse("show_items", &json!({"items": [{"ref": "a1"}]})),

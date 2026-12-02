@@ -827,6 +827,14 @@ async fn run_tool(reply: &Reply, text: &mut Text, call: Call) -> Result<ToolOutc
             summary,
             bring,
         } => hand_off(reply, text, title, summary, bring).await,
+        Call::Github { tool, arguments } => {
+            reply.phase(Some(PageAssistPhaseV1::Reading {
+                site: "github.com".to_owned(),
+            }));
+            sentinel_app::work_lead::github::read(tool, &arguments)
+                .await
+                .map(|read| prompt::fence(&read))
+        }
     })
 }
 

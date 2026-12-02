@@ -7,6 +7,7 @@ pub(crate) mod blocks;
 mod call;
 mod folders;
 mod found;
+pub mod github;
 mod hands;
 mod lead;
 pub mod objects;
