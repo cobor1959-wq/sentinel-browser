@@ -79,15 +79,31 @@ GIT_URL = "$REPO_URL"
 GIT_BRANCH = "$REF"
 EOF
 
+# Build from a small staged copy in a path without spaces, with the Dockerfile
+# at its root. Building the checkout in place ("Application Support", Dockerfile
+# in container/) failed with "changes out of order" and an empty Dockerfile
+# transfer. The image needs only these files.
+STAGE="$(mktemp -d /tmp/sentinel-searxng-build.XXXXXX)"
+trap 'rm -rf "$STAGE"' EXIT
+mkdir -p "$STAGE/container"
+cp "$SRC/requirements.txt" "$SRC/requirements-server.txt" "$STAGE/"
+cp -R "$SRC/searx" "$STAGE/searx"
+find "$STAGE/searx" -name __pycache__ -type d -prune -exec rm -rf {} +
+cp "$SRC/container/entrypoint.sh" "$SRC/container/settings.template.yml" "$STAGE/container/"
+cp "$SRC/container/Dockerfile" "$STAGE/Dockerfile"
+
 say "Building $IMAGE (this takes a few minutes the first time)"
-"$CLI" build \
-  --tag "$IMAGE" \
-  --file "$SRC/container/Dockerfile" \
-  --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --build-arg "VERSION=$COMMITTED-$SHORT" \
-  --build-arg "VCS_URL=$REPO_URL" \
-  --build-arg "VCS_REVISION=$REVISION" \
-  "$SRC"
+(
+  cd "$STAGE"
+  "$CLI" build \
+    --tag "$IMAGE" \
+    --file Dockerfile \
+    --build-arg "CREATED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+    --build-arg "VERSION=$COMMITTED-$SHORT" \
+    --build-arg "VCS_URL=$REPO_URL" \
+    --build-arg "VCS_REVISION=$REVISION" \
+    .
+)
 
 say "Trying it once"
 "$CLI" delete --force "$CONTAINER_NAME" >/dev/null 2>&1 || true
