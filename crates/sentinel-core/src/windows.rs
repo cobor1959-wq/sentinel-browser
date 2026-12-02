@@ -36,6 +36,10 @@ pub struct Windows {
     map: HashMap<WindowId, Window>,
     focused: Option<WindowId>,
     next: WindowId,
+    /// The address bar height the browser chrome asked for. Kept here so it
+    /// holds for a main window whatever the order in which the chrome's
+    /// request and the window's creation or focus arrive.
+    top_bar: f64,
 }
 
 impl Windows {
@@ -48,6 +52,14 @@ impl Windows {
     ) -> WindowId {
         self.next += 1;
         let id = self.next;
+        let metrics = Metrics {
+            top_bar: if kind == WindowKind::Main {
+                self.top_bar
+            } else {
+                0.0
+            },
+            ..Metrics::default()
+        };
         self.map.insert(
             id,
             Window {
@@ -57,7 +69,7 @@ impl Windows {
                 space,
                 mode: Mode::Sidebar,
                 size,
-                metrics: Metrics::default(),
+                metrics,
                 sidebar_peek: false,
                 active: None,
                 splits: None,
@@ -81,6 +93,20 @@ impl Windows {
         let id = self.create(kind, profile, space, size);
         self.focused = focused;
         id
+    }
+
+    /// The address bar across the top of the page area, for every main
+    /// window now and later. True when any window's layout changed.
+    pub fn set_top_bar(&mut self, height: f64) -> bool {
+        self.top_bar = crate::layout::clamp_top_bar(height);
+        let mut changed = false;
+        for window in self.map.values_mut() {
+            if window.kind == WindowKind::Main && window.metrics.top_bar != self.top_bar {
+                window.metrics.top_bar = self.top_bar;
+                changed = true;
+            }
+        }
+        changed
     }
 
     /// Removes a window that is not focused. The focused window stays.
@@ -140,5 +166,21 @@ mod tests {
         );
         assert_eq!(windows.iter().count(), 1);
         assert_eq!(windows.focused().map(|window| window.id), Some(main));
+    }
+
+    #[test]
+    fn the_top_bar_holds_for_main_windows_made_before_or_after_it_is_asked() {
+        let mut windows = Windows::default();
+        let profile = ProfileId::generate();
+        let space = SpaceId::generate();
+        // Asked before any window exists, as a chrome can at startup.
+        assert!(!windows.set_top_bar(42.0));
+        let main = windows.create(WindowKind::Main, profile, space, Size::new(800.0, 600.0));
+        let mini =
+            windows.create_unfocused(WindowKind::Mini, profile, space, Size::new(400.0, 300.0));
+        assert_eq!(windows.get(main).unwrap().metrics.top_bar, 42.0);
+        assert_eq!(windows.get(mini).unwrap().metrics.top_bar, 0.0);
+        assert!(windows.set_top_bar(0.0));
+        assert_eq!(windows.get(main).unwrap().metrics.top_bar, 0.0);
     }
 }

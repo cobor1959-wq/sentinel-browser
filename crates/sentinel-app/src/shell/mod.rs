@@ -1100,15 +1100,11 @@ impl Shell {
                 let _ = self.relayout_with(true);
             }
             Command::SetTopBar(height) => {
-                let height = sentinel_core::layout::clamp_top_bar(height);
-                let Some(win) = self.windows.focused_mut() else {
-                    return;
-                };
-                if win.metrics.top_bar == height {
-                    return;
+                // Every main window, including one not focused or not yet
+                // created when the chrome first asks.
+                if self.windows.set_top_bar(height) {
+                    let _ = self.relayout();
                 }
-                win.metrics.top_bar = height;
-                let _ = self.relayout();
             }
             Command::PeekSidebar { peek, slide } => {
                 self.peek_sidebar(peek, slide);
