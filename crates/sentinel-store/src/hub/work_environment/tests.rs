@@ -1045,3 +1045,153 @@ fn the_list_says_what_each_work_asked_and_whether_it_holds_anything() {
     assert_eq!(used.requests, vec!["Existing objective".to_owned()]);
     assert_ne!(used.touched_ms, "0");
 }
+
+#[test]
+fn deleting_a_work_erases_it_and_only_the_objectives_no_other_work_places() {
+    let mut conn = database();
+    let doomed = create(&mut conn, 1, 1, 3);
+    let kept = create(&mut conn, 2, 1, 3);
+    insert_objective(&mut conn, 1.into(), 60.into());
+    insert_objective(&mut conn, 1.into(), 61.into());
+    let place = |objective: u128| WorkEnvironmentEdit::Add {
+        reference: WorkEnvironmentReference::Objective {
+            objective: objective.into(),
+        },
+        area: None,
+    };
+    let doomed = edit(&mut conn, 3, &doomed, place(60));
+    let doomed = edit(&mut conn, 4, &doomed, place(61));
+    let doomed = edit(
+        &mut conn,
+        5,
+        &doomed,
+        WorkEnvironmentEdit::SetLifecycle {
+            lifecycle: WorkLifecycle::Archived,
+        },
+    );
+    edit(&mut conn, 6, &kept, place(61));
+
+    let (WorkEnvironmentReply::Deleted { id, objectives }, changed) = call(
+        &mut conn,
+        doomed.profile,
+        WorkEnvironmentCall::Delete { id: doomed.id },
+    )
+    .unwrap() else {
+        panic!("expected deletion")
+    };
+    assert!(changed);
+    assert_eq!(id, doomed.id);
+    assert_eq!(objectives, vec![WorkId::from(60)]);
+    let count =
+        |conn: &Connection, sql: &str| conn.query_row(sql, [], |r| r.get::<_, u32>(0)).unwrap();
+    assert_eq!(count(&conn, "SELECT count(*) FROM work_environments"), 1);
+    assert_eq!(
+        count(
+            &conn,
+            &format!(
+                "SELECT count(*) FROM work_environment_commands WHERE environment_id='{}'",
+                doomed.id
+            )
+        ),
+        0
+    );
+    assert_eq!(count(&conn, "SELECT count(*) FROM works"), 1);
+    assert_eq!(
+        count(
+            &conn,
+            &format!("SELECT count(*) FROM works WHERE id='{}'", WorkId::from(61))
+        ),
+        1
+    );
+    assert!(matches!(
+        call(
+            &mut conn,
+            doomed.profile,
+            WorkEnvironmentCall::Read { id: doomed.id }
+        ),
+        Err(WorkError::NotFound)
+    ));
+    // Deleting again is a quiet replay.
+    let (WorkEnvironmentReply::Deleted { objectives, .. }, changed) = call(
+        &mut conn,
+        doomed.profile,
+        WorkEnvironmentCall::Delete { id: doomed.id },
+    )
+    .unwrap() else {
+        panic!("expected deletion")
+    };
+    assert!(!changed && objectives.is_empty());
+    // The other Work, and its objective, are untouched and open as before.
+    let (WorkEnvironmentReply::Deleted { objectives, .. }, _) = call(
+        &mut conn,
+        kept.profile,
+        WorkEnvironmentCall::Delete { id: kept.id },
+    )
+    .unwrap() else {
+        panic!("expected deletion")
+    };
+    assert_eq!(objectives, vec![WorkId::from(61)]);
+    assert_eq!(count(&conn, "SELECT count(*) FROM works"), 0);
+    assert_eq!(selected(&mut conn, 3), None);
+}
+
+#[test]
+fn only_a_run_this_session_still_drives_holds_a_work_against_deletion() {
+    let mut conn = database();
+    let work = create(&mut conn, 1, 1, 3);
+    insert_objective(&mut conn, 1.into(), 60.into());
+    let work = edit(
+        &mut conn,
+        2,
+        &work,
+        WorkEnvironmentEdit::Add {
+            reference: WorkEnvironmentReference::Objective {
+                objective: 60.into(),
+            },
+            area: None,
+        },
+    );
+    let earlier = "0".repeat(26);
+    let current = "1".repeat(26);
+    conn.pragma_update(None, "foreign_keys", false).unwrap();
+    conn.execute(
+        "INSERT INTO work_executions(work_id,execution_id,plan_revision,owner_session,approved_unix_ms,expires_unix_ms,body)
+         VALUES (?1,?2,2,?3,1,2,'{\"status\":\"running\"}')",
+        params![WorkId::from(60).to_string(), "2".repeat(26), earlier],
+    )
+    .unwrap();
+    conn.pragma_update(None, "foreign_keys", true).unwrap();
+    let attempt = |conn: &mut Connection, session: &str| {
+        let tx = conn.transaction().unwrap();
+        let result = super::delete(&tx, work.id, Some(session));
+        if result.is_ok() {
+            tx.commit().unwrap();
+        }
+        result
+    };
+    // Left running by an earlier session: it is history, so the Work goes.
+    {
+        let tx = conn.transaction().unwrap();
+        assert!(matches!(
+            super::delete(&tx, work.id, Some(&current)),
+            Ok((WorkEnvironmentReply::Deleted { .. }, true))
+        ));
+    }
+    // Still driven by this session: refused, nothing removed.
+    assert!(matches!(
+        attempt(&mut conn, &earlier),
+        Err(WorkError::Conflict)
+    ));
+    assert_eq!(
+        conn.query_row("SELECT count(*) FROM work_environments", [], |r| r
+            .get::<_, u32>(0))
+            .unwrap(),
+        1
+    );
+    let (WorkEnvironmentReply::Deleted { objectives, .. }, true) =
+        attempt(&mut conn, &current).unwrap()
+    else {
+        panic!("expected deletion")
+    };
+    assert_eq!(objectives, vec![WorkId::from(60)]);
+}
