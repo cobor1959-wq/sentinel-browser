@@ -2736,6 +2736,7 @@
   "connections_timeout": "Nessuna risposta in tempo",
   "connections_failed": "Impossibile connettersi",
   "connections_presets": "Server suggeriti",
+  "connections_presets_local": "Su questo Mac, ognuno nella sua VM",
   "connections_name": "Nome",
   "connections_kind": "Esecuzione",
   "connections_kind_http": "A un indirizzo",
