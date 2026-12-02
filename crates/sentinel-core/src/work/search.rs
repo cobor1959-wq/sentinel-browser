@@ -53,7 +53,8 @@ pub fn supported_public_search_model(model: &str) -> bool {
 
 /// The engines a browser search can name, as the `search.engine` preference
 /// stores them.
-pub const BROWSER_SEARCH_ENGINES: [&str; 5] = ["google", "duckduckgo", "bing", "brave", "custom"];
+pub const BROWSER_SEARCH_ENGINES: [&str; 6] =
+    ["google", "duckduckgo", "bing", "brave", "searxng", "custom"];
 /// Results one browser search's evidence holds at most.
 pub const BROWSER_SEARCH_MAX_RESULTS: usize = 16;
 pub const BROWSER_SEARCH_SNIPPET_BYTES: usize = 1024;
@@ -643,6 +644,21 @@ mod tests {
         assert!(native.validate().is_ok());
         for engine in BROWSER_SEARCH_ENGINES {
             assert!(supported_search_model(WorkSearchProvider::Browser, engine));
+        }
+        // Every engine the preference can name may search for Work.
+        for engine in [
+            crate::search::SearchEngine::Google,
+            crate::search::SearchEngine::DuckDuckGo,
+            crate::search::SearchEngine::Bing,
+            crate::search::SearchEngine::Brave,
+            crate::search::SearchEngine::Searxng,
+            crate::search::SearchEngine::Custom,
+        ] {
+            assert!(
+                BROWSER_SEARCH_ENGINES.contains(&engine.id()),
+                "{}",
+                engine.id()
+            );
         }
         let fallback = WorkSearchFallbackV1 {
             provider: WorkSearchProvider::Browser,
