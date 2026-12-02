@@ -114,7 +114,7 @@ describe("Sentinel's local servers", () => {
       return draftOf(form, null, []).server;
     });
     expect(servers.map((server) => server.transport)).toEqual(
-      ["files", "markitdown", "translate", "crawl4ai", "video", "osv"].map((id) => ({
+      ["files"].map((id) => ({
         kind: "stdio",
         command: "sentinel-mcp-vm",
         args: [id],

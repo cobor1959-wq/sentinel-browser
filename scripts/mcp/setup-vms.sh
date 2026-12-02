@@ -7,16 +7,14 @@
 # is pinned: base images by digest, packages by exact version and hash.
 #
 # Usage:
-#   scripts/mcp/setup-vms.sh                  # all six servers
-#   scripts/mcp/setup-vms.sh files osv        # only these
-#   LT_LANGS=en,ar,fr scripts/mcp/setup-vms.sh translate   # pick languages
-#   WHISPER_MODEL=small WHISPER_SHA1=<sha1> scripts/mcp/setup-vms.sh video
+#   scripts/mcp/setup-vms.sh                  # every server in images/
+#   scripts/mcp/setup-vms.sh files            # only these
 #
 # Run it again to rebuild after changing a server's files here.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ALL=(files markitdown translate osv crawl4ai video)
+ALL=(files)
 WORKSPACE="${SENTINEL_WORKSPACE:-$HOME/SentinelWorkspace}"
 LAUNCHER_DIR="$HOME/.local/bin"
 
@@ -47,21 +45,14 @@ say "Starting the container service"
 "$CLI" system start
 
 say "Installing the launcher into $LAUNCHER_DIR"
-mkdir -p "$LAUNCHER_DIR" "$WORKSPACE/Videos"
+mkdir -p "$LAUNCHER_DIR" "$WORKSPACE"
 install -m 755 "$HERE/sentinel-mcp-vm" "$LAUNCHER_DIR/sentinel-mcp-vm"
-echo "Shared folder for Files, MarkItDown and Video: $WORKSPACE"
+echo "Shared folder for Files: $WORKSPACE"
 
-build_args() {
-  case "$1" in
-    translate) [ -z "${LT_LANGS:-}" ] || printf '%s\n' --build-arg "LT_LANGS=$LT_LANGS" ;;
-    video)
-      [ -z "${WHISPER_MODEL:-}" ] || printf '%s\n' --build-arg "WHISPER_MODEL=$WHISPER_MODEL"
-      [ -z "${WHISPER_SHA1:-}" ] || printf '%s\n' --build-arg "WHISPER_SHA1=$WHISPER_SHA1" ;;
-  esac
-}
+build_args() { :; }  # per-server --build-arg lines, if a server needs them
 
 check_seconds() {
-  case "$1" in crawl4ai|translate) echo 300 ;; *) echo 120 ;; esac
+  echo 120
 }
 
 ok=(); failed=()

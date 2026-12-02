@@ -37,11 +37,6 @@ export const PRESETS: { name: string; url: string; auth: WorkServerAuthV1 }[] = 
  */
 export const LOCAL_PRESETS: { name: string; command: string }[] = [
   { name: "Files", command: "sentinel-mcp-vm files" },
-  { name: "Documents", command: "sentinel-mcp-vm markitdown" },
-  { name: "Translate", command: "sentinel-mcp-vm translate" },
-  { name: "Web crawler", command: "sentinel-mcp-vm crawl4ai" },
-  { name: "Video transcripts", command: "sentinel-mcp-vm video" },
-  { name: "Vulnerabilities", command: "sentinel-mcp-vm osv" },
 ];
 
 /** Names that hold a secret unless the person says otherwise. */

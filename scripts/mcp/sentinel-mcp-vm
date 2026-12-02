@@ -18,18 +18,11 @@ WORKSPACE="${SENTINEL_WORKSPACE:-$HOME/SentinelWorkspace}"
 
 # Resources, network and folders per server. "offline" servers also cut
 # their own network inside the VM (sentinel-offline) and refuse to start if
-# they cannot; --no-dns is a second lock.
+# they cannot; --no-dns is a second lock. Add a line here per new server.
 case "$id" in
   files)      memory=512M; cpus=1; network=offline
               folders=(--volume "$WORKSPACE:/workspace") ;;
-  markitdown) memory=1G;   cpus=1; network=offline
-              folders=(--mount "type=bind,source=$WORKSPACE,target=/workspace,readonly") ;;
-  translate)  memory=3G;   cpus=2; network=offline; folders=() ;;
-  osv)        memory=512M; cpus=1; network=web;     folders=() ;;
-  crawl4ai)   memory=4G;   cpus=2; network=web;     folders=() ;;
-  video)      memory=3G;   cpus=4; network=web
-              folders=(--volume "$WORKSPACE/Videos:/data/Downloads/video-transcripts") ;;
-  *) die "unknown server '${id}'. Use one of: files markitdown translate osv crawl4ai video" ;;
+  *) die "unknown server '${id}'. Use one of: files" ;;
 esac
 
 CLI=""
@@ -46,7 +39,7 @@ fi
   || die "image $IMAGE is not built. Run scripts/mcp/setup-vms.sh $id from the Sentinel checkout."
 
 if [ "${#folders[@]}" -gt 0 ]; then
-  mkdir -p "$WORKSPACE" "$WORKSPACE/Videos"
+  mkdir -p "$WORKSPACE"
 fi
 extra=()
 [ "$network" = offline ] && extra+=(--no-dns)
