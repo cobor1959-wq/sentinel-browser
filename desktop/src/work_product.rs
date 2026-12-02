@@ -564,7 +564,7 @@ pub(crate) async fn work_call(
             Err(_) => failed(WorkError::OutcomeUnknown),
         };
     if let sentinel_ipc::work::WorkReplyV1::Error { error } = &response.reply {
-        if name.starts_with("environment:c") {
+        if name.starts_with("environment:c") || name == "environment:delete" {
             trace(format_args!("work: phase=call call={name} error={error:?}"));
         }
     }

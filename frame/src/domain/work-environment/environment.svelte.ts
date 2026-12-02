@@ -388,6 +388,19 @@ export class WorkEnvironmentSession {
   /** Erases a Work for good, active or archived, with the runs and results only it holds.
    * The caller opens another Work when it was the open one. */
   async deleteWork(id: string): Promise<boolean> {
+    if (this.retired) return false;
+    if (this.writing) await this.writing;
+    // An unsettled write to the Work being erased has nothing left to land on.
+    const pending = this.pending;
+    if (
+      pending &&
+      (pending.kind === "checkpoint"
+        ? pending.id === id
+        : pending.intent.kind === "edit" && pending.intent.id === id)
+    ) {
+      this.pending = null;
+      this.delivery = "ready";
+    }
     if (this.retired || this.pending || this.writing) return false;
     if (this.viewDraft?.id === id) this.viewDraft = null;
     if (this.camera?.id === id) this.camera = null;

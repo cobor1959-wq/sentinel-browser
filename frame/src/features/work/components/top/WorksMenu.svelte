@@ -165,7 +165,6 @@
   }
 
   async function remove(work: WorkEnvironmentSummary) {
-    if (busy) return;
     deleteFailed = false;
     const shownWork = current;
     if (!(await session.deleteWork(work.id))) {

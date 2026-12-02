@@ -497,6 +497,16 @@ fn apply(
     request: WorkRequest,
 ) -> Result<(WorkReply, bool), WorkError> {
     let result = match request {
+        // A run left unfinished by an earlier app session never holds a
+        // Work against deletion; only one this session still drives does.
+        WorkRequest::Environment {
+            call: environment::WorkEnvironmentCall::Delete { id },
+            ..
+        } => {
+            let session = runtime_session.session.to_string();
+            let (reply, write) = environment_store::delete(tx, id, Some(&session))?;
+            (WorkReply::Environment(reply), write)
+        }
         WorkRequest::Environment {
             call,
             space_available,
