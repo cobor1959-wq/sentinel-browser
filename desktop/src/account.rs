@@ -392,9 +392,18 @@ fn device_label(app: &tauri::AppHandle) -> String {
     format!("Sentinel {} · {system}", app.package_info().version)
 }
 
+/// Sentinel has no hosted account of its own: the inherited one signed in to
+/// the upstream project's server. Left off, the account service never starts,
+/// so the Sentinel AI sign-in, the account page and hosted models stay hidden,
+/// and the Keychain is never read for an account token.
+const HOSTED_ACCOUNT: bool = false;
+
 /// Creates the account service after the app store exists. A session left in
 /// the vault is refreshed in the background.
 pub(crate) fn install(app: &tauri::AppHandle) {
+    if !HOSTED_ACCOUNT {
+        return;
+    }
     let service = match Service::new(
         Arc::new(AppSettings),
         Arc::new(SystemVault),

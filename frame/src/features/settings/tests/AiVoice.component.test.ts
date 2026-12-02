@@ -89,9 +89,7 @@ test("with no engine on Windows the row says how to set one up", async () => {
     status({ engines: [], effective: null, on_device: null, languages: ["en-US"] }),
   );
   const screen = await render(VoiceRowStage);
-  await expect
-    .element(page.getByText("Sign in to Sentinel AI or add an OpenAI or Groq key to dictate."))
-    .toBeVisible();
+  await expect.element(page.getByText("Add an OpenAI or Groq key to dictate.")).toBeVisible();
   await expect.element(page.getByRole("button", { name: "Dictation" })).toBeDisabled();
   await shoot("none");
   await screen.unmount();
