@@ -347,10 +347,7 @@ mod tests {
         let local = SearchEngine::Searxng.suggestions(" rust book ").unwrap();
         assert!(is_searxng_origin(&local));
         assert_eq!(local.path(), "/autocompleter");
-        for engine in [SearchEngine::Searxng] {
-            let url = engine.suggestions(" rust book ").expect("named engine");
-            assert!(url.query_pairs().any(|(_, value)| value == "rust book"));
-        }
+        assert!(local.query_pairs().any(|(_, value)| value == "rust book"));
         assert!(SearchEngine::Custom.suggestions("rust").is_none());
     }
     #[test]
