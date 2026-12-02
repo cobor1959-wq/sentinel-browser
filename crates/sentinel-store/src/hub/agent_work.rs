@@ -305,6 +305,66 @@ impl Hub {
         }
     }
 
+    /// Clean terminal runs whose results the objectives placed in one Work
+    /// cite: what that Work read, to forget once the Work is deleted.
+    pub(crate) fn agent_work_cited_by(
+        &mut self,
+        profile: ProfileId,
+        environment: &str,
+    ) -> Vec<[u8; 32]> {
+        if self.recovery_required.is_some() || !self.registry.contains(&profile) {
+            return vec![];
+        }
+        let Ok(settled) = self.with_work_connection(|connection| settled_clean(connection)) else {
+            return vec![];
+        };
+        let Ok(connection) = self.profile_conn(profile) else {
+            return vec![];
+        };
+        settled
+            .into_iter()
+            .filter(|run| {
+                let Some((owner, id)) = run.result else {
+                    return false;
+                };
+                let needle = ulid::Ulid(u128::from_be_bytes(id)).to_string();
+                owner == profile
+                    && connection
+                        .query_row(
+                            "SELECT EXISTS(SELECT 1 FROM work_executions e
+                             JOIN work_environments w ON w.id = ?1
+                             WHERE instr(w.body, e.work_id) > 0 AND instr(e.body, ?2) > 0)",
+                            params![environment, needle],
+                            |row| row.get::<_, bool>(0),
+                        )
+                        .unwrap_or(false)
+            })
+            .map(|run| run.key)
+            .collect()
+    }
+
+    /// Deletes those runs, with their results, that no Work cites any more.
+    pub(crate) fn forget_agent_work(&mut self, profile: ProfileId, keys: &[[u8; 32]]) {
+        if keys.is_empty() || self.recovery_required.is_some() {
+            return;
+        }
+        let Ok(settled) = self.with_work_connection(|connection| settled_clean(connection)) else {
+            return;
+        };
+        let mut forgotten = Vec::new();
+        for run in settled {
+            let Some((owner, id)) = run.result else {
+                continue;
+            };
+            if owner == profile && keys.contains(&run.key) && !self.work_result_cited(owner, id) {
+                forgotten.push(run.key);
+            }
+        }
+        if !forgotten.is_empty() {
+            let _ = self.with_work_connection(|connection| delete_clean(connection, &forgotten));
+        }
+    }
+
     // Any verbatim occurrence counts: a false positive only keeps a result.
     fn work_result_cited(&mut self, profile: ProfileId, id: [u8; 16]) -> bool {
         if !self.registry.contains(&profile) {

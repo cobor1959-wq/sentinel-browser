@@ -276,6 +276,7 @@ pub(super) fn apply(
                 false,
             ))
         }
+        WorkEnvironmentCall::Delete { id } => delete(tx, id, None),
         WorkEnvironmentCall::Command { command, intent } => command_apply(
             tx,
             profile,
@@ -550,6 +551,88 @@ fn checkpoint(
         },
         true,
     ))
+}
+
+/// Erases a Work for good: its canvas, its receipts, and every objective
+/// (with its plans, runs, events and results) that no other Work still
+/// places. Only a run this app session is still driving refuses it; a run
+/// left unfinished by an earlier session is history, not a live run. The
+/// objectives are found by their ids in the stored canvas, so a canvas or
+/// run this version can no longer read never makes a Work undeletable.
+/// A Work already gone is a replay, not an error.
+pub(super) fn delete(
+    tx: &Transaction<'_>,
+    id: WorkEnvironmentId,
+    live_session: Option<&str>,
+) -> Result<(WorkEnvironmentReply, bool), WorkError> {
+    let key = id.to_string();
+    let Some(body): Option<String> = tx
+        .query_row(
+            "SELECT body FROM work_environments WHERE id=?1",
+            [&key],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(db)?
+    else {
+        return Ok((
+            WorkEnvironmentReply::Deleted {
+                id,
+                objectives: vec![],
+            },
+            false,
+        ));
+    };
+    // Any verbatim mention elsewhere keeps it: a false positive only keeps history.
+    let placed: Vec<String> = tx
+        .prepare(
+            "SELECT id FROM works WHERE instr(?1, id) > 0 AND NOT EXISTS(
+                 SELECT 1 FROM work_environments WHERE id != ?2 AND instr(body, works.id) > 0)",
+        )
+        .map_err(db)?
+        .query_map(params![body, key], |r| r.get(0))
+        .map_err(db)?
+        .collect::<Result<_, _>>()
+        .map_err(db)?;
+    let mut objectives = vec![];
+    for objective in placed {
+        let live: bool = tx
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM work_executions WHERE work_id = ?1
+                 AND (?2 IS NULL OR owner_session = ?2)
+                 AND coalesce(json_extract(body, '$.status'), '')
+                     IN ('approved', 'running', 'cancel_requested'))",
+                params![objective, live_session],
+                |r| r.get(0),
+            )
+            .map_err(db)?;
+        if live {
+            return Err(WorkError::Conflict);
+        }
+        objectives.push(WorkId::parse(&objective).ok_or(WorkError::Unavailable)?);
+    }
+    for objective in &objectives {
+        tx.execute("DELETE FROM works WHERE id=?1", [objective.to_string()])
+            .map_err(db)?;
+    }
+    tx.execute(
+        "DELETE FROM work_environment_selection WHERE environment_id=?1",
+        [&key],
+    )
+    .map_err(db)?;
+    tx.execute(
+        "DELETE FROM work_environment_commands WHERE environment_id=?1",
+        [&key],
+    )
+    .map_err(db)?;
+    if tx
+        .execute("DELETE FROM work_environments WHERE id=?1", [&key])
+        .map_err(db)?
+        != 1
+    {
+        return Err(WorkError::Conflict);
+    }
+    Ok((WorkEnvironmentReply::Deleted { id, objectives }, true))
 }
 
 fn select(tx: &Transaction<'_>, snapshot: &WorkEnvironmentSnapshot) -> Result<(), WorkError> {

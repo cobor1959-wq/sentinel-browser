@@ -10,6 +10,7 @@
     Add01Icon,
     ArrowDown01Icon,
     ArrowRight01Icon,
+    Delete02Icon,
     MoreHorizontalIcon,
     Tick02Icon,
   } from "../../lib/icons";
@@ -38,6 +39,9 @@
   let showArchived = $state(false);
   let renaming = $state<string | null>(null);
   let draft = $state("");
+  let deleteFailed = $state(false);
+  let clearArmed = $state(false);
+  let clearing = $state(false);
 
   const works = $derived(session.works);
   const current = $derived(session.snapshot?.id ?? session.selected ?? null);
@@ -85,6 +89,8 @@
     }
     query = "";
     showArchived = false;
+    deleteFailed = false;
+    clearArmed = false;
     await tick();
     field?.focus();
   }
@@ -138,8 +144,53 @@
     else await session.create(untitled);
   }
 
-  function restore(work: WorkEnvironmentSummary) {
-    void session.editWork(work.id, { kind: "set_lifecycle", lifecycle: "active" });
+  async function restore(work: WorkEnvironmentSummary) {
+    if (await session.editWork(work.id, { kind: "set_lifecycle", lifecycle: "active" }))
+      await session.open(work.id);
+  }
+
+  /** Works worth keeping in the list; an untouched draft is not history. */
+  const history = $derived(
+    works.filter((work) => !(work.empty && defaultTitle(work.title, untitled))),
+  );
+
+  /** Leaves the open Work for another one, or a new one, once it is gone. */
+  async function settleAfterDelete(removed: readonly string[], shownWork: string | null) {
+    if (shownWork && !removed.includes(shownWork)) return;
+    const next = session.works.find(
+      (candidate) => candidate.lifecycle === "active" && !removed.includes(candidate.id),
+    )?.id;
+    if (next) await session.open(next);
+    else await session.create(untitled);
+  }
+
+  async function remove(work: WorkEnvironmentSummary) {
+    deleteFailed = false;
+    const shownWork = current;
+    if (!(await session.deleteWork(work.id))) {
+      deleteFailed = true;
+      return;
+    }
+    await settleAfterDelete([work.id], shownWork);
+  }
+
+  async function removeAll() {
+    if (busy || clearing || !history.length) return;
+    if (!clearArmed) {
+      clearArmed = true;
+      return;
+    }
+    clearArmed = false;
+    clearing = true;
+    deleteFailed = false;
+    const shownWork = current;
+    const removed: string[] = [];
+    for (const work of [...session.works]) {
+      if (await session.deleteWork(work.id)) removed.push(work.id);
+      else deleteFailed = true;
+    }
+    clearing = false;
+    await settleAfterDelete(removed, shownWork);
   }
 
   function rows() {
@@ -196,7 +247,8 @@
         disabled={busy}
         onrename={() => void beginRename(work)}
         onarchive={() => void archive(work)}
-        onrestore={() => restore(work)}
+        onrestore={() => void restore(work)}
+        ondelete={() => void remove(work)}
         >{#snippet children(openAt)}
           <div class="row-shell">
             <button
@@ -205,7 +257,7 @@
               data-work-row
               aria-current={selected ? "page" : undefined}
               disabled={busy && !selected}
-              onclick={() => (work.lifecycle === "archived" ? restore(work) : choose(work))}
+              onclick={() => (work.lifecycle === "archived" ? void restore(work) : choose(work))}
               ondblclick={() => void beginRename(work)}
             >
               <span class="words">
@@ -296,6 +348,21 @@
             </ul>{/if}
         {/if}
       </div>
+      {#if deleteFailed}<p class="failed" role="alert">{m.work_delete_failed()}</p>{/if}
+      {#if history.length}
+        <div class="ui-menu-separator" role="presentation"></div>
+        <button
+          type="button"
+          class="ui-menu-item danger clear-all"
+          disabled={busy || clearing}
+          onblur={() => (clearArmed = false)}
+          onclick={() => void removeAll()}
+        >
+          <span class="ui-menu-icon" aria-hidden="true"><Icon icon={Delete02Icon} size={15} /></span
+          >
+          {clearArmed ? m.work_delete_all_confirm({ count: history.length }) : m.work_delete_all()}
+        </button>
+      {/if}
     </Popover.Content>
   </Popover.Portal>
 </Popover.Root>
@@ -546,6 +613,12 @@
   .row-shell:has(.asked) .options {
     inset-block: 5px auto;
     margin-block: 0;
+  }
+
+  .failed {
+    margin: 4px 10px;
+    color: var(--color-danger);
+    font-size: 12px;
   }
 
   .empty {

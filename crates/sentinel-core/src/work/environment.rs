@@ -671,6 +671,11 @@ pub enum WorkEnvironmentCall {
         command: WorkCommandId,
         intent: WorkEnvironmentIntent,
     },
+    /// Permanently erases one Work, active or archived, with the runs,
+    /// results and records only it holds. Repeating it is a no-op.
+    Delete {
+        id: WorkEnvironmentId,
+    },
 }
 impl WorkEnvironmentCall {
     pub fn validate(&self) -> Result<(), WorkError> {
@@ -759,6 +764,11 @@ pub enum WorkEnvironmentReply {
         works: Vec<WorkEnvironmentSummary>,
         next: Option<WorkEnvironmentId>,
         selected: Option<WorkEnvironmentId>,
+    },
+    /// The Work is gone, with the objectives no other Work still placed.
+    Deleted {
+        id: WorkEnvironmentId,
+        objectives: Vec<WorkId>,
     },
 }
 
