@@ -8,8 +8,8 @@ the launcher search with it unless you pick another engine in
 ## How it runs
 
 - **Its own VM.** Sentinel uses Apple's [`container`](https://github.com/apple/container)
-  tool, which runs each container in a separate lightweight VM (macOS 26,
-  Apple silicon). SearXNG never runs inside the browser process.
+  tool, which runs each container in a separate lightweight VM (Apple
+  silicon; supported on macOS 26, runs with networking limits on macOS 15). SearXNG never runs inside the browser process.
 - **Loopback only.** The VM's port is published on `127.0.0.1:8888` and
   nowhere else. The browser reaches it at `http://127.0.0.1:8888/`, the one
   plain-HTTP search origin Sentinel accepts.

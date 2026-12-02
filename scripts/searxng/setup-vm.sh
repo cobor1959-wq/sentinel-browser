@@ -25,7 +25,11 @@ die() { printf '\nError: %s\n' "$*" >&2; exit 1; }
 [ "$(uname -s)" = "Darwin" ] || die "this script is for macOS."
 [ "$(uname -m)" = "arm64" ] || die "Apple's container tool needs an Apple silicon Mac."
 major="$(sw_vers -productVersion | cut -d. -f1)"
-[ "$major" -ge 26 ] || die "macOS 26 or later is needed for one VM per container (you have $(sw_vers -productVersion))."
+[ "$major" -ge 15 ] || die "macOS 15 or later is needed (you have $(sw_vers -productVersion))."
+if [ "$major" -lt 26 ]; then
+  echo "Note: Apple supports its container tool on macOS 26. On macOS $major it runs with"
+  echo "networking limits, so this script checks at the end that SearXNG answers."
+fi
 
 CLI=""
 for candidate in /usr/local/bin/container /opt/homebrew/bin/container; do
