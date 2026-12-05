@@ -2117,7 +2117,9 @@ fn shrink(messages: &mut [WorkModelMessage]) -> bool {
             let WorkModelPart::Text(body) = part else {
                 continue;
             };
-            if body.chars().count() <= SHRUNK_PAGE_CHARS {
+            // What a cut leaves (the kept text, the note and the closing
+            // line) stays under this, so a cut text is never cut again.
+            if body.chars().count() <= SHRUNK_PAGE_CHARS + 100 {
                 continue;
             }
             let close = body
