@@ -713,7 +713,7 @@ async fn body(reply: &Reply) -> End {
         cache: true,
     }];
     let tools = if model.entry.supports.tools {
-        tools::definitions()
+        tools::definitions_for(&reply.words)
     } else {
         Vec::new()
     };

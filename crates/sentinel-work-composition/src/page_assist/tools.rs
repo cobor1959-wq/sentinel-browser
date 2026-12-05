@@ -74,8 +74,31 @@ fn tool(name: &str, description: &str, schema: Value) -> WorkModelTool {
     }
 }
 
-/// The tools, in a fixed order so their definitions stay cached.
+/// The tools for a message: the page tools always, and the GitHub readers
+/// and web checks only when the message carries a link or names GitHub.
+/// Small local models often run with a 4k context; fifteen link readers
+/// they cannot use would crowd out the page.
+pub(crate) fn definitions_for(words: &str) -> Vec<WorkModelTool> {
+    let mut tools = page_definitions();
+    if wants_link_tools(words) {
+        tools.extend(sentinel_app::work_lead::github::definitions());
+        tools.extend(sentinel_app::work_lead::web_checks::definitions());
+    }
+    tools
+}
+
+fn wants_link_tools(words: &str) -> bool {
+    !sentinel_app::work_lead::focus::links(words).is_empty()
+        || words.to_ascii_lowercase().contains("github")
+}
+
+/// Every tool, in a fixed order so their definitions stay cached.
+#[cfg(test)]
 pub(crate) fn definitions() -> Vec<WorkModelTool> {
+    definitions_for("https://github.com")
+}
+
+fn page_definitions() -> Vec<WorkModelTool> {
     vec![
         tool(
             "list_tabs",
@@ -205,10 +228,6 @@ pub(crate) fn definitions() -> Vec<WorkModelTool> {
             }),
         ),
     ]
-    .into_iter()
-    .chain(sentinel_app::work_lead::github::definitions())
-    .chain(sentinel_app::work_lead::web_checks::definitions())
-    .collect()
 }
 
 fn string(value: &Value, key: &str) -> Option<String> {

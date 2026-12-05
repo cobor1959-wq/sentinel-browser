@@ -860,8 +860,8 @@ async fn an_answer_streams_with_cites_from_the_page_and_is_stored() {
     );
     assert_eq!(
         request.tools.len(),
-        19,
-        "nine page tools, six GitHub readers and four web checks"
+        9,
+        "a message without a link gets only the nine page tools"
     );
     assert!(h
         .request_text(0)
