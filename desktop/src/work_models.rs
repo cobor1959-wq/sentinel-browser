@@ -270,7 +270,9 @@ mod product {
                 Err(error) => Err(error),
             },
             Action::ClearKey(provider) => models::clear_key(provider).await,
-            Action::Endpoint(base) => models::set_compatible_base(base.as_deref()).await,
+            Action::Endpoint(provider, base) => {
+                models::set_server_base(provider, base.as_deref()).await
+            }
         };
         result.err().map(fault)
     }
@@ -295,7 +297,7 @@ pub(crate) enum Action {
     SetKey(WorkModelProvider, String),
     TestKey(WorkModelProvider),
     ClearKey(WorkModelProvider),
-    Endpoint(Option<String>),
+    Endpoint(WorkModelProvider, Option<String>),
 }
 
 pub(crate) fn install(app: &tauri::AppHandle) {
@@ -525,12 +527,13 @@ pub(crate) async fn work_clear_provider_key(
 pub(crate) async fn work_set_model_endpoint(
     caller: WebviewWindow,
     expected_profile: String,
+    provider: WorkModelProvider,
     base: Option<String>,
 ) -> WorkModelsV1 {
     respond(
         caller,
         expected_profile,
-        Action::Endpoint(base),
+        Action::Endpoint(provider, base),
         "work_set_model_endpoint",
     )
     .await

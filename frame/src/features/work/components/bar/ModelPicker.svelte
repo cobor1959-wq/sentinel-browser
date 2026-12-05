@@ -10,6 +10,7 @@
     effortName,
     entryOf,
     favourites,
+    isServer,
     keyState,
     keyedProviders,
     locked,
@@ -17,6 +18,7 @@
     providerName,
     requiredPlan,
     searchEntries,
+    serverBase,
     shortName,
     toggleFavourite,
     usable,
@@ -91,7 +93,9 @@
       ? m.ai_cloud_title()
       : provider === "compatible"
         ? m.ai_custom_name()
-        : providerName(provider);
+        : provider === "custom"
+          ? m.ai_second_server_name()
+          : providerName(provider);
 
   /** Every provider Settings offers: Sentinel's own first, then the ready ones, then each with the one step that readies it. */
   const seats = $derived.by<Seat[]>(() => {
@@ -100,7 +104,7 @@
     const rest: Seat[] = [];
     for (const provider of ["cloud", ...keyedProviders] as const) {
       // Local only: cloud providers aren't offered, not even to set up.
-      if (preferences.localOnly() && provider !== "compatible") continue;
+      if (preferences.localOnly() && !isServer(provider)) continue;
       if (provider === "cloud") {
         // Sentinel has no hosted models; a cloud entry shows only if one exists.
         if (usable(models, provider)) own.push({ provider, standing: "ready" });
@@ -109,8 +113,7 @@
         rest.push({
           provider,
           standing:
-            provider === "compatible" &&
-            !models?.providers.find((row) => row.provider === provider)?.base
+            isServer(provider) && !serverBase(models, provider)
               ? "server"
               : keyState(models, provider) === "invalid"
                 ? "refused"
@@ -325,7 +328,7 @@
     }
     material = menuMaterialFor(trigger);
     // The person's own server says which models it serves; the rest is the curated list.
-    if (usable(models, "compatible")) void session?.listEndpoint();
+    if (usable(models, "compatible") || usable(models, "custom")) void session?.listEndpoint();
     active = home;
   }
 

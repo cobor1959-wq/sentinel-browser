@@ -342,7 +342,7 @@ fn row_entry(
                 true,
             )
         }
-        WorkModelProvider::DeepSeek | WorkModelProvider::Compatible => {
+        WorkModelProvider::DeepSeek | WorkModelProvider::Compatible | WorkModelProvider::Custom => {
             let id = text("id")?;
             (id.to_owned(), id.to_owned(), None, None, false, true)
         }

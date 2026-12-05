@@ -116,6 +116,7 @@ test("the rail holds every provider, each with its own state", async () => {
     "Groq, needs a key",
     "Cerebras, needs a key",
     "Local or custom server, connect a server",
+    "Second server, connect a server",
   ]);
 });
 

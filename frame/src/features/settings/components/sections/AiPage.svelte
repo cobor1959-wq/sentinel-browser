@@ -5,6 +5,7 @@
   import {
     ModelsSession,
     entryOf,
+    isServer,
     keyedProviders,
     locked,
     pickerGroups,
@@ -38,13 +39,13 @@
   const models = $derived(session?.models ?? null);
   // The person's own server says which models it serves.
   $effect(() => {
-    if (usable(models, "compatible")) void session?.listEndpoint();
+    if (usable(models, "compatible") || usable(models, "custom")) void session?.listEndpoint();
   });
   // Local models first: Sentinel runs local only until a cloud key is added.
   const localOnly = $derived(preferences.localOnly());
   const shownProviders = $derived([
-    ...keyedProviders.filter((provider) => provider === "compatible"),
-    ...(localOnly ? [] : keyedProviders.filter((provider) => provider !== "compatible")),
+    ...keyedProviders.filter((provider) => isServer(provider)),
+    ...(localOnly ? [] : keyedProviders.filter((provider) => !isServer(provider))),
   ]);
   const AUTO = "auto";
   let expanded = $state(false);

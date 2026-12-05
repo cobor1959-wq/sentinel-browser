@@ -1903,9 +1903,7 @@ where
         if !reply_stood {
             let (headline, mut text) = closing(&placed, &parts, stall);
             let lead = &self.models.lead.entry.model;
-            if stall == Stall::Model(WorkModelError::BadRequest)
-                && lead.provider == sentinel_core::work::model::WorkModelProvider::Compatible
-            {
+            if stall == Stall::Model(WorkModelError::BadRequest) && lead.provider.is_server() {
                 text = text.replace(
                     model_stop(WorkModelError::BadRequest),
                     &local_refused(&lead.model),

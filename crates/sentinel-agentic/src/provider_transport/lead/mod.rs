@@ -159,9 +159,9 @@ impl LeadTarget {
             WorkModelProvider::Mistral => (WorkModelWire::ChatCompletions, MISTRAL_BASE),
             WorkModelProvider::Groq => (WorkModelWire::ChatCompletions, GROQ_BASE),
             WorkModelProvider::Cerebras => (WorkModelWire::ChatCompletions, CEREBRAS_BASE),
-            WorkModelProvider::Compatible | WorkModelProvider::Cloud => {
-                return Err(WorkModelError::BadRequest)
-            }
+            WorkModelProvider::Compatible
+            | WorkModelProvider::Custom
+            | WorkModelProvider::Cloud => return Err(WorkModelError::BadRequest),
         };
         Ok(Self {
             wire,
@@ -175,9 +175,17 @@ impl LeadTarget {
     /// A person-configured OpenAI-compatible chat endpoint, such as
     /// `https://host/v1`. Plain HTTP is accepted only on this Mac.
     pub fn compatible(base: &str) -> Result<Self, WorkModelError> {
+        Self::server(WorkModelProvider::Compatible, base)
+    }
+
+    /// One of the person's OpenAI-compatible servers at `base`.
+    pub fn server(provider: WorkModelProvider, base: &str) -> Result<Self, WorkModelError> {
+        if !provider.is_server() {
+            return Err(WorkModelError::BadRequest);
+        }
         Ok(Self {
             wire: WorkModelWire::ChatCompletions,
-            upstream: WorkModelProvider::Compatible,
+            upstream: provider,
             base: compatible_base(base).ok_or(WorkModelError::BadRequest)?,
             cloud: false,
             search_calls: None,
@@ -201,6 +209,7 @@ impl LeadTarget {
             | WorkModelProvider::Groq
             | WorkModelProvider::Cerebras
             | WorkModelProvider::Compatible
+            | WorkModelProvider::Custom
             | WorkModelProvider::Cloud => return Err(WorkModelError::BadRequest),
         };
         Ok(Self {
@@ -516,7 +525,7 @@ impl LeadClient {
     fn usage(&self, total: &Decoded) -> WorkModelUsage {
         let mut usage = total.usage;
         usage.cache_write_input_tokens = total.cache_write_tokens.min(usage.input_tokens);
-        if self.target.upstream == WorkModelProvider::Compatible
+        if self.target.upstream.is_server()
             && !self.target.cloud
             && sentinel_core::work::model::local_model_endpoint(self.target.base.as_str())
             && self.price.as_ref().is_none_or(|price| {

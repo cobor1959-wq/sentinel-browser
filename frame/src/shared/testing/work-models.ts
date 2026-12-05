@@ -18,6 +18,7 @@ const WIRE = {
   groq: "chat_completions",
   cerebras: "chat_completions",
   compatible: "chat_completions",
+  custom: "chat_completions",
   cloud: "anthropic_messages",
 } as const;
 
@@ -32,6 +33,7 @@ const SLUG = {
   groq: "groq",
   cerebras: "cerebras",
   compatible: "compatible",
+  custom: "custom",
   cloud: "sentinel",
 } as const;
 
@@ -139,6 +141,7 @@ export function models(options: {
   keys?: Partial<Record<WorkModelProvider, WorkKeyStateV1>>;
   cloud?: boolean;
   base?: string;
+  customBase?: string;
   lead?: string | null;
   chosen?: string | null;
   effort?: WorkModelReasoning;
@@ -168,11 +171,17 @@ export function models(options: {
         "cerebras",
         "open_router",
         "compatible",
+        "custom",
       ] as const
     ).map((provider) => ({
       provider,
       key: options.keys?.[provider] ?? "missing",
-      base: provider === "compatible" ? (options.base ?? null) : null,
+      base:
+        provider === "compatible"
+          ? (options.base ?? null)
+          : provider === "custom"
+            ? (options.customBase ?? null)
+            : null,
     })),
     cloud: {
       signed_in: !!options.cloud,

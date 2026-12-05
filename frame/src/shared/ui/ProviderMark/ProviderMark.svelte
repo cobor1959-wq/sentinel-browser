@@ -15,6 +15,7 @@
     | "groq"
     | "cerebras"
     | "compatible"
+    | "custom"
     | "cloud";
 
   /** A provider's own mark in its own colours; a monochrome mark takes the

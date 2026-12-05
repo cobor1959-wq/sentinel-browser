@@ -53,7 +53,7 @@ vi.mock("$shared/ipc/bindings", async () => {
       }) as unknown as AccountReplyV1,
     workLocalServers: async () =>
       native.discovery ?? [{ kind: "ollama", base: "http://localhost:11434/v1", models: 3 }],
-    workSetModelEndpoint: async (_profile: string, base: string | null) => {
+    workSetModelEndpoint: async (_profile: string, _provider: string, base: string | null) => {
       native.endpoint = base;
       if (native.modelFailure === "invoke") throw new Error("unavailable");
       return { fault: native.modelFailure === "fault" ? "unavailable" : null } as WorkModelsV1;

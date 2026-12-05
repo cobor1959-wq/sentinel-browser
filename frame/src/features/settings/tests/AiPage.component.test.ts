@@ -162,7 +162,7 @@ test("a model server already running here is one click away", async () => {
   native.endpoint.mockResolvedValue(models({ base: "http://localhost:11434/v1" }));
   const screen = await render(AiPage);
   await screen.getByRole("button", { name: "Use Ollama on this computer" }).click();
-  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "http://localhost:11434/v1");
+  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "compatible", "http://localhost:11434/v1");
   await expect
     .element(screen.getByText("ollama create your-model-32k", { exact: false }))
     .toBeVisible();
@@ -195,4 +195,25 @@ test("a custom server is asked for its models once per address, even when it has
   emitNativeEvent("workModelsChanged", { version: 1 });
   await expect.poll(() => native.more.mock.calls.length).toBe(2);
   screen.unmount();
+});
+
+test("a second server is set up beside the first and both are asked for their models", async () => {
+  await page.viewport(1100, 1400);
+  native.more.mockReset();
+  native.more.mockResolvedValue({ provider: "compatible", entries: [], fault: null });
+  native.read.mockResolvedValue(models({ base: "http://localhost:11434/v1" }));
+  native.endpoint.mockResolvedValue(
+    models({ base: "http://localhost:11434/v1", customBase: "https://api.moonshot.ai/v1" }),
+  );
+  const screen = await render(AiPage);
+  await expect.element(screen.getByRole("heading", { name: "Second server" })).toBeVisible();
+  await screen.getByRole("button", { name: "Set up" }).click();
+  await screen.getByLabelText("Server address").fill("https://api.moonshot.ai/v1");
+  await screen.getByRole("button", { name: "Save" }).click();
+  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "custom", "https://api.moonshot.ai/v1");
+  await expect.element(screen.getByText("https://api.moonshot.ai/v1")).toBeVisible();
+  await expect.element(screen.getByText("http://localhost:11434/v1")).toBeVisible();
+  await expect
+    .poll(() => native.more.mock.calls.map((call) => (call as unknown[])[1]))
+    .toEqual(expect.arrayContaining(["compatible", "custom"]));
 });

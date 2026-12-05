@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import { commands } from "$shared/ipc/bindings";
   import type { WorkLocalServerV1, WorkModelProvider } from "$shared/ipc/bindings";
-  import { type ModelsSession, keyState, providerName } from "$domain/ai";
+  import { type ModelsSession, isServer, keyState, providerName } from "$domain/ai";
   import ProviderMark from "$shared/ui/ProviderMark";
   import Button from "$shared/ui/Button";
   import Field from "$shared/ui/Field";
@@ -13,8 +13,14 @@
 
   let { session, provider }: { session: ModelsSession; provider: WorkModelProvider } = $props();
 
-  const custom = $derived(provider === "compatible");
-  const name = $derived(custom ? m.ai_custom_name() : providerName(provider));
+  const custom = $derived(isServer(provider));
+  const name = $derived(
+    provider === "compatible"
+      ? m.ai_custom_name()
+      : provider === "custom"
+        ? m.ai_second_server_name()
+        : providerName(provider),
+  );
   const models = $derived(session.models);
   const key = $derived(keyState(models, provider));
   const base = $derived(models?.providers.find((row) => row.provider === provider)?.base ?? null);
@@ -44,6 +50,7 @@
       groq: m.ai_provider_groq,
       cerebras: m.ai_provider_cerebras,
       compatible: m.ai_provider_compatible,
+      custom: m.ai_provider_custom,
       cloud: m.ai_provider_compatible,
     }[provider](),
   );
@@ -51,7 +58,8 @@
   /** Model servers already running here, offered in one click. */
   let local = $state.raw<WorkLocalServerV1[]>([]);
   onMount(() => {
-    if (!custom) return;
+    // Offered on the first server only, so one click never fills both.
+    if (provider !== "compatible") return;
     let live = true;
     void Promise.resolve()
       .then(() => commands.workLocalServers())
@@ -71,7 +79,7 @@
 
   async function useLocal(server: WorkLocalServerV1) {
     message = null;
-    if (!(await session.setEndpoint(server.base)))
+    if (!(await session.setEndpoint(server.base, provider)))
       message = { text: explain(session.fault?.fault), tone: "error" };
   }
 
@@ -82,7 +90,9 @@
   let message = $state<{ text: string; tone: "error" | "done" } | null>(null);
 
   const saving = $derived(
-    session.busy === `key:${provider}` || (custom && session.busy === "endpoint"),
+    session.busy === `key:${provider}` ||
+      (custom &&
+        session.busy === (provider === "compatible" ? "endpoint" : `endpoint:${provider}`)),
   );
   const testing = $derived(session.busy === `test:${provider}`);
 
@@ -142,7 +152,7 @@
   async function save() {
     message = null;
     if (custom) {
-      if (!(await session.setEndpoint(address.trim() || null))) {
+      if (!(await session.setEndpoint(address.trim() || null, provider))) {
         message = { text: explain(session.fault?.fault), tone: "error" };
         return;
       }
@@ -169,7 +179,7 @@
   async function remove() {
     message = null;
     if (custom) {
-      await session.setEndpoint(null);
+      await session.setEndpoint(null, provider);
       if (key !== "missing") await session.clearKey(provider);
     } else if (!(await session.clearKey(provider))) {
       message = { text: explain(session.fault?.fault), tone: "error" };
@@ -261,7 +271,9 @@
     >
       {#if custom}<Field
           label={m.ai_endpoint_field()}
-          placeholder="http://localhost:11434/v1"
+          placeholder={provider === "custom"
+            ? "https://api.example.com/v1"
+            : "http://localhost:11434/v1"}
           type="url"
           autocomplete="off"
           spellcheck="false"

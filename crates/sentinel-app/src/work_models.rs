@@ -20,7 +20,7 @@ use WorkModelProvider as P;
 
 /// The order a role falls back to a provider when nothing is chosen: the
 /// person's own keys first, then the signed-in account's hosted models.
-const FALLBACK_ORDER: [WorkModelProvider; 11] = [
+const FALLBACK_ORDER: [WorkModelProvider; 12] = [
     P::Anthropic,
     P::OpenAi,
     P::Google,
@@ -31,10 +31,11 @@ const FALLBACK_ORDER: [WorkModelProvider; 11] = [
     P::Cerebras,
     P::OpenRouter,
     P::Compatible,
+    P::Custom,
     P::Cloud,
 ];
 /// Providers that take a key in Settings, in display order.
-pub const KEYED_PROVIDERS: [WorkModelProvider; 10] = [
+pub const KEYED_PROVIDERS: [WorkModelProvider; 11] = [
     P::Anthropic,
     P::OpenAi,
     P::Google,
@@ -45,6 +46,7 @@ pub const KEYED_PROVIDERS: [WorkModelProvider; 10] = [
     P::Cerebras,
     P::OpenRouter,
     P::Compatible,
+    P::Custom,
 ];
 const ROLES: [WorkModelRole; 3] = [
     WorkModelRole::Lead,
@@ -53,6 +55,9 @@ const ROLES: [WorkModelRole; 3] = [
 ];
 const CLOUD_CATALOG_KEY: &str = "work.models.cloud.catalog";
 const COMPATIBLE_BASE_KEY: &str = "work.models.compatible.base";
+const CUSTOM_BASE_KEY: &str = "work.models.custom.base";
+/// The two OpenAI-compatible servers the person can set up side by side.
+const SERVERS: [WorkModelProvider; 2] = [P::Compatible, P::Custom];
 const LEGACY_PRICE_ORIGIN_KEY: &str = "work.models.compatible.legacy_price_origin";
 const CLOUD_REFRESH: Duration = Duration::from_secs(60 * 60);
 const CLOUD_RETRY: Duration = Duration::from_secs(30);
@@ -375,6 +380,25 @@ fn compatible_base() -> Option<String> {
     setting(COMPATIBLE_BASE_KEY)
 }
 
+fn base_key(provider: WorkModelProvider) -> Option<&'static str> {
+    match provider {
+        P::Compatible => Some(COMPATIBLE_BASE_KEY),
+        P::Custom => Some(CUSTOM_BASE_KEY),
+        _ => None,
+    }
+}
+
+/// The address of one of the person's own servers, when it is set.
+fn server_base(provider: WorkModelProvider) -> Option<String> {
+    setting(base_key(provider)?)
+}
+
+/// Whether `provider` is one of the person's servers and runs on this
+/// computer or local network.
+fn local_server(provider: WorkModelProvider) -> bool {
+    provider.is_server() && server_base(provider).is_some_and(|base| is_local(&base))
+}
+
 /// Settings → Models → Local only. On unless the person turns it off: only a
 /// model server on this computer or local network is ever called.
 const LOCAL_ONLY_KEY: &str = "ai.local-only";
@@ -394,8 +418,7 @@ pub fn local_only_changed() {
 
 /// Whether Local only lets `provider` be called now.
 fn allowed_by_local_only(provider: WorkModelProvider) -> bool {
-    !local_only()
-        || (provider == P::Compatible && compatible_base().is_some_and(|base| is_local(&base)))
+    !local_only() || local_server(provider)
 }
 
 /// Whether calls to `provider` can be made now.
@@ -405,8 +428,8 @@ fn usable(state: &State, provider: WorkModelProvider) -> bool {
     }
     match provider {
         P::Cloud => cloud().is_some() && state.cloud.iter().any(|model| model.available),
-        P::Compatible => {
-            compatible_base().is_some() && key_status(state, provider) != WorkKeyStatus::Invalid
+        P::Compatible | P::Custom => {
+            server_base(provider).is_some() && key_status(state, provider) != WorkKeyStatus::Invalid
         }
         provider => {
             state.presence.get(&provider).copied().unwrap_or(false)
@@ -545,8 +568,8 @@ fn entries(state: &State) -> Vec<WorkModelEntry> {
             .get(&entry.model.provider)
             .is_none_or(|listed| listed.iter().any(|item| item.id == entry.id))
     }));
-    let local = compatible_base().is_some_and(|base| is_local(&base));
-    for provider in [P::Compatible] {
+    for provider in SERVERS {
+        let local = local_server(provider);
         for entry in state.listed.get(&provider).into_iter().flatten() {
             if !all.iter().any(|known| known.id == entry.id) {
                 all.push(priced_locally(entry.clone(), local));
@@ -578,7 +601,8 @@ fn stored_choice(state: &State, profile: ProfileId, role: WorkModelRole) -> Opti
         Some(text) => serde_json::from_str(&text).ok()?,
         None => state.choices.get(&key).cloned()?,
     };
-    let endpoint = compatible_base().map(|base| base.trim().trim_end_matches('/').to_owned());
+    let server = stored.entry.model.provider;
+    let endpoint = server_base(server).map(|base| base.trim().trim_end_matches('/').to_owned());
     let local = endpoint.as_ref().is_some_and(|base| is_local(base));
     if stored.entry.model.provider == P::Compatible && stored.pricing_endpoint.is_none() {
         // Old local_price described the endpoint class, not whether a price
@@ -603,7 +627,7 @@ fn stored_choice(state: &State, profile: ProfileId, role: WorkModelRole) -> Opti
             // Keep an unavailable choice, but do not carry local-derived or
             // unclassified legacy zero pricing to a remote endpoint.
             let mut entry = stored.entry;
-            if entry.model.provider == P::Compatible {
+            if entry.model.provider.is_server() {
                 let changed_endpoint = stored.pricing_endpoint.as_ref().is_some_and(|origin| {
                     origin.as_str() != endpoint.as_deref().unwrap_or_default()
                 });
@@ -624,7 +648,7 @@ fn is_local(base: &str) -> bool {
 
 /// Unpriced local models are free; explicit rates remain authoritative.
 fn priced_locally(mut entry: WorkModelEntry, local: bool) -> WorkModelEntry {
-    if local && entry.model.provider == P::Compatible && entry.price.is_none() {
+    if local && entry.model.provider.is_server() && entry.price.is_none() {
         entry.price = Some(WorkModelPrice {
             input: 0,
             cached_input: 0,
@@ -694,13 +718,7 @@ fn family_entry(
                     entry.roles.contains(&role) || entry.roles.contains(&WorkModelRole::Lead)
                 })
                 .cloned()
-                .map(|entry| {
-                    priced_locally(
-                        entry,
-                        provider == P::Compatible
-                            && compatible_base().is_some_and(|base| is_local(&base)),
-                    )
-                })
+                .map(|entry| priced_locally(entry, local_server(provider)))
         })
 }
 
@@ -901,6 +919,7 @@ impl LeadCredential for VaultCredential {
 
 /// A local endpoint may need no key; it then gets a placeholder bearer.
 struct CompatibleCredential {
+    provider: WorkModelProvider,
     generation: u64,
 }
 
@@ -909,10 +928,11 @@ impl CompatibleCredential {
         &self,
         _guard: &tokio::sync::MutexGuard<'_, ()>,
     ) -> Result<Arc<LeadSecret>, WorkModelError> {
-        if generation(P::Compatible) != self.generation {
+        if generation(self.provider) != self.generation {
             return Err(WorkModelError::Unauthorized);
         }
-        let stored = blocking(|| vault().load(P::Compatible)).await;
+        let provider = self.provider;
+        let stored = blocking(move || vault().load(provider)).await;
         match stored {
             Some(Ok(secret)) => Ok(secret),
             Some(Err(keys::LeadKeyError::Missing)) => {
@@ -920,14 +940,14 @@ impl CompatibleCredential {
             }
             Some(Err(keys::LeadKeyError::AwaitingApproval)) => {
                 record_failure(
-                    P::Compatible,
+                    self.provider,
                     self.generation,
                     Some(WorkKeyFault::KeychainWaiting),
                 );
                 Err(WorkModelError::MissingKey)
             }
             _ => {
-                record_failure(P::Compatible, self.generation, Some(WorkKeyFault::Keychain));
+                record_failure(self.provider, self.generation, Some(WorkKeyFault::Keychain));
                 Err(WorkModelError::MissingKey)
             }
         }
@@ -1025,9 +1045,13 @@ fn client_for(
                 generation: state.generations.get(&provider).copied().unwrap_or(0),
             }));
         }
-        P::Compatible => (
-            LeadTarget::compatible(&compatible_base().ok_or(WorkModelError::MissingKey)?)?,
+        P::Compatible | P::Custom => (
+            LeadTarget::server(
+                provider,
+                &server_base(provider).ok_or(WorkModelError::MissingKey)?,
+            )?,
             Arc::new(CompatibleCredential {
+                provider,
                 generation: state.generations.get(&provider).copied().unwrap_or(0),
             }),
         ),
@@ -1138,7 +1162,7 @@ pub async fn view(profile: ProfileId) -> WorkModelsView {
             provider,
             key: key_status(&state, provider),
             fault: state.faults.get(&provider).copied(),
-            base: (provider == P::Compatible).then(compatible_base).flatten(),
+            base: server_base(provider),
         })
         .collect();
     WorkModelsView {
@@ -1194,15 +1218,14 @@ pub fn choose(
             if !entry.roles.contains(&role) && !entry.roles.contains(&WorkModelRole::Lead) {
                 return Err(WorkModelError::BadRequest);
             }
-            let pricing_endpoint = (entry.model.provider == P::Compatible)
-                .then(compatible_base)
-                .flatten()
-                .map(|base| base.trim().trim_end_matches('/').to_owned());
-            let local_price = (entry.model.provider == P::Compatible).then(|| {
+            let server = entry.model.provider;
+            let pricing_endpoint =
+                server_base(server).map(|base| base.trim().trim_end_matches('/').to_owned());
+            let local_price = server.is_server().then(|| {
                 pricing_endpoint.as_ref().is_some_and(|base| is_local(base))
                     && state
                         .listed
-                        .get(&P::Compatible)
+                        .get(&server)
                         .into_iter()
                         .flatten()
                         .find(|listed| listed.id == entry.id)
@@ -1235,9 +1258,10 @@ pub fn choose(
 
 fn check_target(provider: WorkModelProvider) -> Result<LeadTarget, WorkModelError> {
     match provider {
-        P::Compatible => {
-            LeadTarget::compatible(&compatible_base().ok_or(WorkModelError::BadRequest)?)
-        }
+        P::Compatible | P::Custom => LeadTarget::server(
+            provider,
+            &server_base(provider).ok_or(WorkModelError::BadRequest)?,
+        ),
         P::Cloud => Err(WorkModelError::BadRequest),
         provider => LeadTarget::direct(provider),
     }
@@ -1400,19 +1424,29 @@ pub async fn clear_key(provider: WorkModelProvider) -> Result<(), WorkModelError
 
 /// Sets or clears the OpenAI-compatible endpoint's base URL.
 pub async fn set_compatible_base(base: Option<&str>) -> Result<(), WorkModelError> {
+    set_server_base(P::Compatible, base).await
+}
+
+/// Sets or clears the address of one of the person's own servers.
+pub async fn set_server_base(
+    provider: WorkModelProvider,
+    base: Option<&str>,
+) -> Result<(), WorkModelError> {
+    let key = base_key(provider).ok_or(WorkModelError::BadRequest)?;
     let _guard = mutations().lock().await;
     let value = match base.map(str::trim).filter(|base| !base.is_empty()) {
         Some(base) => {
-            LeadTarget::compatible(base)?;
+            LeadTarget::server(provider, base)?;
             base.trim_end_matches('/').to_owned()
         }
         None => String::new(),
     };
     let changed = {
         let _state = state();
-        let changed = compatible_base().as_deref().unwrap_or_default() != value;
+        let changed = server_base(provider).as_deref().unwrap_or_default() != value;
         // A failed anchor must leave the old endpoint and credential usable.
-        if changed && setting(LEGACY_PRICE_ORIGIN_KEY).is_none() {
+        // Only the first server has choices old enough to need one.
+        if changed && provider == P::Compatible && setting(LEGACY_PRICE_ORIGIN_KEY).is_none() {
             let origin = compatible_base().map(|base| base.trim().trim_end_matches('/').to_owned());
             let origin = serde_json::to_string(&origin).map_err(|_| WorkModelError::BadRequest)?;
             if !store_setting(LEGACY_PRICE_ORIGIN_KEY.to_owned(), origin) {
@@ -1422,22 +1456,22 @@ pub async fn set_compatible_base(base: Option<&str>) -> Result<(), WorkModelErro
         changed
     };
     if changed {
-        blocking(|| vault().clear(P::Compatible))
+        blocking(move || vault().clear(provider))
             .await
             .ok_or(WorkModelError::Unauthorized)?
             .map_err(|_| WorkModelError::Unauthorized)?;
     }
     let mut state = state();
     // Preserve a committed anchor even if the base write fails.
-    if !store_setting(COMPATIBLE_BASE_KEY.to_owned(), value) {
+    if !store_setting(key.to_owned(), value) {
         return Err(WorkModelError::Unauthorized);
     }
     if changed {
-        *state.generations.entry(P::Compatible).or_default() += 1;
-        state.presence.insert(P::Compatible, false);
-        state.verdicts.remove(&P::Compatible);
-        state.faults.remove(&P::Compatible);
-        state.listed.remove(&P::Compatible);
+        *state.generations.entry(provider).or_default() += 1;
+        state.presence.insert(provider, false);
+        state.verdicts.remove(&provider);
+        state.faults.remove(&provider);
+        state.listed.remove(&provider);
     }
     drop(state);
     notify();
@@ -1454,8 +1488,9 @@ pub async fn more_models(
         return Ok(listed.clone());
     }
     let target = check_target(provider)?;
-    let secret: Arc<LeadSecret> = if provider == P::Compatible {
+    let secret: Arc<LeadSecret> = if provider.is_server() {
         CompatibleCredential {
+            provider,
             generation: current_generation,
         }
         .load(&_guard)
@@ -1664,6 +1699,7 @@ mod tests {
             .await
             .unwrap();
         let retained = CompatibleCredential {
+            provider: P::Compatible,
             generation: generation(P::Compatible),
         };
         set_compatible_base(Some("https://new-provider.example/v1"))
@@ -1681,6 +1717,7 @@ mod tests {
             "a retained endpoint must not receive its replacement's key"
         );
         let current = CompatibleCredential {
+            provider: P::Compatible,
             generation: generation(P::Compatible),
         };
         assert!(current.secret().await.is_ok());
@@ -1691,6 +1728,7 @@ mod tests {
         );
         let guard = mutations().lock().await;
         let queued = CompatibleCredential {
+            provider: P::Compatible,
             generation: generation(P::Compatible),
         };
         let waiting = tokio::spawn(async move { queued.secret().await.err() });
@@ -2359,8 +2397,55 @@ mod tests {
             .await
             .unwrap();
         assert!(key_usable(P::Compatible).await);
+
+        // A second server sits beside the first: an online one stays off
+        // under Local only, and each keeps its own address.
+        assert!(!key_usable(P::Custom).await);
+        set_server_base(P::Custom, Some("https://api.moonshot.example/v1"))
+            .await
+            .unwrap();
+        assert!(!key_usable(P::Custom).await);
+        assert!(key_usable(P::Compatible).await);
+        assert!(set_server_base(P::OpenAi, Some("https://x.example/v1"))
+            .await
+            .is_err());
         assert!(store_setting(LOCAL_ONLY_KEY.to_owned(), "false".to_owned()));
         assert!(key_usable(P::OpenAi).await);
+        assert!(key_usable(P::Custom).await);
+        let view = super::view(tuned).await;
+        let base = |provider| {
+            view.providers
+                .iter()
+                .find(|row| row.provider == provider)
+                .and_then(|row| row.base.clone())
+        };
+        assert_eq!(
+            base(P::Compatible).as_deref(),
+            Some("http://localhost:11434/v1")
+        );
+        assert_eq!(
+            base(P::Custom).as_deref(),
+            Some("https://api.moonshot.example/v1")
+        );
+        let mut kimi = entries(&state())
+            .into_iter()
+            .find(|entry| entry.model.provider == P::OpenAi)
+            .expect("an entry to reshape");
+        kimi.id = "custom/kimi-k3".into();
+        kimi.model.provider = P::Custom;
+        kimi.model.wire = WorkModelWire::ChatCompletions;
+        kimi.model.model = "kimi-k3".into();
+        kimi.price = None;
+        assert!(client(&state(), &kimi).is_ok());
+        assert!(priced_locally(kimi.clone(), local_server(P::Custom))
+            .price
+            .is_none());
+        set_server_base(P::Custom, None).await.unwrap();
+        assert!(!key_usable(P::Custom).await);
+        assert!(matches!(
+            client(&state(), &kimi),
+            Err(WorkModelError::MissingKey)
+        ));
     }
 
     fn profile_id(id: u128) -> ProfileId {

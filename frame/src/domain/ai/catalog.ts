@@ -19,7 +19,21 @@ export const keyedProviders: readonly WorkModelProvider[] = [
   "cerebras",
   "open_router",
   "compatible",
+  "custom",
 ];
+
+/** The person's own OpenAI-compatible servers: a local one and a second,
+ *  say an online one, can be set up side by side. */
+export const serverProviders = ["compatible", "custom"] as const;
+
+export function isServer(provider: WorkModelProvider): boolean {
+  return provider === "compatible" || provider === "custom";
+}
+
+/** The address one of the person's servers is set to, if any. */
+export function serverBase(models: WorkModelsV1 | null, provider: WorkModelProvider) {
+  return models?.providers.find((row) => row.provider === provider)?.base ?? null;
+}
 
 const names: Record<WorkModelProvider, string> = {
   anthropic: "Anthropic",
@@ -32,6 +46,7 @@ const names: Record<WorkModelProvider, string> = {
   groq: "Groq",
   cerebras: "Cerebras",
   compatible: "Custom",
+  custom: "Custom 2",
   cloud: "Sentinel",
 };
 
@@ -62,11 +77,8 @@ export function usable(models: WorkModelsV1 | null, provider: WorkModelProvider)
         (entry) => entry.model.provider === "cloud" && !models.cloud.locked.includes(entry.id),
       )
     );
-  if (provider === "compatible")
-    return (
-      !!models.providers.find((row) => row.provider === "compatible")?.base &&
-      keyState(models, provider) !== "invalid"
-    );
+  if (isServer(provider))
+    return !!serverBase(models, provider) && keyState(models, provider) !== "invalid";
   const key = keyState(models, provider);
   return key === "set" || key === "valid";
 }

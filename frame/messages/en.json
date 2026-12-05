@@ -2393,6 +2393,8 @@
   "ai_local_use_lm_studio": "Use LM Studio on this computer",
   "ai_local_ollama_context": "Ollama gives models a small context by default, often 4,096 tokens, which is too small for Work and the sidebar. In Terminal, make a copy of your model with a 32k context (use a name from ollama list for your-model), then choose the -32k copy under Models below:",
   "ai_custom_name": "Local or custom server",
+  "ai_second_server_name": "Second server",
+  "ai_provider_custom": "Another OpenAI-compatible server, such as Kimi, used alongside the first one",
   "ai_key_missing": "No key",
   "ai_key_set": "Key saved",
   "ai_key_valid": "Key works",
