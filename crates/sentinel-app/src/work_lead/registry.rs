@@ -10,6 +10,7 @@ pub(crate) fn tool_sets() -> Vec<Arc<dyn LeadToolSet>> {
         Arc::new(crate::work_personal::PersonalTools),
         Arc::new(super::project::ProjectTools),
         Arc::new(super::github::GithubTools),
+        Arc::new(super::web_checks::WebChecks),
     ]
 }
 

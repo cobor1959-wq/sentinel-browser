@@ -26,6 +26,7 @@
     onTool = () => {},
     onDismiss = () => {},
     onCapture,
+    onAsk,
     hidden = [],
     destinations = launcherDestinations((kind) => !hidden.includes(kind)),
   }: {
@@ -36,6 +37,8 @@
     onDismiss?: () => void;
     /** Saves the typed line as a task; resolves to the saved title, or null. */
     onCapture?: (text: string) => Promise<string | null>;
+    /** Hands the typed line to the AI sidebar as a question. */
+    onAsk?: (text: string) => void;
     /** Destinations whose feature is switched off. */
     hidden?: readonly string[];
     destinations?: Destination[];
@@ -47,6 +50,7 @@
     background: [MOD, "↵"],
     copy: IS_MAC ? ["⇧", "⌘", "C"] : ["Ctrl", "Shift", "C"],
     capture: IS_MAC ? ["⌥", "↵"] : ["Alt", "↵"],
+    ask: IS_MAC ? ["⇧", "↵"] : ["Shift", "↵"],
   };
 
   const surface = createSearchSurface({
@@ -55,6 +59,8 @@
     onTool: (tool) => onTool(tool),
     onCapture: untrack(() => onCapture),
     captureKeys: keys.capture,
+    onAsk: untrack(() => onAsk),
+    askKeys: keys.ask,
     sitesOnly: () => !!context?.mini,
   });
 
@@ -140,6 +146,13 @@
         run: () => void surface.copy(),
       });
     }
+    if (surface.askable && row?.id !== "ask:ai")
+      available.push({
+        id: "ask",
+        label: m.launcher_ask_action(),
+        keys: keys.ask,
+        run: () => surface.ask(),
+      });
     if (surface.capturable && row?.id !== "capture:task")
       available.push({
         id: "capture",
@@ -153,6 +166,7 @@
   function primaryLabel(target: SurfaceRow | null) {
     if (!target) return m.launcher_open();
     if (target.id === "capture:task") return m.launcher_add_task();
+    if (target.id === "ask:ai") return m.launcher_ask_action();
     if (target.calculation) return m.launcher_copy_answer();
     switch (target.result?.kind) {
       case "tab":
@@ -329,6 +343,9 @@
     } else if (event.key === "Enter" && event.altKey) {
       event.preventDefault();
       void surface.capture();
+    } else if (event.key === "Enter" && event.shiftKey && !mod && surface.askable) {
+      event.preventDefault();
+      surface.ask();
     } else if (event.key === "Enter") {
       event.preventDefault();
       surface.submit(mod);

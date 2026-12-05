@@ -265,6 +265,25 @@ impl Overlay {
                     let _ = crate::execute_command(this.window.app_handle(), destination(tool));
                     return;
                 }
+                PanelIntent::Ask { text } => {
+                    this.state().model.hide();
+                    this.cancel_search(old);
+                    this.present();
+                    this.raise_browser();
+                    // The browser opens its AI sidebar on the question; the
+                    // text travels only to the main window.
+                    let text: String = text.chars().filter(|c| !c.is_control()).take(400).collect();
+                    let text = text.trim();
+                    if !text.is_empty() {
+                        crate::emit_to_privileged(
+                            this.window.app_handle(),
+                            crate::MAIN_LABEL,
+                            crate::EVENT_UI,
+                            &format!("assist.ask={text}"),
+                        );
+                    }
+                    return;
+                }
             }
             this.cancel_search(old);
             this.present();

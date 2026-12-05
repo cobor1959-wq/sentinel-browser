@@ -19,6 +19,7 @@ use sentinel_page_assist::pacer::Pacer;
 use sentinel_page_assist::refs::{self, Ref};
 use sentinel_page_assist::stream::CiteRewriter;
 use sentinel_page_assist::{css, guard, prompt, suggest, text};
+use serde_json::Value;
 use tokio::sync::{mpsc, oneshot};
 
 use super::port::{
@@ -444,6 +445,27 @@ impl Reply {
                 parts.push(prompt::outline_block(&outline));
             }
         }
+        // A question from the answer bar, or a request whose link a fixed
+        // pipeline reads (a pull request, video, shop page, link to check),
+        // is read by the app before the first turn: even a model without
+        // tools then answers from the digests.
+        let focus = if self.suggestion == Some(PageAssistSuggestionV1::Answer) {
+            Some(sentinel_app::work_lead::focus::answer(&self.words))
+        } else {
+            sentinel_app::work_lead::focus::detect(&self.words)
+                .filter(|focus| focus.skill != "explain-a-github-repo")
+        };
+        if let Some(focus) = focus {
+            let mut reads = Vec::new();
+            for (tool, arguments) in &focus.prereads {
+                self.phase(Some(PageAssistPhaseV1::Reading {
+                    site: read_site(tool, arguments),
+                }));
+                let read = sentinel_app::work_lead::focus::read(tool, arguments).await;
+                reads.push(((*tool).to_owned(), read));
+            }
+            parts.push(sentinel_app::work_lead::focus::context(&focus, &reads));
+        }
         parts.push(prompt::request(&self.words, self.suggestion));
         parts
     }
@@ -827,15 +849,34 @@ async fn run_tool(reply: &Reply, text: &mut Text, call: Call) -> Result<ToolOutc
             summary,
             bring,
         } => hand_off(reply, text, title, summary, bring).await,
-        Call::Github { tool, arguments } => {
+        Call::Read { tool, arguments } => {
             reply.phase(Some(PageAssistPhaseV1::Reading {
-                site: "github.com".to_owned(),
+                site: read_site(tool, &arguments),
             }));
-            sentinel_app::work_lead::github::read(tool, &arguments)
+            sentinel_app::work_lead::focus::read(tool, &arguments)
                 .await
                 .map(|read| prompt::fence(&read))
         }
     })
+}
+
+/// The site a read is shown as working on.
+fn read_site(tool: &str, arguments: &Value) -> String {
+    if tool.starts_with("github_") || tool == "check_dependencies" {
+        return "github.com".to_owned();
+    }
+    if tool == "answer_sources" {
+        return "SearXNG".to_owned();
+    }
+    arguments
+        .get("url")
+        .and_then(Value::as_str)
+        .and_then(sentinel_app::work_lead::web_checks::address)
+        .and_then(|url| {
+            url.host_str()
+                .map(|h| h.trim_start_matches("www.").to_owned())
+        })
+        .unwrap_or_else(|| "the web".to_owned())
 }
 
 fn list_tabs(reply: &Reply) -> String {

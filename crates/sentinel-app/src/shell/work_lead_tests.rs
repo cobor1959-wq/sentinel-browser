@@ -1811,6 +1811,45 @@ async fn a_linked_repository_is_read_with_the_github_tools_only() {
 }
 
 #[tokio::test]
+async fn a_link_to_check_is_inspected_by_the_app_and_answered() {
+    fn turns(turn: usize, seen: &str) -> Vec<WorkModelPart> {
+        match turn {
+            0 => vec![call(
+                "p",
+                "start_part",
+                json!({"helper": "browser", "title": "Open it"}),
+            )],
+            1 => {
+                assert!(
+                    seen.contains("start_part is not available here: use check_link"),
+                    "{seen}"
+                );
+                vec![
+                    call(
+                        "r",
+                        "create",
+                        json!({"kind": "reply", "title": "Link check", "data": {
+                        "headline": "Don't open this", "text": "It imitates PayPal."}}),
+                    ),
+                    call(
+                        "f",
+                        "finish",
+                        json!({"say": "Done.", "title": "Link check"}),
+                    ),
+                ]
+            }
+            _ => panic!("the run finished at turn 1"),
+        }
+    }
+    let run = scripted("Is this link safe? https://paypa1-login.com/verify", turns).await;
+    assert_eq!(run.status, WorkExecutionStatus::NeedsReview);
+    assert!(run.steps.iter().any(|s| matches!(
+        &s.kind,
+        WorkStepKindV1::Call { call } if call.tool == "check_link"
+    )));
+}
+
+#[tokio::test]
 async fn a_run_that_stops_moving_closes_with_what_it_has() {
     fn turns(_: usize, _: &str) -> Vec<WorkModelPart> {
         vec![WorkModelPart::Text("Thinking about it.".into())]

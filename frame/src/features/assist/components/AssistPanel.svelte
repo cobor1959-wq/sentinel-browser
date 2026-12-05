@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount, type Component, type Snippet } from "svelte";
+  import { onMount, untrack, type Component, type Snippet } from "svelte";
+  import { pendingAsk, takeAsk } from "$session/assist-ask.svelte";
   import type { ToolHostProps } from "$session/tool-drafts.svelte";
   import { tabs } from "$domain/tabs";
   import { surface } from "$domain/surface";
@@ -66,6 +67,19 @@
   $effect(() => {
     void space;
     view = "thread";
+  });
+
+  // A question from the launcher's answer bar is asked as soon as the
+  // conversation can take it, searched privately and answered with sources.
+  $effect(() => {
+    const question = pendingAsk();
+    if (!question || !session || session.busy || !session.talks) return;
+    untrack(() => {
+      const text = takeAsk();
+      if (!text || !session) return;
+      view = "thread";
+      void session.ask(text, "answer");
+    });
   });
 
   let composer = $state<ReturnType<typeof Composer>>();

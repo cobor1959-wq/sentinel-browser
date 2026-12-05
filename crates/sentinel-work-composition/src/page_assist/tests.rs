@@ -860,8 +860,8 @@ async fn an_answer_streams_with_cites_from_the_page_and_is_stored() {
     );
     assert_eq!(
         request.tools.len(),
-        13,
-        "nine page tools and four GitHub readers"
+        19,
+        "nine page tools, six GitHub readers and four web checks"
     );
     assert!(h
         .request_text(0)

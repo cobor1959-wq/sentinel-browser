@@ -56,9 +56,10 @@ pub(crate) enum Call {
         summary: String,
         bring: BringRequest,
     },
-    /// A read of a public GitHub repository's code; the reader admits its
-    /// arguments again.
-    Github {
+    /// A read the app makes itself: a public GitHub repository, pull request
+    /// or its dependencies, a link check, a product page, a video's captions
+    /// or a private web search. The reader admits its arguments again.
+    Read {
         tool: &'static str,
         arguments: Value,
     },
@@ -206,6 +207,7 @@ pub(crate) fn definitions() -> Vec<WorkModelTool> {
     ]
     .into_iter()
     .chain(sentinel_app::work_lead::github::definitions())
+    .chain(sentinel_app::work_lead::web_checks::definitions())
     .collect()
 }
 
@@ -252,6 +254,7 @@ pub(crate) fn known(name: &str) -> &'static str {
     ]
     .into_iter()
     .chain(sentinel_app::work_lead::github::TOOL_NAMES)
+    .chain(sentinel_app::work_lead::web_checks::TOOL_NAMES)
     .find(|known| *known == name)
     .unwrap_or("unknown")
 }
@@ -351,11 +354,12 @@ pub(crate) fn parse(name: &str, arguments: &Value) -> Option<Call> {
         name => {
             let tool = sentinel_app::work_lead::github::TOOL_NAMES
                 .into_iter()
+                .chain(sentinel_app::work_lead::web_checks::TOOL_NAMES)
                 .find(|tool| *tool == name)?;
             if !arguments.is_object() || arguments.to_string().len() > 4096 {
                 return None;
             }
-            Call::Github {
+            Call::Read {
                 tool,
                 arguments: arguments.clone(),
             }
@@ -392,6 +396,18 @@ mod tests {
             ("github_files", json!({"repo": "a/b"})),
             ("github_find", json!({"repo": "a/b", "name": "auth"})),
             ("github_read", json!({"repo": "a/b", "path": "src/lib.rs"})),
+            (
+                "github_pull",
+                json!({"repo": "https://github.com/a/b/pull/1"}),
+            ),
+            ("check_dependencies", json!({"repo": "a/b"})),
+            ("check_link", json!({"url": "https://example.com"})),
+            ("read_product", json!({"url": "https://shop.example/p"})),
+            (
+                "video_transcript",
+                json!({"url": "https://youtu.be/dQw4w9WgXcQ"}),
+            ),
+            ("answer_sources", json!({"question": "why"})),
         ];
         let names: Vec<String> = definitions().into_iter().map(|tool| tool.name).collect();
         assert_eq!(names.len(), calls.len());

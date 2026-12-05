@@ -919,7 +919,9 @@ fn reads_private(kind: WorkInputKindV1) -> bool {
 /// recalling memory do not.
 pub(crate) fn tool_reads_private(name: &str) -> bool {
     // Public GitHub reads carry nothing of the person's.
-    !matches!(name, "remember" | "recall") && !super::github::TOOL_NAMES.contains(&name)
+    !matches!(name, "remember" | "recall")
+        && !super::github::TOOL_NAMES.contains(&name)
+        && !super::web_checks::TOOL_NAMES.contains(&name)
 }
 
 /// Whether a request asks to create or change something: "create an
