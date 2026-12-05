@@ -28,6 +28,7 @@ const defaults = {
   "ui.newtab-focus": "true",
   "ui.tab-layout": "vertical",
   "ai.enabled": "true",
+  "ai.local-only": "true",
   "work.enabled": "true",
   "work.screenshots": "true",
   "ui.language": "system",
@@ -101,6 +102,8 @@ export const saving = () => pending !== null;
 export const saveFailed = () => failed;
 /** AI: models, agents and dictation. Off, no AI surface is shown. */
 export const aiEnabled = () => values["ai.enabled"] !== "false";
+/** Local only: only a model server on this computer or network is called. */
+export const localOnly = () => values["ai.local-only"] !== "false";
 export type Feature = "work" | "notes" | "tasks" | "time";
 /** A feature switch: off, the feature leaves the app; its data stays. */
 export const enabled = (feature: Feature) => values[`${feature}.enabled`] !== "false";

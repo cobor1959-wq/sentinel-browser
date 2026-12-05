@@ -375,8 +375,34 @@ fn compatible_base() -> Option<String> {
     setting(COMPATIBLE_BASE_KEY)
 }
 
+/// Settings → Models → Local only. On unless the person turns it off: only a
+/// model server on this computer or local network is ever called.
+const LOCAL_ONLY_KEY: &str = "ai.local-only";
+
+fn local_only() -> bool {
+    let Some(settings) = SETTINGS.read().ok().and_then(|slot| slot.clone()) else {
+        // No settings store (tests that never install one): nothing to enforce.
+        return false;
+    };
+    settings.get(LOCAL_ONLY_KEY).as_deref() != Some("false")
+}
+
+/// Local only was turned on or off: what pickers offer changed.
+pub fn local_only_changed() {
+    notify();
+}
+
+/// Whether Local only lets `provider` be called now.
+fn allowed_by_local_only(provider: WorkModelProvider) -> bool {
+    !local_only()
+        || (provider == P::Compatible && compatible_base().is_some_and(|base| is_local(&base)))
+}
+
 /// Whether calls to `provider` can be made now.
 fn usable(state: &State, provider: WorkModelProvider) -> bool {
+    if !allowed_by_local_only(provider) {
+        return false;
+    }
     match provider {
         P::Cloud => cloud().is_some() && state.cloud.iter().any(|model| model.available),
         P::Compatible => {
@@ -961,6 +987,10 @@ fn client_for(
     source: Option<WorkCallSource>,
 ) -> Result<Arc<dyn WorkModelClient>, WorkModelError> {
     let provider = entry.model.provider;
+    // A choice made before Local only was turned on is never called.
+    if !allowed_by_local_only(provider) {
+        return Err(WorkModelError::MissingKey);
+    }
     let (target, credential): (LeadTarget, Arc<dyn LeadCredential>) = match provider {
         P::Cloud => {
             let session = cloud().ok_or(WorkModelError::MissingKey)?;
@@ -1591,6 +1621,11 @@ mod tests {
 
     struct Memory(Mutex<HashMap<String, String>>);
 
+    /// Settings with Local only turned off, as these tests call cloud providers.
+    fn cloud_allowed() -> HashMap<String, String> {
+        HashMap::from([(LOCAL_ONLY_KEY.to_owned(), "false".to_owned())])
+    }
+
     impl WorkModelSettings for Memory {
         fn get(&self, key: &str) -> Option<String> {
             self.0.lock().unwrap().get(key).cloned()
@@ -1624,7 +1659,7 @@ mod tests {
 
     #[tokio::test]
     async fn defaults_choices_failures_and_stale_results_stay_truthful() {
-        install_settings(Arc::new(Memory(Mutex::new(HashMap::new()))));
+        install_settings(Arc::new(Memory(Mutex::new(cloud_allowed()))));
         set_compatible_base(Some("https://old-provider.example/v1"))
             .await
             .unwrap();
@@ -2303,6 +2338,29 @@ mod tests {
             super::view(tuned).await.effort,
             Some(WorkModelReasoning::Medium)
         );
+
+        // Local only: on unless turned off; only a local server is called.
+        with_keys(&[P::OpenAi]);
+        assert!(store_setting(LOCAL_ONLY_KEY.to_owned(), String::new()));
+        set_compatible_base(Some("https://remote.example/v1"))
+            .await
+            .unwrap();
+        assert!(!key_usable(P::OpenAi).await);
+        assert!(!key_usable(P::Compatible).await);
+        let openai = entries(&state())
+            .into_iter()
+            .find(|entry| entry.model.provider == P::OpenAi)
+            .expect("an OpenAI entry");
+        assert!(matches!(
+            client(&state(), &openai),
+            Err(WorkModelError::MissingKey)
+        ));
+        set_compatible_base(Some("http://localhost:11434/v1"))
+            .await
+            .unwrap();
+        assert!(key_usable(P::Compatible).await);
+        assert!(store_setting(LOCAL_ONLY_KEY.to_owned(), "false".to_owned()));
+        assert!(key_usable(P::OpenAi).await);
     }
 
     fn profile_id(id: u128) -> ProfileId {

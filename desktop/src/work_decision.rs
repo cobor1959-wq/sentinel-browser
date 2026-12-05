@@ -52,19 +52,8 @@ fn record_presence(profile: ProfileId, present: bool) {
     }
 }
 
-#[cfg(all(
-    feature = "work-product",
-    any(target_os = "macos", target_os = "windows")
-))]
-fn load_presence() -> bool {
-    // Exactly what a run treats as usable: anything else already falls back.
-    sentinel_agentic::load_development_typesafe_credential().is_ok()
-}
-
-#[cfg(not(all(
-    feature = "work-product",
-    any(target_os = "macos", target_os = "windows")
-)))]
+/// Sentinel doesn't use TypeSafe: its key is never read from the OS
+/// credential store, so opening Settings causes no Keychain access.
 fn load_presence() -> bool {
     false
 }
@@ -91,28 +80,6 @@ async fn typesafe_key_present(profile: ProfileId) -> bool {
     } else {
         TYPESAFE_PRESENCE.load(Ordering::Acquire) == 2
     }
-}
-
-/// Observation from the one site that already loads the key for a real run.
-#[cfg(all(
-    feature = "work-product",
-    any(target_os = "macos", target_os = "windows")
-))]
-pub(crate) fn observe_typesafe_key(profile: ProfileId, epoch: u64, present: bool) {
-    let _turn = PRESENCE_TURN
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    if TYPESAFE_EPOCH.load(Ordering::Acquire) == epoch {
-        record_presence(profile, present);
-    }
-}
-
-#[cfg(all(
-    feature = "work-product",
-    any(target_os = "macos", target_os = "windows")
-))]
-pub(crate) fn typesafe_presence_epoch() -> u64 {
-    TYPESAFE_EPOCH.load(Ordering::Acquire)
 }
 
 #[cfg(all(
@@ -156,7 +123,16 @@ async fn read_choice(profile: ProfileId) -> WorkDecisionChoiceV1 {
     .await
     .ok()
     .flatten()
-    .unwrap_or_default()
+    .map_or(WorkDecisionChoiceV1::Standard, sentinel_choice)
+}
+
+/// Sentinel offers Standard and Off only: TypeSafe's Recommended, stored by
+/// an earlier build or asked for over IPC, runs and reads as Standard.
+const fn sentinel_choice(choice: WorkDecisionChoiceV1) -> WorkDecisionChoiceV1 {
+    match choice {
+        WorkDecisionChoiceV1::Recommended => WorkDecisionChoiceV1::Standard,
+        other => other,
+    }
 }
 
 async fn write_choice(profile: ProfileId, choice: WorkDecisionChoiceV1) -> Result<(), WorkError> {
@@ -258,7 +234,7 @@ async fn preference(
         }
         let profile = confirm_profile(&app, &expected_profile).await?;
         if let Some(choice) = selection {
-            write_choice(profile, choice).await?;
+            write_choice(profile, sentinel_choice(choice)).await?;
             notify(profile);
         }
         let choice = read_choice(profile).await;
@@ -430,43 +406,20 @@ mod tests {
         assert_eq!(WorkDecisionChoiceV1::Standard.as_str(), "standard");
     }
 
-    #[cfg(all(
-        feature = "work-product",
-        any(target_os = "macos", target_os = "windows")
-    ))]
     #[test]
-    fn late_provider_observations_cannot_override_acknowledged_key_mutations() {
-        static TEST_TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
-        let _test = TEST_TURN.lock().expect("test presence owner");
-        struct Restore(u64, u8);
-        impl Drop for Restore {
-            fn drop(&mut self) {
-                let _turn = PRESENCE_TURN
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                TYPESAFE_EPOCH.store(self.0, Ordering::Release);
-                TYPESAFE_PRESENCE.store(self.1, Ordering::Release);
-            }
-        }
-        let _restore = {
-            let _turn = PRESENCE_TURN.lock().expect("presence owner");
-            Restore(
-                TYPESAFE_EPOCH.load(Ordering::Acquire),
-                TYPESAFE_PRESENCE.load(Ordering::Acquire),
-            )
-        };
-        let profile = ProfileId::from(7_u128);
-        for (acknowledged, late_result, expected) in [(true, false, 2), (false, true, 1)] {
-            let stale = typesafe_presence_epoch();
-            begin_presence_mutation();
-            // Same publication used after successful native save/removal, with
-            // no vault access or real key needed to prove the callback race.
-            finish_presence_mutation(profile, Some(acknowledged));
-            observe_typesafe_key(profile, stale, late_result);
-            assert_eq!(TYPESAFE_PRESENCE.load(Ordering::Acquire), expected);
-            // Loads admitted during the write are stale at acknowledgement too.
-            observe_typesafe_key(profile, typesafe_presence_epoch() - 1, late_result);
-            assert_eq!(TYPESAFE_PRESENCE.load(Ordering::Acquire), expected);
-        }
+    fn recommended_runs_and_reads_as_standard_without_typesafe() {
+        assert_eq!(
+            sentinel_choice(WorkDecisionChoiceV1::Recommended),
+            WorkDecisionChoiceV1::Standard
+        );
+        assert_eq!(
+            sentinel_choice(WorkDecisionChoiceV1::Standard),
+            WorkDecisionChoiceV1::Standard
+        );
+        assert_eq!(
+            sentinel_choice(WorkDecisionChoiceV1::Off),
+            WorkDecisionChoiceV1::Off
+        );
+        assert!(!load_presence(), "the TypeSafe key is never read");
     }
 }

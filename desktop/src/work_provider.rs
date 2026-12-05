@@ -203,24 +203,10 @@ async fn public_decision_settings(
     if choice == WorkDecisionChoiceV1::Off {
         return Ok(None);
     }
-    #[cfg(any(target_os = "macos", target_os = "windows"))]
-    let primary = if choice == WorkDecisionChoiceV1::Recommended {
-        let key_epoch = super::work_decision::typesafe_presence_epoch();
-        let loaded =
-            tokio::task::spawn_blocking(sentinel_agentic::load_development_typesafe_credential)
-                .await
-                .ok()
-                .and_then(Result::ok);
-        super::work_decision::observe_typesafe_key(profile, key_epoch, loaded.is_some());
-        loaded.and_then(|key| sentinel_agentic::JevDecisionClient::direct(transport, key).ok())
-    } else {
-        None
-    };
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    let primary = {
-        let _ = transport;
-        None
-    };
+    // Sentinel never configures TypeSafe, so a run reads no decision key from
+    // the OS credential store; a Recommended choice runs as Standard.
+    let _ = transport;
+    let primary: Option<sentinel_agentic::JevDecisionClient> = None;
     let emulation = sentinel_agentic::WorkPlanningConfig::try_new(
         sentinel_agent_model_catalog::try_gpt6_luna_decision_call_config(
             4096,

@@ -12,6 +12,11 @@ import type {
 import { preferences } from "$domain/preferences";
 import { PROFILE, models } from "$shared/testing/work-models";
 import ModelPickerStage from "./ModelPickerStage.svelte";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 const native = vi.hoisted(() => ({
   view: null as unknown as WorkModelsV1,

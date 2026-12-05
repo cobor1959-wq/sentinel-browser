@@ -6,6 +6,11 @@ import type { WorkLocalServerV1, WorkMoreModelsV1_Serialize } from "$shared/ipc/
 import { PROFILE, models } from "$shared/testing/work-models";
 import { emitNativeEvent } from "$shared/testing/native-events";
 import AiPage from "../components/sections/AiPage.svelte";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 vi.mock("$domain/tabs", () => ({
   tabs: { profile: () => ({ id: "00000000000000000000000001", kind: "regular" }) },
@@ -139,13 +144,12 @@ test("billing trouble preserves acceptance and the old Cloud group stays gone", 
   await expect.element(screen.getByText("Sentinel Cloud", { exact: true })).not.toBeInTheDocument();
 });
 
-test("Settings AI exposes Jev setup beside the regular model controls with honest fallback", async () => {
+test("Settings AI offers OpenAI web search without TypeSafe beside the model controls", async () => {
   await page.viewport(1100, 1200);
   native.read.mockResolvedValue(models({ keys: { open_ai: "set" }, lead: "openai/gpt-6-sol" }));
   const screen = await render(AiPage);
-  await expect.element(screen.getByRole("button", { name: "Add Jev key" })).toBeVisible();
-  await expect.element(screen.getByRole("radio", { name: "Recommended" })).toBeChecked();
-  await expect.element(screen.getByText("Active: Standard")).toBeVisible();
+  await expect.element(screen.getByRole("radio", { name: "Standard" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "Add Jev key" }).query()).toBeNull();
   await expect.element(screen.getByRole("heading", { name: "Work", exact: true })).toBeVisible();
 });
 

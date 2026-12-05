@@ -579,13 +579,13 @@ export const fields = {
     section: "ai",
     label: m.settings_decisions,
     description: m.settings_decisions_desc,
-    initial: "recommended",
+    initial: "standard",
   },
-  "work.decisions.key": {
+  "ai.local-only": {
     section: "ai",
-    label: m.ai_jev_key_title,
-    description: m.ai_jev_key_desc,
-    initial: "",
+    label: m.ai_local_only_title,
+    description: m.ai_local_only_on,
+    initial: true,
   },
   "ai.enabled": {
     section: "features",

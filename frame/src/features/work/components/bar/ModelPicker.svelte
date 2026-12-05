@@ -2,6 +2,7 @@
   import { Popover } from "bits-ui";
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { accountSession, planName } from "$domain/account";
+  import { preferences } from "$domain/preferences";
   import type { WorkModelEntry, WorkModelProvider, WorkModelReasoning } from "$shared/ipc/bindings";
   import { commands } from "$shared/ipc/bindings";
   import {
@@ -102,6 +103,8 @@
     const ready: Seat[] = [];
     const rest: Seat[] = [];
     for (const provider of ["cloud", ...keyedProviders] as const) {
+      // Local only: cloud providers aren't offered, not even to set up.
+      if (preferences.localOnly() && provider !== "compatible") continue;
       if (provider === "cloud") {
         if (usable(models, provider) || account?.signed_in)
           own.push({ provider, standing: "ready" });
