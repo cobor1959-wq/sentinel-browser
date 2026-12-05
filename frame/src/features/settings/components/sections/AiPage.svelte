@@ -19,7 +19,6 @@
   import SettingsRow from "$shared/ui/SettingsRow";
   import AiProviderRow from "../AiProviderRow.svelte";
   import AiVoiceRow from "../AiVoiceRow.svelte";
-  import AiSentinelRow from "../AiSentinelRow.svelte";
   import WorkDecisions from "../WorkDecisions.svelte";
 
   let profile = $derived(tabs.profile());
@@ -104,8 +103,6 @@
 {:else if session?.unavailable && !models}<p class="ai-note" role="alert">{m.ai_unavailable()}</p>
 {:else}
   {#if !anyUsable}<p class="ai-note">{m.ai_byok_start()}</p>{/if}
-
-  <AiSentinelRow />
 
   <SettingsGroup title={m.ai_local_only_group()}>
     <SettingsRow

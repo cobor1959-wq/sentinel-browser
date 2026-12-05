@@ -106,7 +106,6 @@ test(
   { timeout: 60_000 },
   async () => {
     await page.viewport(1100, 700);
-    native.hosted = true;
     native.view = keyed("anthropic/claude-opus-5-5");
     native.settings["work.favourite-models"] = "anthropic/claude-sonnet-5-5\nopenai/gpt-6-sol";
     await preferences.init();
@@ -128,10 +127,8 @@ test(
     await shoot("deepseek-key");
     await rail(/^Google/u).click();
     await shoot("google-refused");
-    await rail(/^Custom/u).click();
+    await rail(/^Local or custom/u).click();
     await shoot("server");
-    await rail(/^Sentinel AI/u).click();
-    await shoot("hosted");
     await rail(/^OpenRouter/u).click();
     await userEvent.keyboard("son");
     await shoot("search");

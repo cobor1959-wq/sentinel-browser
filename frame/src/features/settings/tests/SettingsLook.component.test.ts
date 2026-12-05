@@ -49,7 +49,7 @@ async function shoot(name: string, section: SettingsSection) {
 test("Settings pages in their final shape, both themes", async () => {
   await page.viewport(1280, 860);
   native.account = accountFixture();
-  let screen = await render(SettingsLookStage);
+  const screen = await render(SettingsLookStage);
   await settle();
   await shoot("general", "general");
   await shoot("tabs", "tabs");
@@ -64,16 +64,5 @@ test("Settings pages in their final shape, both themes", async () => {
   await shoot("appearance", "appearance");
   native.login = { supported: true, enabled: true, needs_approval: true };
   await shoot("general-approval", "general");
-  await screen.unmount();
-
-  native.account = accountFixture({
-    signed_in: true,
-    email: "ada@example.com",
-    name: "Ada Lovelace",
-    plan: "pro",
-  });
-  screen = await render(SettingsLookStage);
-  await settle();
-  await shoot("account-signed-in", "account");
   await screen.unmount();
 });

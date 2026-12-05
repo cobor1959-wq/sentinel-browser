@@ -1,6 +1,5 @@
 import * as m from "$shared/i18n/messages";
 import { preferences } from "$domain/preferences";
-import { accountSession } from "$domain/account";
 import { fields } from "./catalog";
 import { IS_WINDOWS } from "$shared/platform";
 import {
@@ -8,7 +7,6 @@ import {
   PaintBoardIcon,
   Add01Icon,
   Layers01Icon,
-  UserCircleIcon,
   Search01Icon,
   Shield01Icon,
   KeyboardIcon,
@@ -153,14 +151,6 @@ const allSections = [
     description: m.section_about_description,
     icon: InformationCircleIcon,
   },
-  // Reached through the identity card above the groups, and through search.
-  {
-    id: "account",
-    group: "identity",
-    title: m.section_account,
-    description: m.section_account_description,
-    icon: UserCircleIcon,
-  },
 ] as const;
 export type SettingsSection = (typeof allSections)[number]["id"];
 /** Placeholder settings, made to review a design before it works, appear
@@ -180,8 +170,6 @@ const featureSections: Partial<Record<SettingsSection, () => boolean>> = {
   memory: preferences.aiEnabled,
   sites: preferences.aiEnabled,
   mcp: preferences.aiEnabled,
-  // Sentinel has no hosted account; the page returns only if a build offers one.
-  account: () => accountSession.account()?.available === true,
 };
 export const shownSections = () =>
   sections.filter((section) => featureSections[section.id]?.() ?? true);
