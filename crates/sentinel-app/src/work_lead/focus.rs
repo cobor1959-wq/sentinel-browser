@@ -226,11 +226,11 @@ pub fn detect(request: &str) -> Option<Focus> {
             subject: if shop.len() == 1 {
                 "the product page the person linked".into()
             } else {
-                format!("the {} product pages the person linked", shop.len().min(6))
+                format!("the {} product pages the person linked", shop.len().min(super::web_checks::MAX_PRODUCTS))
             },
             prereads: shop
                 .into_iter()
-                .take(6)
+                .take(super::web_checks::MAX_PRODUCTS)
                 .map(|link| ("read_product", json!({ "url": link })))
                 .collect(),
             tools: PRODUCT_TOOLS,

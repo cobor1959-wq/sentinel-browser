@@ -46,7 +46,7 @@ const SEARXNG: &str = "http://127.0.0.1:8888";
 const ANSWER_PAGES: usize = 4;
 const SOURCE_CHARS: usize = 2_800;
 const TRANSCRIPT_CHARS: usize = 22_000;
-const MAX_PRODUCTS: usize = 6;
+pub(crate) const MAX_PRODUCTS: usize = 6;
 
 pub(crate) struct WebChecks;
 
