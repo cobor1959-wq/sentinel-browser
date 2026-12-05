@@ -7,6 +7,8 @@ import {
 } from "./bundle-budget.ts";
 import type { Plugin } from "vite";
 
+/** Startup requests a page may make; the native protocol admits 32 at once. */
+const STARTUP_BUDGET = 30;
 const BUDGETS = new URL("./bundle-budgets.json", import.meta.url);
 
 /** A page native loads into a privileged WebView. */
@@ -140,9 +142,12 @@ export function bootstrapReport(pages: readonly Page[]): Plugin {
             css.add(style);
         };
         walk(root.file);
-        if (root.surface && visited.size + css.size > 24) {
+        // The native protocol admits 32 requests at once. Removing the hosted
+        // account views left lazy views that no longer import the browser
+        // entry, so a few shared modules became startup requests of their own.
+        if (root.surface && visited.size + css.size > STARTUP_BUDGET) {
           this.error(
-            `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit 24)`,
+            `${name} startup requests exceed the native asset budget: ${visited.size + css.size} (limit ${STARTUP_BUDGET})`,
           );
         }
         if (root.surface) surfaceStyles.set(name, css);
