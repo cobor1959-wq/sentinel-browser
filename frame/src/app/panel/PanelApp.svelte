@@ -164,6 +164,10 @@
   function open(kind: ToolKind) {
     void intent({ type: "open", tool: kind });
   }
+  /** A question goes to the AI sidebar, which searches privately and answers. */
+  function ask(text: string) {
+    void intent({ type: "ask", text });
+  }
   /** Long enough to read that it landed, short enough not to wait on. */
   const CAPTURED_MS = 700;
   async function capture(text: string): Promise<string | null> {
@@ -202,6 +206,7 @@
           context={presentation}
           onTool={open}
           onCapture={off.includes("tasks") ? undefined : capture}
+          onAsk={preferences.aiEnabled() ? ask : undefined}
           hidden={off}
           onDismiss={() => void intent({ type: "dismiss" })}
         />{/key}{/if}

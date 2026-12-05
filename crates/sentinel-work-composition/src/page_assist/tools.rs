@@ -56,9 +56,10 @@ pub(crate) enum Call {
         summary: String,
         bring: BringRequest,
     },
-    /// A read of a public GitHub repository's code; the reader admits its
-    /// arguments again.
-    Github {
+    /// A read the app makes itself: a public GitHub repository, pull request
+    /// or its dependencies, a link check, a product page, a video's captions
+    /// or a private web search. The reader admits its arguments again.
+    Read {
         tool: &'static str,
         arguments: Value,
     },
@@ -73,8 +74,37 @@ fn tool(name: &str, description: &str, schema: Value) -> WorkModelTool {
     }
 }
 
-/// The tools, in a fixed order so their definitions stay cached.
+/// The tools for a message: the page tools always, and the GitHub readers
+/// and web checks only when the message carries a link or names GitHub.
+/// Small local models often run with a 4k context; fifteen link readers
+/// they cannot use would crowd out the page.
+pub(crate) fn definitions_for(words: &str) -> Vec<WorkModelTool> {
+    let mut tools = page_definitions();
+    if wants_link_tools(words) {
+        tools.extend(sentinel_app::work_lead::github::definitions());
+        tools.extend(sentinel_app::work_lead::web_checks::definitions());
+    }
+    tools
+}
+
+/// Whether `name` is one of the GitHub readers or web checks.
+pub(crate) fn reads_links(name: &str) -> bool {
+    sentinel_app::work_lead::github::TOOL_NAMES.contains(&name)
+        || sentinel_app::work_lead::web_checks::TOOL_NAMES.contains(&name)
+}
+
+fn wants_link_tools(words: &str) -> bool {
+    !sentinel_app::work_lead::focus::links(words).is_empty()
+        || words.to_ascii_lowercase().contains("github")
+}
+
+/// Every tool, in a fixed order so their definitions stay cached.
+#[cfg(test)]
 pub(crate) fn definitions() -> Vec<WorkModelTool> {
+    definitions_for("https://github.com")
+}
+
+fn page_definitions() -> Vec<WorkModelTool> {
     vec![
         tool(
             "list_tabs",
@@ -204,9 +234,6 @@ pub(crate) fn definitions() -> Vec<WorkModelTool> {
             }),
         ),
     ]
-    .into_iter()
-    .chain(sentinel_app::work_lead::github::definitions())
-    .collect()
 }
 
 fn string(value: &Value, key: &str) -> Option<String> {
@@ -252,6 +279,7 @@ pub(crate) fn known(name: &str) -> &'static str {
     ]
     .into_iter()
     .chain(sentinel_app::work_lead::github::TOOL_NAMES)
+    .chain(sentinel_app::work_lead::web_checks::TOOL_NAMES)
     .find(|known| *known == name)
     .unwrap_or("unknown")
 }
@@ -351,11 +379,12 @@ pub(crate) fn parse(name: &str, arguments: &Value) -> Option<Call> {
         name => {
             let tool = sentinel_app::work_lead::github::TOOL_NAMES
                 .into_iter()
+                .chain(sentinel_app::work_lead::web_checks::TOOL_NAMES)
                 .find(|tool| *tool == name)?;
             if !arguments.is_object() || arguments.to_string().len() > 4096 {
                 return None;
             }
-            Call::Github {
+            Call::Read {
                 tool,
                 arguments: arguments.clone(),
             }
@@ -392,6 +421,18 @@ mod tests {
             ("github_files", json!({"repo": "a/b"})),
             ("github_find", json!({"repo": "a/b", "name": "auth"})),
             ("github_read", json!({"repo": "a/b", "path": "src/lib.rs"})),
+            (
+                "github_pull",
+                json!({"repo": "https://github.com/a/b/pull/1"}),
+            ),
+            ("check_dependencies", json!({"repo": "a/b"})),
+            ("check_link", json!({"url": "https://example.com"})),
+            ("read_product", json!({"url": "https://shop.example/p"})),
+            (
+                "video_transcript",
+                json!({"url": "https://youtu.be/dQw4w9WgXcQ"}),
+            ),
+            ("answer_sources", json!({"question": "why"})),
         ];
         let names: Vec<String> = definitions().into_iter().map(|tool| tool.name).collect();
         assert_eq!(names.len(), calls.len());

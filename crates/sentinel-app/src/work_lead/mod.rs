@@ -5,6 +5,8 @@
 //! Rust admits every tool call.
 pub(crate) mod blocks;
 mod call;
+mod deps;
+pub mod focus;
 mod folders;
 mod found;
 pub mod github;
@@ -23,6 +25,7 @@ mod schema;
 pub mod skills;
 pub mod tools;
 mod value_sources;
+pub mod web_checks;
 
 use std::future::Future;
 use std::time::Duration;

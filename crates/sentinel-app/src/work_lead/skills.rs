@@ -65,6 +65,12 @@ const BUILTIN: &[&str] = &[
     include_str!("../../skills/learning-path/SKILL.md"),
     include_str!("../../skills/explain-code/SKILL.md"),
     include_str!("../../skills/explain-a-github-repo/SKILL.md"),
+    include_str!("../../skills/review-a-pull-request/SKILL.md"),
+    include_str!("../../skills/check-dependencies/SKILL.md"),
+    include_str!("../../skills/summarize-a-video/SKILL.md"),
+    include_str!("../../skills/check-a-link/SKILL.md"),
+    include_str!("../../skills/compare-products/SKILL.md"),
+    include_str!("../../skills/quick-answer/SKILL.md"),
     include_str!("../../skills/map-a-project/SKILL.md"),
     include_str!("../../skills/review-a-change/SKILL.md"),
     include_str!("../../skills/ui-teardown/SKILL.md"),
@@ -106,23 +112,6 @@ pub fn for_request(skills: Vec<Skill>, request: &str, started: Option<&str>) -> 
                 || (own && (day || !ACROSS_APPS.contains(&name)))
         })
         .collect()
-}
-
-/// The skill a request gets loaded before the first turn, when the request
-/// itself settles which one: a linked public GitHub repository. Small local
-/// models rarely load a skill on their own.
-pub fn preloaded(request: &str) -> Option<(&'static str, String)> {
-    let repo = request.split_whitespace().find_map(|word| {
-        let word =
-            word.trim_matches(|c: char| matches!(c, '(' | ')' | ',' | '.' | ';' | '!' | '?'));
-        (word.contains("github.com/") || word.contains("githubusercontent.com/"))
-            .then(|| super::github::name(word))
-            .flatten()
-    })?;
-    Some((
-        "explain-a-github-repo",
-        format!("{}/{}", repo.owner, repo.name),
-    ))
 }
 
 /// Skills that gather the person's day across their apps: a request about
@@ -390,21 +379,6 @@ mod tests {
         assert!(!names("Compare Vercel and Hetzner", None)
             .iter()
             .any(|name| name == "inbox-triage"));
-    }
-
-    #[test]
-    fn a_linked_repository_preloads_its_skill() {
-        assert_eq!(
-            preloaded("explain how auth works in https://github.com/a/b."),
-            Some(("explain-a-github-repo", "a/b".into()))
-        );
-        assert_eq!(
-            preloaded("(github.com/a/b/blob/main/x.rs)"),
-            Some(("explain-a-github-repo", "a/b".into()))
-        );
-        assert_eq!(preloaded("check my github notifications"), None);
-        assert_eq!(preloaded("https://github.com/settings/tokens"), None);
-        assert_eq!(preloaded("compare a/b and c/d"), None);
     }
 
     #[test]

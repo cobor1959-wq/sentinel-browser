@@ -1,6 +1,7 @@
 import { surface as browser } from "$domain/surface";
 import { setPanelExtent } from "./sidebar-mode.svelte";
 import { events } from "$shared/ipc/native-events";
+import { requestAsk } from "./assist-ask.svelte";
 export type ToolKind = "notes" | "tasks" | "ai" | "time" | "history" | "downloads" | "bookmarks";
 let tool = $state<ToolKind | null>(null);
 /** The assistant's conversation breathes wider than a list. */
@@ -39,6 +40,11 @@ async function initialize(owner: number) {
       // A tool's own shortcut closes it again.
       if (tool === kind && browser.currentPage() === null) close();
       else open(kind as ToolKind);
+    }
+    // A question from the launcher's answer bar opens the AI sidebar on it.
+    if (payload.startsWith("assist.ask=")) {
+      requestAsk(payload.slice("assist.ask=".length));
+      if (tool !== "ai" || browser.currentPage() !== null) open("ai");
     }
     if (payload === "browser.return" && queued) {
       const next = queued;

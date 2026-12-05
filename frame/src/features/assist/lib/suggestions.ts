@@ -27,6 +27,7 @@ const LABELS: Record<PageAssistSuggestionV1, () => string> = {
   redesign: m.assist_suggest_redesign,
   darker: m.assist_suggest_darker,
   readable: m.assist_suggest_readable,
+  answer: m.assist_suggest_answer,
 };
 
 const GLYPHS: Record<PageAssistSuggestionV1, IconSvgElement> = {
@@ -41,6 +42,7 @@ const GLYPHS: Record<PageAssistSuggestionV1, IconSvgElement> = {
   redesign: PaintBrush02Icon,
   darker: Moon02Icon,
   readable: TextFontIcon,
+  answer: SearchVisualIcon,
 };
 
 export const suggestionLabel = (suggestion: PageAssistSuggestionV1) => LABELS[suggestion]();
