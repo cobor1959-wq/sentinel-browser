@@ -2100,8 +2100,9 @@ mod tests {
     }
 }
 
-/// Page text kept when a request had to be cut to fit a small context.
-const SHRUNK_PAGE_CHARS: usize = 6_000;
+/// Page text kept when a request had to be cut to fit a small context: the
+/// instructions and page tools already take about 3,000 of a 4k context.
+const SHRUNK_PAGE_CHARS: usize = 2_000;
 
 /// Cuts each long text in the person's messages to [`SHRUNK_PAGE_CHARS`],
 /// keeping a fenced block's closing line so the data stays fenced. Whether
