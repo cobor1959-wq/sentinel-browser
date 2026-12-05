@@ -735,7 +735,7 @@ const QUESTION_START =
 
 /** A line that asks something: it ends in a question mark, or opens like a
  *  question and runs to three words or more. */
-export function isQuestion(text: string): boolean {
+function isQuestion(text: string): boolean {
   const line = text.trim();
   if (!line || looksLikeAddress(line)) return false;
   if (line.endsWith("?")) return true;
@@ -743,7 +743,7 @@ export function isQuestion(text: string): boolean {
 }
 
 /** A line that is an address, which opens rather than asks. */
-export function looksLikeAddress(text: string): boolean {
+function looksLikeAddress(text: string): boolean {
   const line = text.trim();
   if (/^[a-z][a-z0-9+.-]*:\/\//iu.test(line)) return true;
   return !/\s/u.test(line) && /^[^\s/]+\.[a-z]{2,}(?:[/:?#].*)?$/iu.test(line);
