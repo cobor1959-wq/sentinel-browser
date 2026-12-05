@@ -12,6 +12,7 @@
   import * as m from "$shared/i18n/messages";
   import {
     LOCAL_PRESETS,
+    OAUTH_CLIENT_ID,
     PRESETS,
     draftOf,
     emptyForm,
@@ -60,6 +61,7 @@
     url: m.connections_fault_url,
     env: m.connections_fault_env,
     token: m.connections_fault_token,
+    clientId: m.connections_fault_client_id,
   };
 
   $effect(() => {
@@ -212,6 +214,19 @@
           ? m.connections_auth_bearer_hint()
           : m.connections_auth_none_hint()}
     </p>
+    {#if form.auth === "oauth"}
+      <Field
+        label={m.connections_client_id()}
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={editing?.secrets.includes(OAUTH_CLIENT_ID)
+          ? m.connections_token_held()
+          : m.connections_client_id_placeholder()}
+        bind:value={form.clientId}
+        hint={shown === "clientId" ? undefined : m.connections_client_id_hint()}
+        error={shown === "clientId" ? FAULTS.clientId() : undefined}
+      />
+    {/if}
     {#if form.auth === "bearer"}
       <Field
         label={m.connections_token()}

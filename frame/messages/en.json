@@ -4038,7 +4038,7 @@
   "connections_guide_step_check": "Press Check connection. Sentinel reaches or starts the server and lists its tools. A server that signs in with the browser opens a sign-in tab first.",
   "connections_guide_step_save": "Press Save. The server is on straight away and Work can use its tools. Use the switch on its row to turn it off or on, and the … button to edit or remove it.",
   "connections_guide_files": "Files runs on this Mac in its own VM and sees only ~/SentinelWorkspace. Before adding it the first time, build it once in Terminal from your Sentinel folder:",
-  "connections_guide_signin": "Browser sign-in works only with servers that let apps register themselves, like Linear, Notion, Sentry, Stripe and Todoist. If sign-in fails, choose Token and paste a key from the service instead.",
+  "connections_guide_signin": "Browser sign-in works by itself with servers that let apps register themselves, like Linear, Notion, Sentry, Stripe and Todoist. For others, like Google or Slack, register an OAuth app with the service and paste its Client ID, or choose Token and paste a key from the service.",
   "connections_kind_http_hint": "An online server, or one an app on this Mac serves at a local address, like Figma’s desktop app.",
   "connections_local_setup_hint": "First time? Build its VM once in Terminal from your Sentinel folder: scripts/mcp/setup-vms.sh",
   "connections_auth_oauth_hint": "A sign-in tab opens when you press Check connection.",
@@ -4051,5 +4051,9 @@
   "ai_local_only_title": "Local only",
   "ai_local_only_on": "On. Work, the sidebar and dictation only use a model server on this Mac or your local network. Cloud providers are hidden and never called, and your keys stay saved.",
   "ai_local_only_off": "Off. Cloud providers you add a key for can be used too.",
-  "ai_keys_note_local": "Turn off Local only to add cloud providers like Anthropic, OpenAI or Gemini."
+  "ai_keys_note_local": "Turn off Local only to add cloud providers like Anthropic, OpenAI or Gemini.",
+  "connections_client_id": "Client ID (optional)",
+  "connections_client_id_placeholder": "Leave empty to let Sentinel register itself",
+  "connections_client_id_hint": "Only for services that don’t let apps register themselves, like Google or Slack. Create an OAuth app in the service’s developer settings with the redirect address http://127.0.0.1 (any port), then paste its client ID here. Client secrets aren’t supported yet.",
+  "connections_fault_client_id": "Paste the client ID without spaces."
 }

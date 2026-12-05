@@ -96,6 +96,10 @@ mod live {
                         auth: WorkServerAuthV1::Bearer,
                         ..
                     } => accounts.push("bearer".into()),
+                    WorkServerTransportV1::Http {
+                        auth: WorkServerAuthV1::OAuth,
+                        ..
+                    } => accounts.push(OAUTH_CLIENT_ID.into()),
                     _ => {}
                 }
                 let secrets = accounts
@@ -134,7 +138,7 @@ mod live {
             WorkServerTransportV1::Http {
                 auth: WorkServerAuthV1::OAuth,
                 ..
-            } => accounts.push("oauth".into()),
+            } => accounts.extend(["oauth".into(), OAUTH_CLIENT_ID.into()]),
             _ => {}
         }
         accounts
@@ -306,7 +310,8 @@ pub(crate) async fn work_preview_connection(
                     auth: sentinel_ipc::work::WorkServerAuthV1::OAuth,
                 } = &draft.server.transport
                 {
-                    match sign_in_flow(&app, &owner, &id, url, tokens.clone()).await {
+                    let client_id = secrets.get(OAUTH_CLIENT_ID).map(String::as_str);
+                    match sign_in_flow(&app, &owner, &id, url, client_id, tokens.clone()).await {
                         Ok(()) => {
                             (check, tools) =
                                 mcp::check_endpoint(&owner, &draft.server, endpoint()).await
@@ -642,12 +647,18 @@ impl Drop for SignInLease {
     }
 }
 
+/// The Keychain account for an OAuth client ID the person registered with a
+/// service that doesn't register apps itself.
+#[cfg(feature = "work-product")]
+const OAUTH_CLIENT_ID: &str = "oauth.client_id";
+
 #[cfg(feature = "work-product")]
 async fn sign_in_flow(
     app: &tauri::AppHandle,
     owner: &str,
     id: &str,
     url: &str,
+    client_id: Option<&str>,
     tokens: std::sync::Arc<dyn sentinel_app::work_connections::client::oauth::TokenStore>,
 ) -> Result<(), sentinel_app::work_connections::client::McpError> {
     static NEXT_SIGN_IN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -682,6 +693,7 @@ async fn sign_in_flow(
         (request_id.to_owned(), owner.to_owned(), id.to_owned());
     let signed = sentinel_app::work_connections::client::oauth::sign_in_cancellable(
         url,
+        client_id,
         tokens,
         move |page| {
             if sentinel_core::navigation::is_allowed_str(&page) {
@@ -752,7 +764,14 @@ pub(crate) async fn work_sign_in_connection(
                 &server.id,
                 sentinel_app::work_connections::client::keychain::oauth_store(&owner, &server.id),
             );
-            let signed = sign_in_flow(&app, &owner, &id, url, tokens).await;
+            // A missing item reads as an error: Sentinel then registers itself.
+            let client_id = sentinel_app::work_connections::client::keychain::read(
+                &owner,
+                &server.id,
+                OAUTH_CLIENT_ID,
+            )
+            .ok();
+            let signed = sign_in_flow(&app, &owner, &id, url, client_id.as_deref(), tokens).await;
             use sentinel_app::work_connections::client::McpError;
             let check = match signed {
                 Ok(()) => sentinel_app::work_connections::mcp::check(&owner, &server).await,
