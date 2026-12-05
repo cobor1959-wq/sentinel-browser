@@ -4960,6 +4960,7 @@ dependencies = [
  "grep-matcher",
  "grep-regex",
  "grep-searcher",
+ "idna",
  "ignore",
  "jiff",
  "libc",

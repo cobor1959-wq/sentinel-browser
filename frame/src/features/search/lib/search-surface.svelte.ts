@@ -2,7 +2,7 @@ import { preferences } from "$domain/preferences";
 import { shortcutPrefix, emptyShortcutBackspace } from "$shared/lib/search-shortcuts";
 import { tick, untrack } from "svelte";
 import type { IconSvgElement } from "@hugeicons/svelte";
-import { CheckListIcon } from "@hugeicons/core-free-icons";
+import { BubbleChatIcon, CheckListIcon } from "@hugeicons/core-free-icons";
 import * as m from "$shared/i18n/messages";
 import type { PanelState, SearchResult, ToolKind } from "$shared/ipc/bindings";
 import { commands } from "$shared/ipc/bindings";
@@ -54,6 +54,9 @@ export function createSearchSurface(options: {
   /** Saves the typed line as a task; resolves to the title saved, or null. */
   onCapture?: (text: string) => Promise<string | null>;
   captureKeys?: string[];
+  /** Hands the typed line to the AI sidebar as a question to answer. */
+  onAsk?: (text: string) => void;
+  askKeys?: string[];
   /** The presentation offers only sites: no destinations and no capture. */
   sitesOnly?: () => boolean;
 }) {
@@ -88,6 +91,10 @@ export function createSearchSurface(options: {
   let notice = $state<SurfaceNotice | null>(null);
   let noticeTimer: ReturnType<typeof setTimeout> | undefined;
   const CAPTURE_ID = "capture:task";
+  const ASK_ID = "ask:ai";
+  // The page's own address, when the launcher opened to edit it. It is not
+  // something typed, so it is never offered as a task or a question.
+  let seededQuery = "";
   const CALCULATION_ID = "calculation";
   /** The launcher's current presentation; null while it is put away. */
   let context: PanelState | null = null;
@@ -130,7 +137,34 @@ export function createSearchSurface(options: {
   // and New Tab, which offers places rather than answers, never asks.
   const calculation = $derived(anchored ? null : calculate(query));
 
+  // A typed line can go to the AI sidebar as a question. A line that reads
+  // as one leads the list, so Enter answers it; anything else offers it
+  // beside adding a task.
+  const askable = $derived(
+    !anchored &&
+      !options.sitesOnly?.() &&
+      !!options.onAsk &&
+      !!query.trim() &&
+      query !== seededQuery &&
+      !looksLikeAddress(query),
+  );
+  const askRow = $derived<SurfaceRow | null>(
+    askable
+      ? {
+          id: ASK_ID,
+          title: m.launcher_ask({ text: query.trim() }),
+          section: "commands" as const,
+          result: null,
+          tool: null,
+          icon: BubbleChatIcon,
+          keys: options.askKeys,
+        }
+      : null,
+  );
+  const askFirst = $derived(!!askRow && isQuestion(query));
+
   const rows = $derived<SurfaceRow[]>([
+    ...(askRow && askFirst ? [askRow] : []),
     // A sum typed into the field is a question; its answer is what Enter
     // should act on, ahead of searching the sum itself.
     ...(calculation
@@ -175,6 +209,7 @@ export function createSearchSurface(options: {
       icon: destination.icon,
       keys: destination.keys,
     })),
+    ...(askRow && !askFirst ? [askRow] : []),
     // Anything typed can become a task, last so it never displaces the page or
     // search the line most often means.
     ...(query.trim() && !anchored && !options.sitesOnly?.() && options.onCapture
@@ -238,8 +273,19 @@ export function createSearchSurface(options: {
     return row?.result?.action.type === "OpenUrl" ? row.result.action.url : null;
   }
 
+  function ask() {
+    const text = query.trim();
+    if (running || !text || !options.onAsk || !askable) return;
+    fulfilled = true;
+    options.onAsk(text);
+  }
+
   async function run(row: SurfaceRow, background = false) {
     if (running) return;
+    if (row.id === ASK_ID) {
+      ask();
+      return;
+    }
     if (row.id === CAPTURE_ID) {
       await capture();
       return;
@@ -290,7 +336,7 @@ export function createSearchSurface(options: {
    *  for the answer rather than doing nothing. */
   /** A destination, a capture or an answer does not depend on native. */
   const local = (row: SurfaceRow) =>
-    !!row.tool || row.id === CAPTURE_ID || row.id === CALCULATION_ID;
+    !!row.tool || row.id === CAPTURE_ID || row.id === ASK_ID || row.id === CALCULATION_ID;
 
   function activate(row: SurfaceRow, background = false) {
     background = foregroundOnly(background);
@@ -321,9 +367,6 @@ export function createSearchSurface(options: {
     });
   }
 
-  // The page's own address, when the launcher opened to edit it. It is not
-  // something typed, so it is never offered as a task.
-  let seededQuery = "";
   function seed(value: string) {
     changed(value);
     seededQuery = value;
@@ -589,6 +632,7 @@ export function createSearchSurface(options: {
     changed,
     submit,
     capture,
+    ask,
     copy,
     activate,
     move,
@@ -658,6 +702,9 @@ export function createSearchSurface(options: {
     get selectedRow() {
       return rows.find((row) => row.id === selectedId) ?? null;
     },
+    get askable() {
+      return askable;
+    },
     get capturable() {
       return (
         !anchored &&
@@ -681,4 +728,23 @@ export function createSearchSurface(options: {
       return !rows.length && !pending && !!query.trim() && !failed && error === "none";
     },
   };
+}
+
+const QUESTION_START =
+  /^(who|what|whats|what's|when|where|why|how|which|whose|is|are|was|were|can|could|does|do|did|should|would|will|explain|compare|tell me|define)\b/iu;
+
+/** A line that asks something: it ends in a question mark, or opens like a
+ *  question and runs to three words or more. */
+export function isQuestion(text: string): boolean {
+  const line = text.trim();
+  if (!line || looksLikeAddress(line)) return false;
+  if (line.endsWith("?")) return true;
+  return QUESTION_START.test(line) && line.split(/\s+/u).length >= 3;
+}
+
+/** A line that is an address, which opens rather than asks. */
+export function looksLikeAddress(text: string): boolean {
+  const line = text.trim();
+  if (/^[a-z][a-z0-9+.-]*:\/\//iu.test(line)) return true;
+  return !/\s/u.test(line) && /^[^\s/]+\.[a-z]{2,}(?:[/:?#].*)?$/iu.test(line);
 }

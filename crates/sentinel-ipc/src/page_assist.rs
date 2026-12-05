@@ -40,6 +40,9 @@ pub enum PageAssistSuggestionV1 {
     Darker,
     /// Larger, easier-to-read text on this site.
     Readable,
+    /// A question from the answer bar: searched privately, answered with
+    /// sources, whatever page is in front.
+    Answer,
 }
 
 /// Whether the page in front can be read now. Anything but `ready` means the

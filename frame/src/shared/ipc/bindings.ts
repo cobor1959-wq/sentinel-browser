@@ -2523,7 +2523,12 @@ export type PageAssistSuggestionV1 = "summarize" | "key_points" | "key_numbers" 
 /**  A darker version of this site. */
 "darker" |
 /**  Larger, easier-to-read text on this site. */
-"readable";
+"readable" |
+/**
+ *  A question from the answer bar: searched privately, answered with
+ *  sources, whatever page is in front.
+ */
+"answer";
 
 /**
  *  Closed page capability names rendered by browser-owned chrome. Native
@@ -2674,7 +2679,12 @@ export type PanelIntent =
  *  Hands a destination to the browser, which already hosts its views, and
  *  puts the launcher away.
  */
-{ type: "open"; tool: ToolKind };
+{ type: "open"; tool: ToolKind } |
+/**
+ *  Hands a question typed into the launcher to the AI sidebar, which
+ *  searches privately and answers with sources.
+ */
+{ type: "ask"; text: string };
 
 /**
  *  What the launcher is showing, reported by its content. Native sizes the

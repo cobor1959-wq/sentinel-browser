@@ -75,6 +75,7 @@ pub fn request_text(suggestion: Suggestion) -> &'static str {
         Suggestion::Readable => {
             "Make this site easier to read: larger text, comfortable line length and spacing."
         }
+        Suggestion::Answer => "Answer my question from the web, with sources.",
     }
 }
 

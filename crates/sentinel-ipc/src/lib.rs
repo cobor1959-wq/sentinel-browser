@@ -705,6 +705,11 @@ pub enum PanelIntent {
     Open {
         tool: ToolKind,
     },
+    /// Hands a question typed into the launcher to the AI sidebar, which
+    /// searches privately and answers with sources.
+    Ask {
+        text: String,
+    },
 }
 
 /// A rectangle in the launcher's own coordinates: CSS pixels from the top-left

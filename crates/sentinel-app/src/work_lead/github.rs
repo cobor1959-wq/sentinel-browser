@@ -32,6 +32,17 @@ use crate::work_commands::runner::worker_slots::{self, Slots};
 const USER_AGENT: &str = "Sentinel-Agent-Browser/0.1";
 const API: &str = "api.github.com";
 const RAW: &str = "raw.githubusercontent.com";
+/// OSV.dev, the free, keyless open-source vulnerability database the
+/// dependency check asks; it receives package names and versions only.
+const OSV: &str = "api.osv.dev";
+/// A lock file may be large (package-lock.json in a monorepo).
+const LOCK_LIMIT: usize = 8 * 1024 * 1024;
+/// Patch text one pull request read returns at most; the rest is read with
+/// from_file.
+const MAX_PULL_REPLY: usize = 26 * 1024;
+const MAX_PULL_FILES: usize = 300;
+/// Advisories read in full per check; the rest are named by id.
+const MAX_ADVISORIES: usize = 30;
 const JSON_LIMIT: usize = 1024 * 1024;
 const TREE_LIMIT: usize = 6 * 1024 * 1024;
 const FILE_LIMIT: usize = 768 * 1024;
@@ -44,7 +55,14 @@ const MAX_FILE_REPLY: usize = 24 * 1024;
 const MAX_LISTED: usize = 200;
 const MAX_FOUND: usize = 60;
 
-pub const TOOL_NAMES: [&str; 4] = ["github_repo", "github_files", "github_find", "github_read"];
+pub const TOOL_NAMES: [&str; 6] = [
+    "github_repo",
+    "github_files",
+    "github_find",
+    "github_read",
+    "github_pull",
+    "check_dependencies",
+];
 
 pub(crate) struct GithubTools;
 
@@ -161,6 +179,16 @@ pub fn definitions() -> Vec<WorkModelTool> {
             "Reads a file of a public GitHub repository as numbered lines, 200 at a time. A github.com/owner/name/blob/... link works as repo alone. Read the next lines with from_line. Quote the code you explain exactly, with its path and line numbers.",
             json!({"type": "object", "properties": {"repo": repo, "path": {"type": "string", "description": "File path inside the repository, such as src/main.rs."}, "ref": reference, "from_line": {"type": "integer", "minimum": 1}, "lines": {"type": "integer", "minimum": 1, "maximum": MAX_LINES}}, "required": ["repo"], "additionalProperties": false}),
         ),
+        tool(
+            "github_pull",
+            "Reads a public GitHub pull request: its title, description, author, branches, and the diff of every changed file. Give the pull request's link (github.com/owner/name/pull/123). A large pull request comes in parts: read the next part with from_file.",
+            json!({"type": "object", "properties": {"repo": {"type": "string", "description": "The pull request's github.com link, or owner/name with number."}, "number": {"type": "integer", "minimum": 1}, "from_file": {"type": "integer", "minimum": 1}}, "required": ["repo"], "additionalProperties": false}),
+        ),
+        tool(
+            "check_dependencies",
+            "Checks a public GitHub repository's locked dependencies (Cargo.lock, package-lock.json, pnpm-lock.yaml, yarn.lock, poetry.lock, uv.lock, requirements.txt, go.sum, Gemfile.lock, composer.lock) against the OSV.dev vulnerability database, and lists each known vulnerability with the version that fixes it. Only package names and versions are sent to OSV.dev.",
+            json!({"type": "object", "properties": {"repo": repo, "path": {"type": "string", "description": "Folder holding the lock file, when it is not at the top level."}, "ref": reference}, "required": ["repo"], "additionalProperties": false}),
+        ),
     ]
 }
 
@@ -177,6 +205,13 @@ enum Kind {
         path: String,
         from: usize,
         lines: usize,
+    },
+    Pull {
+        number: u64,
+        from_file: usize,
+    },
+    Deps {
+        path: String,
     },
 }
 
@@ -311,6 +346,21 @@ pub(crate) fn name(text: &str) -> Option<Named> {
     })
 }
 
+/// A pull request named by its github.com address
+/// (`github.com/owner/name/pull/123`, any tab of it).
+pub(crate) fn pull(text: &str) -> Option<(String, u64)> {
+    let text = text
+        .split_whitespace()
+        .find(|word| word.contains("github.com/") && word.contains("/pull/"))?
+        .trim_matches(|c: char| matches!(c, '(' | ')' | ',' | ';' | '!' | '?' | '<' | '>'));
+    let named = name(text)?;
+    let marker = format!("{}/{}/pull/", named.owner, named.name);
+    let rest = text.split(&marker).nth(1)?;
+    let number: String = rest.chars().take_while(char::is_ascii_digit).collect();
+    let number = number.parse::<u64>().ok().filter(|n| *n > 0)?;
+    Some((format!("{}/{}", named.owner, named.name), number))
+}
+
 impl Request {
     pub(crate) fn parse(tool: &str, args: &Value) -> Result<Self, String> {
         if sentinel_agentic::contains_recognized_secret(&args.to_string()) {
@@ -360,6 +410,21 @@ impl Request {
                     name: word.to_lowercase(),
                 }
             }
+            "github_pull" => {
+                let linked = text("repo").and_then(pull).map(|(_, number)| number);
+                Kind::Pull {
+                    number: number("number")
+                        .filter(|n| *n >= 1)
+                        .or(linked)
+                        .ok_or("Give the pull request's link, or its number")?,
+                    from_file: number("from_file")
+                        .filter(|n| *n >= 1)
+                        .map_or(1, |n| n.min(MAX_PULL_FILES as u64) as usize),
+                }
+            }
+            "check_dependencies" => Kind::Deps {
+                path: path.unwrap_or_default(),
+            },
             "github_read" => Kind::Read {
                 path: path.ok_or("Give the file's path, such as src/main.rs")?,
                 from: number("from_line")
@@ -431,6 +496,8 @@ impl Request {
             Kind::Files { .. } => "list",
             Kind::Find { .. } => "find",
             Kind::Read { .. } => "read",
+            Kind::Pull { .. } => "pull request",
+            Kind::Deps { .. } => "dependencies",
         }
     }
     fn target(&self) -> String {
@@ -439,6 +506,9 @@ impl Request {
             Kind::Files { path } if path.is_empty() => self.repo(),
             Kind::Files { path } | Kind::Read { path, .. } => format!("{}:{path}", self.repo()),
             Kind::Find { name } => format!("{} \u{2192} {name}", self.repo()),
+            Kind::Pull { number, .. } => format!("{}#{number}", self.repo()),
+            Kind::Deps { path } if path.is_empty() => self.repo(),
+            Kind::Deps { path } => format!("{}:{path}", self.repo()),
         }
     }
     fn web_url(&self) -> String {
@@ -454,6 +524,9 @@ impl Request {
                 self.repo(),
                 encode_path(path)
             ),
+            Kind::Pull { number, .. } => {
+                format!("https://github.com/{}/pull/{number}", self.repo())
+            }
             _ => format!("https://github.com/{}", self.repo()),
         }
     }
@@ -594,6 +667,146 @@ impl Request {
                     url: self.web_url(),
                     text,
                 })
+            }
+            Kind::Pull { number, from_file } => {
+                let meta = net
+                    .json(&format!("/repos/{repo}/pulls/{number}"), JSON_LIMIT)
+                    .await
+                    .map_err(|fault| {
+                        if fault.starts_with("Not found") {
+                            format!("Pull request #{number} was not found in {repo}, or the repository is private")
+                        } else {
+                            fault
+                        }
+                    })?;
+                if meta["base"]["repo"]["private"] != false {
+                    return Err(format!(
+                        "{repo} is not a public repository Sentinel can read"
+                    ));
+                }
+                let files = net
+                    .json(
+                        &format!("/repos/{repo}/pulls/{number}/files?per_page=100"),
+                        LOCK_LIMIT,
+                    )
+                    .await?;
+                Ok(pull_reply(
+                    &repo,
+                    *number,
+                    &meta,
+                    &files,
+                    *from_file,
+                    self.web_url(),
+                ))
+            }
+            Kind::Deps { path } => {
+                let meta = net.json(&format!("/repos/{repo}"), JSON_LIMIT).await?;
+                let meta = public(&meta, &repo)?;
+                let branch = self
+                    .reference
+                    .clone()
+                    .or_else(|| meta["default_branch"].as_str().map(str::to_owned))
+                    .unwrap_or_else(|| "HEAD".into());
+                let listing = net
+                    .json(
+                        &contents(&repo, path, &format!("?ref={}", encode_path(&branch))),
+                        JSON_LIMIT,
+                    )
+                    .await?;
+                let present: Vec<String> = entries(&listing)
+                    .into_iter()
+                    .filter(|entry| !entry.folder)
+                    .map(|entry| entry.name)
+                    .collect();
+                let files: Vec<&str> = super::deps::LOCK_FILES
+                    .into_iter()
+                    .filter(|file| present.iter().any(|name| name == file))
+                    .take(4)
+                    .collect();
+                let folder = if path.is_empty() {
+                    "the top level".to_owned()
+                } else {
+                    path.clone()
+                };
+                if files.is_empty() {
+                    return Err(format!(
+                        "No lock file at {folder} of {repo} (looked for {}). If the project keeps it in a subfolder, call check_dependencies with that path.",
+                        super::deps::LOCK_FILES.join(", ")
+                    ));
+                }
+                let mut packages = Vec::new();
+                let mut read = Vec::new();
+                for file in &files {
+                    let full = if path.is_empty() {
+                        (*file).to_owned()
+                    } else {
+                        format!("{path}/{file}")
+                    };
+                    let bytes = net
+                        .raw(
+                            &format!("/{repo}/{}/{}", encode_path(&branch), encode_path(&full)),
+                            LOCK_LIMIT,
+                        )
+                        .await?;
+                    let text = String::from_utf8_lossy(&bytes);
+                    let found = super::deps::parse(file, &text);
+                    read.push(format!("{file} ({} packages)", found.len()));
+                    packages.extend(found);
+                }
+                packages.sort();
+                packages.dedup();
+                packages.truncate(super::deps::MAX_PACKAGES);
+                let mut hits: Vec<(usize, Vec<String>)> = Vec::new();
+                for (chunk_index, chunk) in packages.chunks(1000).enumerate() {
+                    let queries: Vec<Value> = chunk
+                        .iter()
+                        .map(|package| json!({"package": {"name": package.name, "ecosystem": package.ecosystem}, "version": package.version}))
+                        .collect();
+                    let answer = net
+                        .osv("/v1/querybatch", Some(json!({ "queries": queries })))
+                        .await?;
+                    for (index, result) in answer["results"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .enumerate()
+                    {
+                        let ids: Vec<String> = result["vulns"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .filter_map(|vuln| vuln["id"].as_str().map(str::to_owned))
+                            .collect();
+                        if !ids.is_empty() {
+                            hits.push((chunk_index * 1000 + index, ids));
+                        }
+                    }
+                }
+                let mut unique: Vec<String> =
+                    hits.iter().flat_map(|(_, ids)| ids.clone()).collect();
+                unique.sort();
+                unique.dedup();
+                let mut advisories = std::collections::BTreeMap::new();
+                for id in unique.iter().take(MAX_ADVISORIES) {
+                    if !id
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
+                    {
+                        continue;
+                    }
+                    if let Ok(record) = net.osv(&format!("/v1/vulns/{id}"), None).await {
+                        advisories.insert(id.clone(), super::deps::advisory(&record));
+                    }
+                }
+                Ok(deps_reply(
+                    &repo,
+                    &folder,
+                    &read,
+                    &packages,
+                    &hits,
+                    &advisories,
+                    self.web_url(),
+                ))
             }
             Kind::Read { path, from, lines } => {
                 let reference = self.reference.as_deref().unwrap_or("HEAD");
@@ -794,6 +1007,203 @@ fn read_reply(repo: &str, path: &str, text: &str, from: usize, lines: usize, url
     }
 }
 
+fn pull_reply(
+    repo: &str,
+    number: u64,
+    meta: &Value,
+    files: &Value,
+    from_file: usize,
+    url: String,
+) -> Reply {
+    let field = |value: &Value| {
+        value
+            .as_str()
+            .map(|text| text.replace('\r', ""))
+            .unwrap_or_default()
+    };
+    let title = field(&meta["title"]).replace('\n', " ");
+    let mut text = format!("Pull request {repo}#{number} · {url}\nTitle: {title}\n");
+    let state = if meta["merged_at"].is_string() {
+        "merged"
+    } else {
+        meta["state"].as_str().unwrap_or("unknown")
+    };
+    text.push_str(&format!(
+        "Author: {} · State: {state}{} · {} ← {}\nChanged: {} files, +{} −{}\n",
+        field(&meta["user"]["login"]),
+        if meta["draft"] == true {
+            " (draft)"
+        } else {
+            ""
+        },
+        field(&meta["base"]["ref"]),
+        field(&meta["head"]["label"]),
+        meta["changed_files"].as_u64().unwrap_or(0),
+        meta["additions"].as_u64().unwrap_or(0),
+        meta["deletions"].as_u64().unwrap_or(0),
+    ));
+    if from_file == 1 {
+        let body = field(&meta["body"]);
+        let (body, cut) = clip_chars(body.trim(), 3_000);
+        if body.is_empty() {
+            text.push_str("Description: none\n");
+        } else {
+            text.push_str("Description:\n");
+            text.push_str(&body);
+            text.push_str(if cut {
+                "\n… (description continues)\n"
+            } else {
+                "\n"
+            });
+        }
+    }
+    let list: Vec<&Value> = files.as_array().into_iter().flatten().collect();
+    let total = list.len();
+    let mut last = from_file.saturating_sub(1);
+    for (index, file) in list.iter().enumerate().skip(from_file.saturating_sub(1)) {
+        let name = field(&file["filename"]);
+        let mut block = format!(
+            "\n=== File {}/{total}: {name} ({}, +{} −{}) ===\n",
+            index + 1,
+            file["status"].as_str().unwrap_or("modified"),
+            file["additions"].as_u64().unwrap_or(0),
+            file["deletions"].as_u64().unwrap_or(0),
+        );
+        let patch = field(&file["patch"]);
+        if patch.is_empty() {
+            block.push_str(
+                "(no text diff: binary, renamed only, or too large for GitHub to show)\n",
+            );
+        } else if sentinel_agentic::contains_recognized_secret(&patch) {
+            block.push_str("(withheld: the diff holds what looks like a credential)\n");
+        } else {
+            let (patch, cut) = clip_chars(&patch, 12_000);
+            block.push_str(&patch);
+            block.push('\n');
+            if cut {
+                block.push_str("… (this file's diff continues; read the file with github_read)\n");
+            }
+        }
+        if text.len() + block.len() > MAX_PULL_REPLY && index + 1 > from_file {
+            break;
+        }
+        text.push_str(&block);
+        last = index + 1;
+    }
+    if last < total {
+        text.push_str(&format!(
+            "\n… {} more files: github_pull with from_file {} for the next part.\n",
+            total - last,
+            last + 1
+        ));
+    }
+    if total >= 100 {
+        text.push_str("GitHub lists at most 100 files here; this pull request may change more.\n");
+    }
+    Reply {
+        note: format!("Read pull request {repo}#{number}, files {from_file}-{last} of {total}"),
+        url,
+        text,
+    }
+}
+
+fn deps_reply(
+    repo: &str,
+    folder: &str,
+    read: &[String],
+    packages: &[super::deps::Package],
+    hits: &[(usize, Vec<String>)],
+    advisories: &std::collections::BTreeMap<String, super::deps::Advisory>,
+    url: String,
+) -> Reply {
+    let mut text = format!(
+        "Dependency check of {repo} ({folder}) against OSV.dev\nRead: {}\nPackages checked: {}\n",
+        read.join(", "),
+        packages.len()
+    );
+    if packages.len() >= super::deps::MAX_PACKAGES {
+        text.push_str(&format!(
+            "Only the first {} packages were checked.\n",
+            super::deps::MAX_PACKAGES
+        ));
+    }
+    if hits.is_empty() {
+        text.push_str("No known vulnerabilities in these exact versions.\n");
+    } else {
+        let vulnerable: usize = hits.len();
+        let total: usize = hits.iter().map(|(_, ids)| ids.len()).sum();
+        text.push_str(&format!(
+            "{vulnerable} packages have {total} known vulnerabilities:\n"
+        ));
+        let rank = |severity: Option<&str>| match severity.map(str::to_ascii_uppercase).as_deref() {
+            Some("CRITICAL") => 0,
+            Some("HIGH") => 1,
+            Some("MODERATE" | "MEDIUM") => 2,
+            Some("LOW") => 3,
+            _ => 4,
+        };
+        let mut rows: Vec<(usize, String)> = Vec::new();
+        for (index, ids) in hits {
+            let Some(package) = packages.get(*index) else {
+                continue;
+            };
+            for id in ids {
+                let line = match advisories.get(id) {
+                    Some(advisory) => {
+                        let aliases = if advisory.aliases.is_empty() {
+                            String::new()
+                        } else {
+                            format!(" ({})", advisory.aliases.join(", "))
+                        };
+                        let fix = super::deps::fix_for(advisory, package)
+                            .map(|version| format!(" Fixed in {version}."))
+                            .unwrap_or_else(|| " No fixed version listed.".into());
+                        rows.push((
+                            rank(advisory.severity.as_deref()),
+                            format!(
+                                "- {} {} ({}) · {id}{aliases} · {} · {}{fix} https://osv.dev/vulnerability/{id}\n",
+                                package.name,
+                                package.version,
+                                package.ecosystem,
+                                advisory.severity.as_deref().unwrap_or("severity not given"),
+                                advisory.summary,
+                            ),
+                        ));
+                        continue;
+                    }
+                    None => format!(
+                        "- {} {} ({}) · {id} · https://osv.dev/vulnerability/{id}\n",
+                        package.name, package.version, package.ecosystem
+                    ),
+                };
+                rows.push((5, line));
+            }
+        }
+        rows.sort_by_key(|(rank, _)| *rank);
+        let mut shown = 0;
+        for (_, line) in &rows {
+            if text.len() + line.len() > MAX_FILE_REPLY {
+                break;
+            }
+            text.push_str(line);
+            shown += 1;
+        }
+        if shown < rows.len() {
+            text.push_str(&format!("… {} more not shown.\n", rows.len() - shown));
+        }
+    }
+    text.push_str("Source: OSV.dev (osv.dev), matched on exact locked versions. A listed vulnerability may not be reachable from this project's code.");
+    Reply {
+        note: format!(
+            "Checked {} packages in {repo}: {} with known vulnerabilities",
+            packages.len(),
+            hits.len()
+        ),
+        url,
+        text,
+    }
+}
+
 /// File bytes as text: binary files, invalid text and text holding a
 /// recognizable credential are refused.
 fn text_of(bytes: &[u8]) -> Result<String, String> {
@@ -838,6 +1248,8 @@ trait Net: Send + Sync {
     fn json<'a>(&'a self, path: &'a str, limit: usize) -> NetFuture<'a, Value>;
     /// GET `https://raw.githubusercontent.com{path}` as bytes.
     fn raw<'a>(&'a self, path: &'a str, limit: usize) -> NetFuture<'a, Vec<u8>>;
+    /// `https://api.osv.dev{path}` as JSON: a POST of `body`, or a GET.
+    fn osv<'a>(&'a self, path: &'a str, body: Option<Value>) -> NetFuture<'a, Value>;
 }
 
 struct Live;
@@ -860,6 +1272,32 @@ impl Net for Live {
     fn raw<'a>(&'a self, path: &'a str, limit: usize) -> NetFuture<'a, Vec<u8>> {
         Box::pin(get(RAW, path, limit, false))
     }
+    fn osv<'a>(&'a self, path: &'a str, body: Option<Value>) -> NetFuture<'a, Value> {
+        Box::pin(async move {
+            let url = format!("https://{OSV}{path}");
+            let request = match body {
+                Some(body) => client()?
+                    .post(url)
+                    .header("Content-Type", "application/json")
+                    .body(body.to_string()),
+                None => client()?.get(url),
+            };
+            let response = request.send().await.map_err(|_| {
+                "OSV.dev could not be reached; check the connection and try again".to_owned()
+            })?;
+            if !response.status().is_success() {
+                return Err(format!("OSV.dev answered {}", response.status().as_u16()));
+            }
+            let bytes = response
+                .bytes()
+                .await
+                .map_err(|_| "OSV.dev's answer was cut off; try again".to_owned())?;
+            if bytes.len() > LOCK_LIMIT {
+                return Err(larger(LOCK_LIMIT));
+            }
+            serde_json::from_slice(&bytes).map_err(|_| "OSV.dev's answer could not be read".into())
+        })
+    }
 }
 
 struct Resolver;
@@ -867,7 +1305,7 @@ impl reqwest::dns::Resolve for Resolver {
     fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
         let host = name.as_str().to_owned();
         Box::pin(async move {
-            if host != API && host != RAW {
+            if host != API && host != RAW && host != OSV {
                 return Err(std::io::Error::new(
                     std::io::ErrorKind::PermissionDenied,
                     "unexpected GitHub reader host",
@@ -1118,6 +1556,36 @@ mod tests {
             let found = self.raw.get(path).cloned();
             Box::pin(async move { found.ok_or_else(|| format!("Not found: {path}")) })
         }
+        fn osv<'a>(&'a self, path: &'a str, body: Option<Value>) -> NetFuture<'a, Value> {
+            Box::pin(async move {
+                match (path, body) {
+                    ("/v1/querybatch", Some(body)) => {
+                        let results: Vec<Value> = body["queries"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|query| {
+                                if query["package"]["name"] == "lodash" {
+                                    json!({"vulns": [{"id": "GHSA-35jh-r3h4-6jhm"}]})
+                                } else {
+                                    json!({})
+                                }
+                            })
+                            .collect();
+                        Ok(json!({ "results": results }))
+                    }
+                    ("/v1/vulns/GHSA-35jh-r3h4-6jhm", None) => Ok(json!({
+                        "id": "GHSA-35jh-r3h4-6jhm",
+                        "aliases": ["CVE-2021-23337"],
+                        "summary": "Command Injection in lodash",
+                        "database_specific": {"severity": "HIGH"},
+                        "affected": [{"package": {"name": "lodash", "ecosystem": "npm"},
+                            "ranges": [{"type": "SEMVER", "events": [{"introduced": "0"}, {"fixed": "4.17.21"}]}]}]
+                    })),
+                    _ => Err(format!("Not found: {path}")),
+                }
+            })
+        }
     }
 
     fn fake() -> Fake {
@@ -1147,6 +1615,29 @@ mod tests {
             b"token ghp_abcdefghijklmnopqrstuvwxyz0123456789".to_vec(),
         );
         raw.insert("/a/b/HEAD/logo.png".into(), vec![0x89, b'P', 0, 0]);
+        json.insert(
+            "/repos/a/b/pulls/7".into(),
+            json!({"title": "Add login", "body": "Adds a login form.", "state": "open", "draft": false,
+                "user": {"login": "dev"}, "base": {"ref": "main", "repo": {"private": false}},
+                "head": {"label": "dev:login"}, "changed_files": 2, "additions": 12, "deletions": 1}),
+        );
+        json.insert(
+            "/repos/a/b/pulls/7/files?per_page=100".into(),
+            json!([
+                {"filename": "src/login.rs", "status": "added", "additions": 10, "deletions": 0, "patch": "@@ -0,0 +1,2 @@\n+fn login() {}\n+// todo"},
+                {"filename": "logo.png", "status": "modified", "additions": 0, "deletions": 0}
+            ]),
+        );
+        json.insert(
+            "/repos/a/b/contents?ref=main".into(),
+            json!([{"name": "src", "type": "dir"}, {"name": "README.md", "type": "file", "size": 20}, {"name": "package-lock.json", "type": "file", "size": 200}]),
+        );
+        raw.insert(
+            "/a/b/main/package-lock.json".into(),
+            json!({"lockfileVersion": 3, "packages": {"": {"name": "b"}, "node_modules/lodash": {"version": "4.17.20"}, "node_modules/left-pad": {"version": "1.3.0"}}})
+                .to_string()
+                .into_bytes(),
+        );
         Fake { json, raw }
     }
 
@@ -1156,6 +1647,48 @@ mod tests {
             .build()
             .unwrap()
             .block_on(request.run(&fake()))
+    }
+
+    #[test]
+    fn a_pull_request_reads_as_its_description_and_diffs() {
+        assert_eq!(
+            pull("please review https://github.com/a/b/pull/7/files#diff-1"),
+            Some(("a/b".into(), 7))
+        );
+        assert_eq!(pull("https://github.com/a/b/issues/7"), None);
+        let reply = run(
+            "github_pull",
+            json!({"repo": "https://github.com/a/b/pull/7"}),
+        )
+        .unwrap();
+        assert!(reply.text.contains("Title: Add login"), "{}", reply.text);
+        assert!(reply
+            .text
+            .contains("Author: dev · State: open · main ← dev:login"));
+        assert!(reply
+            .text
+            .contains("=== File 1/2: src/login.rs (added, +10 −0) ==="));
+        assert!(reply.text.contains("+fn login() {}"));
+        assert!(reply.text.contains("(no text diff"));
+        assert_eq!(reply.url, "https://github.com/a/b/pull/7");
+        assert!(Request::parse("github_pull", &json!({"repo": "a/b"})).is_err());
+    }
+
+    #[test]
+    fn dependencies_are_checked_against_osv() {
+        let reply = run("check_dependencies", json!({"repo": "a/b"})).unwrap();
+        assert!(
+            reply.text.contains("Read: package-lock.json (2 packages)"),
+            "{}",
+            reply.text
+        );
+        assert!(reply
+            .text
+            .contains("1 packages have 1 known vulnerabilities"));
+        assert!(reply.text.contains(
+            "- lodash 4.17.20 (npm) · GHSA-35jh-r3h4-6jhm (CVE-2021-23337) · HIGH · Command Injection in lodash Fixed in 4.17.21."
+        ));
+        assert!(!reply.text.contains("left-pad 1.3.0"));
     }
 
     #[test]
