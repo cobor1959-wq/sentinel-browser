@@ -128,7 +128,10 @@ test("Settings → Connections: tools on this Mac and servers, in both themes", 
   await screen.getByRole("button", { name: "Retry" }).click();
   await shoot("settings");
 
-  await screen.getByRole("button", { name: "Add…" }).click();
+  await expect.element(screen.getByText("How to add an MCP server")).toBeVisible();
+  await expect.element(screen.getByRole("switch", { name: "Use Analytics DB" })).not.toBeChecked();
+  await expect.element(screen.getByRole("switch", { name: "Use Linear" })).toBeChecked();
+  await screen.getByRole("button", { name: "Add server…" }).click();
   await screen.getByRole("button", { name: "Sentry" }).click();
   await shoot("settings-add");
 

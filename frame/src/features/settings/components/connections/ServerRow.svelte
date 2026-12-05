@@ -4,6 +4,7 @@
   import Button from "$shared/ui/Button";
   import Icon from "$shared/ui/Icon";
   import Menu from "$shared/ui/Menu";
+  import Switch from "$shared/ui/Switch";
   import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon";
   import * as m from "$shared/i18n/messages";
   import { serverAddress } from "../../lib/connections";
@@ -104,23 +105,24 @@
               ? m.connections_retry()
               : m.connections_reconnect()}</Button
           >{/if}
+        <Switch
+          label={m.connections_use({ name: server.name })}
+          labelHidden
+          checked={server.enabled}
+          disabled={!!session.busy}
+          onchange={(on) => void session.enable(row, on)}
+        />
         <Menu
           label={m.connections_options({ name: server.name })}
           triggerClass="server-row-more"
           align="end"
           entries={[
             { kind: "item", id: "edit", label: m.connections_edit() },
-            {
-              kind: "item",
-              id: "enable",
-              label: server.enabled ? m.connections_turn_off() : m.connections_turn_on(),
-            },
             { kind: "separator" },
             { kind: "item", id: "remove", label: m.connections_remove(), danger: true },
           ]}
           onselect={(choice) => {
             if (choice === "edit") editing = true;
-            else if (choice === "enable") void session.enable(row, !server.enabled);
             else void session.remove(id);
           }}
         >

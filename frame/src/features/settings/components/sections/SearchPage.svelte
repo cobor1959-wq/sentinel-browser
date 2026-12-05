@@ -52,7 +52,9 @@
   <SettingsRow
     settingId="search.provider"
     title={m.search_engine_label()}
-    description={m.search_engine_description()}
+    description={engine === "searxng"
+      ? `${m.search_engine_description()} ${m.search_searxng_hint()}`
+      : m.search_engine_description()}
   >
     <Select
       label={m.search_engine_label()}

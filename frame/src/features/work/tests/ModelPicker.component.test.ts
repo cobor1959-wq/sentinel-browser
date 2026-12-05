@@ -110,7 +110,7 @@ test("the rail holds every provider, each with its own state", async () => {
     "DeepSeek, needs a key",
     "Groq, needs a key",
     "Cerebras, needs a key",
-    "Custom server, connect a server",
+    "Local or custom server, connect a server",
   ]);
 });
 
@@ -129,7 +129,7 @@ test("a provider without a key leads to adding one", async () => {
   expect(onsettings).toHaveBeenCalledTimes(1);
 
   await screen.getByRole("button", { name: /Model: Claude Opus 5\.5/u }).click();
-  await page.getByRole("tab", { name: "Custom server, connect a server" }).click();
+  await page.getByRole("tab", { name: "Local or custom server, connect a server" }).click();
   await expect
     .element(page.getByText("Connect a server of your own", { exact: false }))
     .toBeVisible();

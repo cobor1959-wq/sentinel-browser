@@ -36,7 +36,11 @@ test("choosing Standard sets the preference and the disclosure follows what runs
   const screen = await render(WorkDecisions, { profile: PROFILE });
 
   await expect
-    .element(screen.getByText("Page text is sent to TypeSafe and to OpenAI."))
+    .element(
+      screen.getByText(
+        "When this is used, search results and page text go to TypeSafe and OpenAI.",
+      ),
+    )
     .toBeVisible();
   await expect.element(screen.getByRole("radio", { name: "Recommended" })).toBeChecked();
 
@@ -44,7 +48,9 @@ test("choosing Standard sets the preference and the disclosure follows what runs
   await screen.getByText("Standard", { exact: true }).click();
 
   expect(native.set).toHaveBeenCalledWith(PROFILE, "standard");
-  await expect.element(screen.getByText("Page text is sent to OpenAI.")).toBeVisible();
+  await expect
+    .element(screen.getByText("When this is used, search results and page text go to OpenAI."))
+    .toBeVisible();
   await expect.element(screen.getByRole("radio", { name: "Standard" })).toBeChecked();
 });
 
@@ -55,7 +61,9 @@ test("Recommended without the OS credential item reports the mode that actually 
 
   await expect.element(screen.getByRole("radio", { name: "Recommended" })).toBeChecked();
   await expect.element(screen.getByText("Active: Standard")).toBeVisible();
-  await expect.element(screen.getByText("Page text is sent to OpenAI.")).toBeVisible();
+  await expect
+    .element(screen.getByText("When this is used, search results and page text go to OpenAI."))
+    .toBeVisible();
 });
 
 test("an unconfirmed or wrong-profile save never claims a saved Jev credential", async () => {

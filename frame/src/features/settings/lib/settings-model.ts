@@ -1,5 +1,6 @@
 import * as m from "$shared/i18n/messages";
 import { preferences } from "$domain/preferences";
+import { accountSession } from "$domain/account";
 import { fields } from "./catalog";
 import { IS_WINDOWS } from "$shared/platform";
 import {
@@ -179,6 +180,8 @@ const featureSections: Partial<Record<SettingsSection, () => boolean>> = {
   memory: preferences.aiEnabled,
   sites: preferences.aiEnabled,
   mcp: preferences.aiEnabled,
+  // Sentinel has no hosted account; the page returns only if a build offers one.
+  account: () => accountSession.account()?.available === true,
 };
 export const shownSections = () =>
   sections.filter((section) => featureSections[section.id]?.() ?? true);

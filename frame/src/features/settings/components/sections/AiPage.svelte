@@ -39,6 +39,11 @@
   $effect(() => {
     if (usable(models, "compatible")) void session?.listEndpoint();
   });
+  // Local models first: Sentinel runs local only until a cloud key is added.
+  const shownProviders = [
+    ...keyedProviders.filter((provider) => provider === "compatible"),
+    ...keyedProviders.filter((provider) => provider !== "compatible"),
+  ];
   const AUTO = "auto";
   let expanded = $state(false);
   const roles: {
@@ -100,7 +105,7 @@
   <AiSentinelRow />
 
   <SettingsGroup title={m.ai_keys_group()} description={m.ai_keys_note()}>
-    {#if session}{#each keyedProviders as provider (provider)}<AiProviderRow
+    {#if session}{#each shownProviders as provider (provider)}<AiProviderRow
           {session}
           {provider}
         />{/each}{/if}

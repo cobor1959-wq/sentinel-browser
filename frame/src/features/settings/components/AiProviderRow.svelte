@@ -61,6 +61,12 @@
       .catch(() => {});
     return () => (live = false);
   });
+  /** Ollama reads the context length from a model's Modelfile; the app talks
+   *  to its OpenAI-compatible API, which can't set it per request. */
+  const OLLAMA_RECIPE = [
+    "printf 'FROM your-model\\nPARAMETER num_ctx 32768\\n' > Modelfile",
+    "ollama create your-model-32k -f Modelfile",
+  ].join("\n");
   const ollama = $derived(!!base && /^http:\/\/(localhost|127\.0\.0\.1):11434\b/u.test(base));
 
   async function useLocal(server: WorkLocalServerV1) {
@@ -241,7 +247,8 @@
           >{server.kind === "ollama" ? m.ai_local_use_ollama() : m.ai_local_use_lm_studio()}</Button
         >{/each}
     </div>{/if}
-  {#if custom && ollama && !editing}<p class="message">{m.ai_local_ollama_context()}</p>{/if}
+  {#if custom && ollama && !editing}<p class="message">{m.ai_local_ollama_context()}</p>
+    <pre class="recipe">{OLLAMA_RECIPE}</pre>{/if}
   {#if providerFault && !message}<p class="message" role="status">{explain(providerFault)}</p>{/if}
   {#if editing}
     <form
@@ -295,6 +302,19 @@
 <style>
   /* Row metrics match SettingsRow exactly; this row carries a mark and can
      open into its own small form. */
+  .recipe {
+    margin: 6px 0 0 44px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    border-radius: var(--radius-control);
+    background: var(--color-fill);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: 1.5;
+    user-select: text;
+  }
+
   .ai-row {
     position: relative;
     box-sizing: border-box;
