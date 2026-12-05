@@ -979,6 +979,11 @@ impl Shell {
         if key == "search.history" {
             self.search.include_history = value == "true";
         }
+        #[cfg(feature = "work-planning")]
+        if key == "ai.local-only" {
+            // Pickers and Settings → Models read which providers may run again.
+            crate::work_models::local_only_changed();
+        }
         self.tab_preferences.apply(&key, &value);
         if self.proxy.apply(&key, &value) {
             let server = self.proxy.server();

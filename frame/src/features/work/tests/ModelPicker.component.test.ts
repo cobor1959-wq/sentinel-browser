@@ -8,6 +8,11 @@ import ModelPicker from "../components/bar/ModelPicker.svelte";
 import ModelBarStage from "./ModelBarStage.svelte";
 import { PROFILE, entry, models } from "$shared/testing/work-models";
 import { accountFixture } from "$shared/testing/account";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 const native = vi.hoisted(() => ({
   read: vi.fn(),
@@ -110,7 +115,8 @@ test("the rail holds every provider, each with its own state", async () => {
     "DeepSeek, needs a key",
     "Groq, needs a key",
     "Cerebras, needs a key",
-    "Custom server, connect a server",
+    "Local or custom server, connect a server",
+    "Second server, connect a server",
   ]);
 });
 
@@ -129,7 +135,7 @@ test("a provider without a key leads to adding one", async () => {
   expect(onsettings).toHaveBeenCalledTimes(1);
 
   await screen.getByRole("button", { name: /Model: Claude Opus 5\.5/u }).click();
-  await page.getByRole("tab", { name: "Custom server, connect a server" }).click();
+  await page.getByRole("tab", { name: "Local or custom server, connect a server" }).click();
   await expect
     .element(page.getByText("Connect a server of your own", { exact: false }))
     .toBeVisible();
@@ -500,49 +506,15 @@ test("without any key the control is one calm way to add a key, straight to Sett
   expect(page.getByRole("listbox").query()).toBeNull();
 });
 
-test("signed out where hosted models exist, Sentinel AI is one sign-in away", async () => {
+test("no Sentinel AI seat is offered: Sentinel has no hosted models", async () => {
   await page.viewport(1200, 800);
   native.read.mockResolvedValue(view("anthropic/claude-opus-5-5"));
-  native.account.mockResolvedValue({
-    account: {
-      version: 1,
-      available: true,
-      server: "https://api.zephium.app",
-      custom_server: false,
-      hosted_models: true,
-      billing: true,
-      signup_open: true,
-      signed_in: false,
-      pending_email: null,
-      resend_in: null,
-      email: null,
-      name: null,
-      plan: null,
-      usage: null,
-      subscription: null,
-      offers: [],
-      checkout_open: false,
-      notice: null,
-    },
-    fault: null,
-    retry_after: null,
-  });
-  native.ready.mockImplementation(ready(false));
-  const keyless = await render(ModelPicker, { profile: PROFILE });
-  await expect.element(keyless.getByRole("button", { name: "Sign in or add a key" })).toBeVisible();
-  await keyless.unmount();
-
   native.ready.mockImplementation(ready(true));
   const screen = await render(ModelPicker, { profile: PROFILE });
   await screen.getByRole("button", { name: /Model: Claude Opus 5\.5/u }).click();
-  // Sentinel's own is pinned above every provider, ready or not.
+  expect(page.getByRole("tab", { name: /Sentinel AI/u }).query()).toBeNull();
   const rail = page.getByRole("tab").all();
-  expect(rail[0]!.element().getAttribute("aria-label")).toBe("Sentinel AI, sign in to use");
-  expect(rail[1]!.element().getAttribute("aria-label")).toBe("Anthropic");
-  await page.getByRole("tab", { name: "Sentinel AI, sign in to use" }).click();
-  await expect.element(page.getByText("hosted models", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: "Sign in" }).click();
-  expect(native.command).toHaveBeenCalledWith("settings.account");
+  expect(rail[0]!.element().getAttribute("aria-label")).toBe("Anthropic");
 });
 
 test("the menu says so when no chosen model can search the web", async () => {

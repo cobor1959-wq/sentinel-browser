@@ -55,7 +55,8 @@
     const { entry, tier } = subject;
     const words: string[] = [];
     if (tier) words.push(CHARACTERS[tier]());
-    else if (entry.model.provider === "compatible") words.push(m.model_character_own());
+    else if (entry.model.provider === "compatible" || entry.model.provider === "custom")
+      words.push(m.model_character_own());
     if (entry.context_window < 500_000)
       words.push(m.model_context({ size: contextSize(entry.context_window) }));
     if (!entry.supports.vision) words.push(m.model_no_images());

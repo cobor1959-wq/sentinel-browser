@@ -5,19 +5,21 @@
   import {
     ModelsSession,
     entryOf,
+    isServer,
     keyedProviders,
     locked,
     pickerGroups,
     providerName,
     usable,
   } from "$domain/ai";
+  import { preferences } from "$domain/preferences";
   import Button from "$shared/ui/Button";
+  import Switch from "$shared/ui/Switch";
   import Select from "$shared/ui/Select";
   import SettingsGroup from "$shared/ui/SettingsGroup";
   import SettingsRow from "$shared/ui/SettingsRow";
   import AiProviderRow from "../AiProviderRow.svelte";
   import AiVoiceRow from "../AiVoiceRow.svelte";
-  import AiSentinelRow from "../AiSentinelRow.svelte";
   import WorkDecisions from "../WorkDecisions.svelte";
 
   let profile = $derived(tabs.profile());
@@ -37,8 +39,14 @@
   const models = $derived(session?.models ?? null);
   // The person's own server says which models it serves.
   $effect(() => {
-    if (usable(models, "compatible")) void session?.listEndpoint();
+    if (usable(models, "compatible") || usable(models, "custom")) void session?.listEndpoint();
   });
+  // Local models first: Sentinel runs local only until a cloud key is added.
+  const localOnly = $derived(preferences.localOnly());
+  const shownProviders = $derived([
+    ...keyedProviders.filter((provider) => isServer(provider)),
+    ...(localOnly ? [] : keyedProviders.filter((provider) => !isServer(provider))),
+  ]);
   const AUTO = "auto";
   let expanded = $state(false);
   const roles: {
@@ -97,10 +105,26 @@
 {:else}
   {#if !anyUsable}<p class="ai-note">{m.ai_byok_start()}</p>{/if}
 
-  <AiSentinelRow />
+  <SettingsGroup title={m.ai_local_only_group()}>
+    <SettingsRow
+      settingId="ai.local-only"
+      title={m.ai_local_only_title()}
+      description={localOnly ? m.ai_local_only_on() : m.ai_local_only_off()}
+      ><Switch
+        label={m.ai_local_only_title()}
+        labelHidden
+        checked={localOnly}
+        disabled={preferences.saving()}
+        onchange={(on) => void preferences.set("ai.local-only", String(on))}
+      /></SettingsRow
+    >
+  </SettingsGroup>
 
-  <SettingsGroup title={m.ai_keys_group()} description={m.ai_keys_note()}>
-    {#if session}{#each keyedProviders as provider (provider)}<AiProviderRow
+  <SettingsGroup
+    title={m.ai_keys_group()}
+    description={localOnly ? m.ai_keys_note_local() : m.ai_keys_note()}
+  >
+    {#if session}{#each shownProviders as provider (provider)}<AiProviderRow
           {session}
           {provider}
         />{/each}{/if}

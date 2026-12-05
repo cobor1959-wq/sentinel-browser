@@ -361,9 +361,10 @@ impl WorkAgentGrantV1 {
         if self.no_usage_charge
             && (self.provider != super::search::WorkSearchProvider::Browser
                 || self.search_fallback.is_some()
-                || self.lead.as_ref().is_none_or(|model| {
-                    model.provider != super::model::WorkModelProvider::Compatible
-                }))
+                || self
+                    .lead
+                    .as_ref()
+                    .is_none_or(|model| !model.provider.is_server()))
         {
             return Err(WorkError::Invalid);
         }

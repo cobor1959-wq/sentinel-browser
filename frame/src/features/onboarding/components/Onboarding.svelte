@@ -149,7 +149,9 @@
         say(m.onb_local_model_failed());
         return;
       }
-      const saved = await commands.workSetModelEndpoint(profile, server.base).catch(() => null);
+      const saved = await commands
+        .workSetModelEndpoint(profile, "compatible", server.base)
+        .catch(() => null);
       if (!saved || saved.fault) {
         leaving = false;
         say(m.onb_local_model_failed());

@@ -20,24 +20,18 @@ it("finds the agent destinations without exposing unimplemented controls", async
   expect(searchSections("models").some((section) => section.id === "ai")).toBe(true);
   expect(searchSections("site access").some((section) => section.id === "sites")).toBe(true);
   expect(searchSections("MCP").some((section) => section.id === "mcp")).toBe(true);
-  for (const query of ["API key", "Jev", "TypeSafe"]) {
-    expect(searchSettings(query).map(({ section, target }) => ({ section, target }))).toEqual([
-      { section: "ai", target: "work.decisions.key" },
-    ]);
-  }
+  for (const query of ["Jev", "TypeSafe"]) expect(searchSettings(query)).toEqual([]);
   expect(searchSettings("Decisions").some((result) => result.section === "work")).toBe(false);
   expect(searchSettings("reset settings").some((result) => result.target === "about.reset")).toBe(
     true,
   );
 });
 
-it("offers Account through the identity card and search, outside the groups", async () => {
-  const { groups, sections, searchSettings } = await import("../lib/settings-model");
-  const account = sections.find((section) => String(section.id) === "account");
-  expect(account).toBeDefined();
-  expect(groups.some((group) => String(group.id) === account!.group)).toBe(false);
+it("has no Account page: Sentinel has no hosted account", async () => {
+  const { sections, searchSettings } = await import("../lib/settings-model");
+  expect(sections.some((section) => String(section.id) === "account")).toBe(false);
   expect(searchSettings("account").some((result) => String(result.section) === "account")).toBe(
-    true,
+    false,
   );
 });
 

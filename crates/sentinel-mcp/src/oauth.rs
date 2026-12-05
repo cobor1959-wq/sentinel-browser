@@ -230,13 +230,17 @@ pub async fn sign_in(
     open: impl FnOnce(String) + Send,
 ) -> Result<(), McpError> {
     let (_cancel, receiver) = tokio::sync::watch::channel(false);
-    sign_in_cancellable(url, store, open, receiver).await
+    sign_in_cancellable(url, None, store, open, receiver).await
 }
 
 /// Cancels the complete flow, including discovery, callback and token exchange.
 /// Dropping the flow releases the loopback listener on every exit path.
+/// `client_id` is an OAuth client the person registered with the service
+/// themselves, for servers without dynamic client registration; `None`
+/// registers Sentinel dynamically.
 pub async fn sign_in_cancellable(
     url: &str,
+    client_id: Option<&str>,
     store: Arc<dyn TokenStore>,
     open: impl FnOnce(String) + Send,
     mut cancel: tokio::sync::watch::Receiver<bool>,
@@ -244,12 +248,13 @@ pub async fn sign_in_cancellable(
     tokio::select! {
         biased;
         _ = async { if !*cancel.borrow() { let _ = cancel.changed().await; } } => Err(McpError::Cancelled),
-        result = tokio::time::timeout(SIGN_IN_PATIENCE, sign_in_inner(url, store, open)) => result.map_err(|_| McpError::Timeout)?,
+        result = tokio::time::timeout(SIGN_IN_PATIENCE, sign_in_inner(url, client_id, store, open)) => result.map_err(|_| McpError::Timeout)?,
     }
 }
 
 async fn sign_in_inner(
     url: &str,
+    client_id: Option<&str>,
     store: Arc<dyn TokenStore>,
     open: impl FnOnce(String) + Send,
 ) -> Result<(), McpError> {
@@ -266,10 +271,12 @@ async fn sign_in_inner(
         .map_err(|_| McpError::Closed)?;
     manager.set_credential_store(Store(store));
     let mut state = OAuthState::Unauthorized(manager);
+    let mut request = AuthorizationRequest::new(redirect.clone()).with_client_name("Sentinel");
+    if let Some(client_id) = client_id.map(str::trim).filter(|id| !id.is_empty()) {
+        request = request.with_preregistered_client(client_id);
+    }
     state
-        .start_authorization(
-            AuthorizationRequest::new(redirect.clone()).with_client_name("Sentinel"),
-        )
+        .start_authorization(request)
         .await
         .map_err(|_| McpError::Protocol)?;
     let page = state
@@ -374,6 +381,7 @@ mod tests {
         assert_eq!(
             sign_in_cancellable(
                 "https://example.invalid/mcp",
+                Some("person-registered-client"),
                 Arc::new(MemoryTokens::default()),
                 |_| panic!("must not open"),
                 receiver

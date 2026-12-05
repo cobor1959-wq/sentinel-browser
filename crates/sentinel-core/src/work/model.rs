@@ -28,8 +28,18 @@ pub enum WorkModelProvider {
     Cerebras,
     /// Any OpenAI-compatible chat endpoint the person configured.
     Compatible,
+    /// A second OpenAI-compatible endpoint, set up beside the first.
+    Custom,
     /// Sentinel Cloud: the upstream's native body, our base URL and bearer.
     Cloud,
+}
+
+impl WorkModelProvider {
+    /// A person-configured OpenAI-compatible server: an address they set,
+    /// and a key that may be empty.
+    pub const fn is_server(self) -> bool {
+        matches!(self, Self::Compatible | Self::Custom)
+    }
 }
 
 #[cfg_attr(feature = "ipc-types", derive(specta::Type))]
@@ -358,7 +368,7 @@ pub struct WorkModelEntry {
 impl WorkModelEntry {
     /// A compatible model whose resolved price carries no usage charge.
     pub fn is_free_compatible(&self) -> bool {
-        self.model.provider == WorkModelProvider::Compatible
+        self.model.provider.is_server()
             && self.price.as_ref().is_some_and(|price| {
                 price.input == 0 && price.cached_input == 0 && price.output == 0
             })

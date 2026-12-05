@@ -12,6 +12,7 @@
   import * as m from "$shared/i18n/messages";
   import {
     LOCAL_PRESETS,
+    OAUTH_CLIENT_ID,
     PRESETS,
     draftOf,
     emptyForm,
@@ -60,6 +61,7 @@
     url: m.connections_fault_url,
     env: m.connections_fault_env,
     token: m.connections_fault_token,
+    clientId: m.connections_fault_client_id,
   };
 
   $effect(() => {
@@ -147,6 +149,7 @@
         >{/each}
     </div>
     <div class="presets" role="group" aria-label={m.connections_presets()}>
+      <span class="group">{m.connections_presets()}</span>
       {#each PRESETS as item, index (item.name)}<button
           type="button"
           class="preset"
@@ -188,6 +191,7 @@
       autocomplete="off"
       spellcheck="false"
       bind:value={form.url}
+      hint={shown === "url" ? undefined : m.connections_kind_http_hint()}
       error={shown === "url" ? FAULTS.url() : undefined}
     />
     <div class="auth">
@@ -203,6 +207,26 @@
         bind:value={form.auth}
       />
     </div>
+    <p class="hint">
+      {form.auth === "oauth"
+        ? m.connections_auth_oauth_hint()
+        : form.auth === "bearer"
+          ? m.connections_auth_bearer_hint()
+          : m.connections_auth_none_hint()}
+    </p>
+    {#if form.auth === "oauth"}
+      <Field
+        label={m.connections_client_id()}
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={editing?.secrets.includes(OAUTH_CLIENT_ID)
+          ? m.connections_token_held()
+          : m.connections_client_id_placeholder()}
+        bind:value={form.clientId}
+        hint={shown === "clientId" ? undefined : m.connections_client_id_hint()}
+        error={shown === "clientId" ? FAULTS.clientId() : undefined}
+      />
+    {/if}
     {#if form.auth === "bearer"}
       <Field
         label={m.connections_token()}
@@ -222,7 +246,11 @@
       autocomplete="off"
       spellcheck="false"
       bind:value={form.command}
-      hint={shown === "command" ? undefined : m.connections_command_hint()}
+      hint={shown === "command"
+        ? undefined
+        : form.command.trim().startsWith("sentinel-mcp-vm")
+          ? m.connections_local_setup_hint()
+          : m.connections_command_hint()}
       error={shown === "command" ? FAULTS.command() : undefined}
     />
     <div class="env">
@@ -431,6 +459,13 @@
 
   .editor :global(.add-variable) {
     justify-self: start;
+  }
+
+  .hint {
+    margin: -6px 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-label);
+    line-height: 1.5;
   }
 
   .fault {

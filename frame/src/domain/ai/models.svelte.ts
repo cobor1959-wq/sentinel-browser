@@ -9,10 +9,17 @@ import type {
 } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
 import { observe } from "$shared/lib/observe";
+import { serverBase, serverProviders } from "./catalog";
 
 const TIMEOUT = 9000;
 /** A key check asks the provider over the network. */
 const KEY_TIMEOUT = 20000;
+
+/** The addresses the person's servers are set to, as one key; null when none is. */
+function serverKey(models: WorkModelsV1 | null): string | null {
+  const bases = serverProviders.map((provider) => serverBase(models, provider));
+  return bases.some(Boolean) ? bases.map((base) => base ?? "").join("\n") : null;
+}
 
 /**
  * The picker's and Settings → AI's view of models and keys. Rust owns the
@@ -26,11 +33,11 @@ export class ModelsSession {
   busy = $state<string | null>(null);
   /** What the last action could not do, with the action it belongs to. */
   fault = $state.raw<{ action: string; fault: WorkModelsFaultV1 } | null>(null);
-  /** The models the person's own server serves, once asked. */
+  /** The models the person's own servers serve, once asked. */
   endpoint = $state.raw<WorkModelEntry[]>([]);
   more = $state.raw<WorkModelEntry[]>([]);
   listingMore = $state(false);
-  /** The server address last asked for its models; each is asked once. */
+  /** The server addresses last asked for their models; each set is asked once. */
   private listed: string | null = null;
   private readSequence = 0;
   private readPending = false;
@@ -92,9 +99,7 @@ export class ModelsSession {
       return;
     }
     this.unavailable = false;
-    const previousBase = this.models?.providers.find((row) => row.provider === "compatible")?.base;
-    const nextBase = response.providers.find((row) => row.provider === "compatible")?.base;
-    if (previousBase !== nextBase) this.endpoint = [];
+    if (serverKey(this.models) !== serverKey(response)) this.endpoint = [];
     // An identical answer is not a change: dependants would ask again for nothing.
     if (this.models && JSON.stringify(this.models) === JSON.stringify(response)) return;
     this.models = response;
@@ -159,27 +164,34 @@ export class ModelsSession {
     );
   }
 
-  setEndpoint(base: string | null) {
-    return this.act("endpoint", () => commands.workSetModelEndpoint(this.profile, base));
+  setEndpoint(base: string | null, provider: WorkModelProvider = "compatible") {
+    return this.act(provider === "compatible" ? "endpoint" : `endpoint:${provider}`, () =>
+      commands.workSetModelEndpoint(this.profile, provider, base),
+    );
   }
 
-  /** The person's own server's models, asked once per address it is set to.
+  /** The person's own servers' models, asked once per set of addresses.
    *  An empty answer or a fault settles it; a new address asks again. */
   async listEndpoint() {
-    const base =
-      this.models?.providers.find((provider) => provider.provider === "compatible")?.base ?? null;
-    if (base === null || base === this.listed) return;
-    this.listed = base;
+    const key = serverKey(this.models);
+    if (key === null || key === this.listed) return;
+    this.listed = key;
     this.endpoint = [];
     const generation = this.generation;
-    const response = await observe(
-      Promise.resolve().then(() => commands.workMoreModels(this.profile, "compatible")),
-      KEY_TIMEOUT,
-      this.lifetime.signal,
+    const servers = serverProviders.filter((provider) => serverBase(this.models, provider));
+    const responses = await Promise.all(
+      servers.map((provider) =>
+        observe(
+          Promise.resolve().then(() => commands.workMoreModels(this.profile, provider)),
+          KEY_TIMEOUT,
+          this.lifetime.signal,
+        ),
+      ),
     );
-    if (generation !== this.generation || base !== this.listed) return;
-    if (response.state === "received" && !response.value.fault)
-      this.endpoint = response.value.entries;
+    if (generation !== this.generation || key !== this.listed) return;
+    this.endpoint = responses.flatMap((response) =>
+      response.state === "received" && !response.value.fault ? response.value.entries : [],
+    );
   }
 
   async listMore(providers: readonly WorkModelProvider[]) {

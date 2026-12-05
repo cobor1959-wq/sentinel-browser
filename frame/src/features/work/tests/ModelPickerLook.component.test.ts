@@ -12,6 +12,11 @@ import type {
 import { preferences } from "$domain/preferences";
 import { PROFILE, models } from "$shared/testing/work-models";
 import ModelPickerStage from "./ModelPickerStage.svelte";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 const native = vi.hoisted(() => ({
   view: null as unknown as WorkModelsV1,
@@ -101,7 +106,6 @@ test(
   { timeout: 60_000 },
   async () => {
     await page.viewport(1100, 700);
-    native.hosted = true;
     native.view = keyed("anthropic/claude-opus-5-5");
     native.settings["work.favourite-models"] = "anthropic/claude-sonnet-5-5\nopenai/gpt-6-sol";
     await preferences.init();
@@ -123,10 +127,8 @@ test(
     await shoot("deepseek-key");
     await rail(/^Google/u).click();
     await shoot("google-refused");
-    await rail(/^Custom/u).click();
+    await rail(/^Local or custom/u).click();
     await shoot("server");
-    await rail(/^Sentinel AI/u).click();
-    await shoot("hosted");
     await rail(/^OpenRouter/u).click();
     await userEvent.keyboard("son");
     await shoot("search");

@@ -10,6 +10,11 @@ import { projection, snapshot } from "./environment-fixtures";
 import "../components/WorkCanvas.svelte";
 import "../components/bar/ModelPicker.svelte";
 import "../components/AgentLine.svelte";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 vi.mock("$shared/ipc/bindings", async () => {
   const { mockComposerBindings } = await import("./composer-fixtures");

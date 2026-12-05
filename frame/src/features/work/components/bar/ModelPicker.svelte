@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Popover } from "bits-ui";
-  import { onDestroy, onMount, tick, untrack } from "svelte";
-  import { accountSession, planName } from "$domain/account";
+  import { onDestroy, tick, untrack } from "svelte";
+  import { preferences } from "$domain/preferences";
   import type { WorkModelEntry, WorkModelProvider, WorkModelReasoning } from "$shared/ipc/bindings";
   import { commands } from "$shared/ipc/bindings";
   import {
@@ -10,6 +10,7 @@
     effortName,
     entryOf,
     favourites,
+    isServer,
     keyState,
     keyedProviders,
     locked,
@@ -17,6 +18,7 @@
     providerName,
     requiredPlan,
     searchEntries,
+    serverBase,
     shortName,
     toggleFavourite,
     usable,
@@ -54,6 +56,13 @@
   } = $props();
 
   const uid = $props.id();
+  /** A plan id as a name: "pro_max" reads "Pro Max". */
+  const planName = (plan: string) =>
+    plan
+      .split(/[-_\s]+/u)
+      .filter(Boolean)
+      .map((word) => word[0]!.toUpperCase() + word.slice(1))
+      .join(" ") || null;
 
   let session = $state.raw<ModelsSession | null>(null);
   $effect(() => {
@@ -62,16 +71,6 @@
     void owner.start();
     return () => owner.dispose();
   });
-
-  onMount(() => {
-    void accountSession.retain();
-    return () => accountSession.release();
-  });
-  const account = $derived(accountSession.account());
-  /** Hosted models this server offers to someone not yet signed in. */
-  const hostedOffer = $derived(
-    !!account?.available && !account.signed_in && account.hosted_models === true,
-  );
 
   let open = $state(false);
   let trigger = $state<HTMLElement | null>(null);
@@ -94,7 +93,9 @@
       ? m.ai_cloud_title()
       : provider === "compatible"
         ? m.ai_custom_name()
-        : providerName(provider);
+        : provider === "custom"
+          ? m.ai_second_server_name()
+          : providerName(provider);
 
   /** Every provider Settings offers: Sentinel's own first, then the ready ones, then each with the one step that readies it. */
   const seats = $derived.by<Seat[]>(() => {
@@ -102,18 +103,17 @@
     const ready: Seat[] = [];
     const rest: Seat[] = [];
     for (const provider of ["cloud", ...keyedProviders] as const) {
+      // Local only: cloud providers aren't offered, not even to set up.
+      if (preferences.localOnly() && !isServer(provider)) continue;
       if (provider === "cloud") {
-        if (usable(models, provider) || account?.signed_in)
-          own.push({ provider, standing: "ready" });
-        else if (account?.available && account.hosted_models === true)
-          own.push({ provider, standing: "sign_in" });
+        // Sentinel has no hosted models; a cloud entry shows only if one exists.
+        if (usable(models, provider)) own.push({ provider, standing: "ready" });
       } else if (usable(models, provider)) ready.push({ provider, standing: "ready" });
       else
         rest.push({
           provider,
           standing:
-            provider === "compatible" &&
-            !models?.providers.find((row) => row.provider === provider)?.base
+            isServer(provider) && !serverBase(models, provider)
               ? "server"
               : keyState(models, provider) === "invalid"
                 ? "refused"
@@ -328,7 +328,7 @@
     }
     material = menuMaterialFor(trigger);
     // The person's own server says which models it serves; the rest is the curated list.
-    if (usable(models, "compatible")) void session?.listEndpoint();
+    if (usable(models, "compatible") || usable(models, "custom")) void session?.listEndpoint();
     active = home;
   }
 
@@ -577,9 +577,7 @@
 {#if keyless}
   <button type="button" class="model-trigger add-key ui-shine ui-shine-press" onclick={settings}>
     <span class="trigger-mark" aria-hidden="true"><Icon icon={Key01Icon} size={14} /></span>
-    <span class="trigger-name"
-      >{hostedOffer ? m.work_model_start() : m.work_model_add_model_key()}</span
-    >
+    <span class="trigger-name">{m.work_model_add_model_key()}</span>
   </button>
 {:else}<Popover.Root {open} onOpenChange={(next) => void opened(next)}>
     <Popover.Trigger

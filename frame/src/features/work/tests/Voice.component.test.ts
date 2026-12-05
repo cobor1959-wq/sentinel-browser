@@ -122,7 +122,7 @@ test("a cloud take names where the audio goes, then transcribes", async () => {
   );
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent("OpenAI refused your key. Check it in Settings → AI.");
+    .toHaveTextContent("OpenAI refused your key. Check it in Settings → Models.");
   await screen.unmount();
 });
 

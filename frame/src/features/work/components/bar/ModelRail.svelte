@@ -37,6 +37,7 @@
   const INKS: Partial<Record<WorkModelProvider, string>> = {
     open_router: "#6467f2",
     compatible: "var(--color-label-secondary)",
+    custom: "var(--color-label-secondary)",
   };
 
   const names = (provider: WorkModelProvider) =>
@@ -44,7 +45,9 @@
       ? m.ai_cloud_title()
       : provider === "compatible"
         ? m.ai_custom_name()
-        : providerName(provider);
+        : provider === "custom"
+          ? m.ai_second_server_name()
+          : providerName(provider);
 
   function caption(seat: Seat) {
     const name = names(seat.provider);

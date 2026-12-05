@@ -6,6 +6,11 @@ import type { WorkLocalServerV1, WorkMoreModelsV1_Serialize } from "$shared/ipc/
 import { PROFILE, models } from "$shared/testing/work-models";
 import { emitNativeEvent } from "$shared/testing/native-events";
 import AiPage from "../components/sections/AiPage.svelte";
+// These suites show cloud providers, so Local only is off here.
+vi.mock("$domain/preferences", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("$domain/preferences")>();
+  return { ...actual, preferences: { ...actual.preferences, localOnly: () => false } };
+});
 
 vi.mock("$domain/tabs", () => ({
   tabs: { profile: () => ({ id: "00000000000000000000000001", kind: "regular" }) },
@@ -139,61 +144,13 @@ test("billing trouble preserves acceptance and the old Cloud group stays gone", 
   await expect.element(screen.getByText("Sentinel Cloud", { exact: true })).not.toBeInTheDocument();
 });
 
-test("Settings AI exposes Jev setup beside the regular model controls with honest fallback", async () => {
+test("Settings AI offers OpenAI web search without TypeSafe beside the model controls", async () => {
   await page.viewport(1100, 1200);
   native.read.mockResolvedValue(models({ keys: { open_ai: "set" }, lead: "openai/gpt-6-sol" }));
   const screen = await render(AiPage);
-  await expect.element(screen.getByRole("button", { name: "Add Jev key" })).toBeVisible();
-  await expect.element(screen.getByRole("radio", { name: "Recommended" })).toBeChecked();
-  await expect.element(screen.getByText("Active: Standard")).toBeVisible();
+  await expect.element(screen.getByRole("radio", { name: "Standard" })).toBeChecked();
+  expect(screen.getByRole("button", { name: "Add Jev key" }).query()).toBeNull();
   await expect.element(screen.getByRole("heading", { name: "Work", exact: true })).toBeVisible();
-});
-
-test("Sentinel AI is offered where the server hosts models, and shows the account once signed in", async () => {
-  await page.viewport(1100, 1200);
-  native.read.mockResolvedValue(models({}));
-  const account = {
-    version: 1,
-    available: true,
-    server: "https://api.zephium.app",
-    custom_server: false,
-    hosted_models: true,
-    billing: true,
-    signup_open: true,
-    signed_in: false,
-    pending_email: null,
-    resend_in: null,
-    email: null,
-    name: null,
-    plan: null,
-    usage: null,
-    subscription: null,
-    offers: [],
-    checkout_open: false,
-    notice: null,
-  };
-  native.account.mockResolvedValue({ account, fault: null, retry_after: null });
-  const screen = await render(AiPage);
-  await expect.element(screen.getByRole("button", { name: "Sign in…" })).toBeVisible();
-  await screen.unmount();
-
-  native.read.mockResolvedValue(models({ cloud: true }));
-  native.account.mockResolvedValue({
-    account: {
-      ...account,
-      signed_in: true,
-      email: "ada@example.com",
-      plan: "free",
-      usage: { used_percent: 30, resets_at: null, extra: false },
-    },
-    fault: null,
-    retry_after: null,
-  });
-  const signed = await render(AiPage);
-  await expect.element(signed.getByText("Signed in · Free plan · 30% used")).toBeVisible();
-  await expect
-    .element(signed.getByText("Add a provider key or sign in", { exact: false }))
-    .not.toBeInTheDocument();
 });
 
 test("a model server already running here is one click away", async () => {
@@ -205,9 +162,9 @@ test("a model server already running here is one click away", async () => {
   native.endpoint.mockResolvedValue(models({ base: "http://localhost:11434/v1" }));
   const screen = await render(AiPage);
   await screen.getByRole("button", { name: "Use Ollama on this computer" }).click();
-  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "http://localhost:11434/v1");
+  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "compatible", "http://localhost:11434/v1");
   await expect
-    .element(screen.getByText("Set OLLAMA_CONTEXT_LENGTH", { exact: false }))
+    .element(screen.getByText("ollama create your-model-32k", { exact: false }))
     .toBeVisible();
 });
 
@@ -238,4 +195,25 @@ test("a custom server is asked for its models once per address, even when it has
   emitNativeEvent("workModelsChanged", { version: 1 });
   await expect.poll(() => native.more.mock.calls.length).toBe(2);
   screen.unmount();
+});
+
+test("a second server is set up beside the first and both are asked for their models", async () => {
+  await page.viewport(1100, 1400);
+  native.more.mockReset();
+  native.more.mockResolvedValue({ provider: "compatible", entries: [], fault: null });
+  native.read.mockResolvedValue(models({ base: "http://localhost:11434/v1" }));
+  native.endpoint.mockResolvedValue(
+    models({ base: "http://localhost:11434/v1", customBase: "https://api.moonshot.ai/v1" }),
+  );
+  const screen = await render(AiPage);
+  await expect.element(screen.getByRole("heading", { name: "Second server" })).toBeVisible();
+  await screen.getByRole("button", { name: "Set up" }).click();
+  await screen.getByLabelText("Server address").fill("https://api.moonshot.ai/v1");
+  await screen.getByRole("button", { name: "Save" }).click();
+  expect(native.endpoint).toHaveBeenCalledWith(PROFILE, "custom", "https://api.moonshot.ai/v1");
+  await expect.element(screen.getByText("https://api.moonshot.ai/v1")).toBeVisible();
+  await expect.element(screen.getByText("http://localhost:11434/v1")).toBeVisible();
+  await expect
+    .poll(() => native.more.mock.calls.map((call) => (call as unknown[])[1]))
+    .toEqual(expect.arrayContaining(["compatible", "custom"]));
 });

@@ -123,3 +123,25 @@ describe("Sentinel's local servers", () => {
     );
   });
 });
+
+describe("a person-registered OAuth client", () => {
+  test("goes to the Keychain as a secret only for browser sign-in", () => {
+    const form = {
+      ...emptyForm(),
+      name: "Workspace",
+      url: "https://mcp.example.com/mcp",
+      clientId: "  12345.apps.example  ",
+    };
+    expect(draftOf(form, null, []).secrets).toEqual([
+      { account: "oauth.client_id", value: "12345.apps.example" },
+    ]);
+    expect(draftOf({ ...form, auth: "none" }, null, []).secrets).toEqual([]);
+    expect(draftOf({ ...form, clientId: "" }, null, []).secrets).toEqual([]);
+  });
+
+  test("a client ID with spaces inside is refused", () => {
+    const form = { ...emptyForm(), name: "Slack", url: "https://mcp.example.com/mcp" };
+    expect(formFault({ ...form, clientId: "two words" }, null)).toBe("clientId");
+    expect(formFault({ ...form, clientId: "one-word" }, null)).toBeNull();
+  });
+});

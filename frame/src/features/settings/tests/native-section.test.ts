@@ -6,7 +6,6 @@ test("every settings page a menu or command names is the one that opens", () => 
     "general",
     "about",
     "shortcuts",
-    "account",
     "profiles",
     "newtab",
     "ai",

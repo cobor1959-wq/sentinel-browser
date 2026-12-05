@@ -6,6 +6,7 @@ export {
   dollars,
   effortLevels,
   entryOf,
+  isServer,
   keyState,
   keyedProviders,
   locked,
@@ -13,6 +14,7 @@ export {
   providerName,
   requiredPlan,
   searchEntries,
+  serverBase,
   shortName,
   usable,
 } from "./catalog";

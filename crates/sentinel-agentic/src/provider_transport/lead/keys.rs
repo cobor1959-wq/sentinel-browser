@@ -25,6 +25,7 @@ pub fn service(provider: WorkModelProvider) -> Option<&'static str> {
         WorkModelProvider::Groq => "app.sentinel.agent-provider.groq",
         WorkModelProvider::Cerebras => "app.sentinel.agent-provider.cerebras",
         WorkModelProvider::Compatible => "app.sentinel.agent-provider.compatible",
+        WorkModelProvider::Custom => "app.sentinel.agent-provider.custom",
         WorkModelProvider::Cloud => return None,
     })
 }

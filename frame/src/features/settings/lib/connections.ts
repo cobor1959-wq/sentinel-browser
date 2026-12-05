@@ -17,6 +17,8 @@ export type ServerForm = {
   auth: WorkServerAuthV1;
   /** A pasted token; empty keeps the one the Keychain holds. */
   token: string;
+  /** An OAuth client ID the person registered with the service; empty keeps a held one. */
+  clientId: string;
   env: { name: string; value: string; secret: boolean; held: boolean }[];
 };
 
@@ -38,6 +40,9 @@ export const PRESETS: { name: string; url: string; auth: WorkServerAuthV1 }[] = 
 export const LOCAL_PRESETS: { name: string; command: string }[] = [
   { name: "Files", command: "sentinel-mcp-vm files" },
 ];
+
+/** Where Rust keeps an OAuth client ID the person registered themselves. */
+export const OAUTH_CLIENT_ID = "oauth.client_id";
 
 /** Names that hold a secret unless the person says otherwise. */
 const SECRET = /TOKEN|KEY|SECRET|PASSWORD|PASS|CREDENTIAL|AUTH/u;
@@ -119,6 +124,7 @@ export function emptyForm(): ServerForm {
     url: "",
     auth: "oauth",
     token: "",
+    clientId: "",
     env: [],
   };
 }
@@ -144,7 +150,7 @@ export function formOf(row: WorkServerRowV1): ServerForm {
   return form;
 }
 
-export type FormFault = "name" | "command" | "url" | "env" | "token";
+export type FormFault = "name" | "command" | "url" | "env" | "token" | "clientId";
 
 /** What keeps the form from saving, first field first. */
 export function formFault(form: ServerForm, editing: WorkServerRowV1 | null): FormFault | null {
@@ -171,6 +177,7 @@ export function formFault(form: ServerForm, editing: WorkServerRowV1 | null): Fo
   }
   const held = editing?.secrets.includes("bearer") ?? false;
   if (form.auth === "bearer" && !form.token.trim() && !held) return "token";
+  if (form.auth === "oauth" && /\s/u.test(form.clientId.trim())) return "clientId";
   return null;
 }
 
@@ -206,6 +213,8 @@ export function draftOf(
   } else {
     if (form.auth === "bearer" && form.token.trim())
       secrets.push({ account: "bearer", value: form.token.trim() });
+    if (form.auth === "oauth" && form.clientId.trim())
+      secrets.push({ account: OAUTH_CLIENT_ID, value: form.clientId.trim() });
     server = {
       id,
       name: form.name.trim(),

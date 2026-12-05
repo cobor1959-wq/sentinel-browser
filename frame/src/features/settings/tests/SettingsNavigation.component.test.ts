@@ -6,17 +6,9 @@ import * as settings from "../lib/settings-state.svelte";
 import "$styles/global.css";
 import SettingsNavigation from "../components/SettingsNavigation.svelte";
 
-const native = vi.hoisted(() => ({ available: true }));
 vi.mock("$shared/ipc/bindings", async () => {
   const { mockBindings } = await import("$shared/testing/bindings");
-  const { accountFixture } = await import("$shared/testing/account");
-  return mockBindings({
-    accountGet: async () => ({
-      account: accountFixture({ available: native.available }),
-      fault: null,
-      retry_after: null,
-    }),
-  });
+  return mockBindings({});
 });
 
 test("the current page's plate travels to the page chosen next", async () => {
@@ -37,30 +29,17 @@ test("the current page's plate travels to the page chosen next", async () => {
   expect(next.hasAttribute("data-gliding")).toBe(false);
 });
 
-test("the identity card opens Account and holds the plate while it is current", async () => {
+test("groups are Browser, Work and App, with no account card", async () => {
   await page.viewport(400, 900);
   settings.select("general");
   const screen = await render(SettingsNavigation);
-  const card = screen.getByRole("button", { name: /^Sign in/u });
-  await expect.element(card).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: "General" })).toBeVisible();
   const groups = [...screen.container.querySelectorAll(".settings-nav-group h2")].map(
     (heading) => heading.textContent,
   );
   expect(groups).toEqual(["Browser", "Work", "App"]);
   expect(screen.container.textContent).not.toContain("Plugins");
-
-  await card.click();
-  expect(settings.section()).toBe("account");
-  expect(card.element().getAttribute("aria-current")).toBe("page");
-  expect(screen.container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
-  await screen.unmount();
-  settings.select("general");
-});
-
-test("the identity card is gone where accounts are unavailable", async () => {
-  native.available = false;
-  const screen = await render(SettingsNavigation);
-  await expect.poll(() => screen.container.querySelector(".identity-slot")).toBeNull();
-  native.available = true;
+  expect(screen.container.querySelector(".identity-slot")).toBeNull();
+  expect(screen.getByRole("button", { name: /^Sign in/u }).query()).toBeNull();
   await screen.unmount();
 });
