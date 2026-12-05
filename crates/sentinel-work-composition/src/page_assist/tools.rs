@@ -87,6 +87,12 @@ pub(crate) fn definitions_for(words: &str) -> Vec<WorkModelTool> {
     tools
 }
 
+/// Whether `name` is one of the GitHub readers or web checks.
+pub(crate) fn reads_links(name: &str) -> bool {
+    sentinel_app::work_lead::github::TOOL_NAMES.contains(&name)
+        || sentinel_app::work_lead::web_checks::TOOL_NAMES.contains(&name)
+}
+
 fn wants_link_tools(words: &str) -> bool {
     !sentinel_app::work_lead::focus::links(words).is_empty()
         || words.to_ascii_lowercase().contains("github")

@@ -712,7 +712,7 @@ async fn body(reply: &Reply) -> End {
         text: prompt::SYSTEM.to_owned(),
         cache: true,
     }];
-    let tools = if model.entry.supports.tools {
+    let mut tools = if model.entry.supports.tools {
         tools::definitions_for(&reply.words)
     } else {
         Vec::new()
@@ -722,6 +722,7 @@ async fn body(reply: &Reply) -> End {
     let mut usage = WorkModelUsage::default();
     let mut ran = 0usize;
     let mut calls_left = MAX_CALLS;
+    let mut shrunk = false;
     while calls_left > 0 {
         if text.block.is_none() {
             reply.phase(Some(PageAssistPhaseV1::Thinking));
@@ -745,6 +746,20 @@ async fn body(reply: &Reply) -> End {
         };
         let outcome = match reply.call(&model, request, &mut text, hosted).await {
             Ok(outcome) => outcome,
+            // A local model often runs with a 4k context that a long page
+            // overflows: try once more with the page cut to fit, and only the
+            // page tools, before telling the person to select a part.
+            Err(End::Failed(PageAssistFaultV1::Model {
+                fault: WorkModelFaultV1::TooLarge,
+                ..
+            })) if !shrunk && text.block.is_none() && shrink(&mut messages) => {
+                shrunk = true;
+                tools.retain(|tool| !tools::reads_links(&tool.name));
+                reply.note(format_args!(
+                    "call too large; retrying with the page cut to fit"
+                ));
+                continue;
+            }
             Err(end) => {
                 reply.flush(&mut text);
                 return end;
@@ -2082,5 +2097,70 @@ mod tests {
         let mut total = usage;
         add_usage(&mut total, &usage);
         assert_eq!(total, usage);
+    }
+}
+
+/// Page text kept when a request had to be cut to fit a small context.
+const SHRUNK_PAGE_CHARS: usize = 6_000;
+
+/// Cuts each long text in the person's messages to [`SHRUNK_PAGE_CHARS`],
+/// keeping a fenced block's closing line so the data stays fenced. Whether
+/// anything was cut.
+fn shrink(messages: &mut [WorkModelMessage]) -> bool {
+    let mut cut = false;
+    for message in messages.iter_mut() {
+        let WorkModelMessage::User(parts) = message else {
+            continue;
+        };
+        for part in parts.iter_mut() {
+            let WorkModelPart::Text(body) = part else {
+                continue;
+            };
+            if body.chars().count() <= SHRUNK_PAGE_CHARS {
+                continue;
+            }
+            let close = body
+                .rsplit_once('\n')
+                .map(|(_, last)| last)
+                .filter(|last| last.ends_with(">>>"))
+                .map(str::to_owned);
+            let mut kept = text::bounded(body, SHRUNK_PAGE_CHARS);
+            kept.push_str("\n(The rest was left out to fit the model.)");
+            if let Some(close) = close {
+                kept.push('\n');
+                kept.push_str(&close);
+            }
+            *body = kept;
+            cut = true;
+        }
+    }
+    cut
+}
+
+#[cfg(test)]
+mod shrink_tests {
+    use super::*;
+
+    #[test]
+    fn a_long_page_is_cut_to_fit_and_stays_fenced() {
+        let page = format!("<<<PAGE a\nhost: x\n{}\nPAGE>>>", "word ".repeat(5_000));
+        let mut messages = vec![WorkModelMessage::User(vec![
+            WorkModelPart::Text(page),
+            WorkModelPart::Text("what is new?".into()),
+        ])];
+        assert!(shrink(&mut messages));
+        let WorkModelMessage::User(parts) = &messages[0] else {
+            panic!()
+        };
+        let WorkModelPart::Text(cut) = &parts[0] else {
+            panic!()
+        };
+        assert!(cut.chars().count() < SHRUNK_PAGE_CHARS + 100);
+        assert!(cut.ends_with("\nPAGE>>>"));
+        assert!(matches!(&parts[1], WorkModelPart::Text(words) if words == "what is new?"));
+        assert!(
+            !shrink(&mut messages),
+            "a second cut finds nothing left to cut"
+        );
     }
 }
